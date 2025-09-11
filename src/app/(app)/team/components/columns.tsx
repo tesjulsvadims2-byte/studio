@@ -1,9 +1,9 @@
+
 "use client"
 
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,28 +17,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { TeamMember } from "@/lib/types"
 
 export const columns: ColumnDef<TeamMember>[] = [
-    {
-        id: "select",
-        header: ({ table }) => (
-          <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() ||
-              (table.getIsSomePageRowsSelected() && "indeterminate")
-            }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Select all"
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
-          />
-        ),
-        enableSorting: false,
-        enableHiding: false,
-    },
     {
         accessorKey: "name",
         header: ({ column }) => {
@@ -96,7 +74,8 @@ export const columns: ColumnDef<TeamMember>[] = [
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>Edit role</DropdownMenuItem>
-                <DropdownMenuItem>Remove from team</DropdownMenuItem>
+                <DropdownMenuItem>View assigned projects</DropdownMenuItem>
+                <DropdownMenuItem className="text-red-600">Remove from team</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )

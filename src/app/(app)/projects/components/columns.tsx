@@ -1,5 +1,7 @@
+
 "use client"
 
+import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import type { Project } from "@/lib/types"
+import { ProjectDetailsDialog } from "./project-details-dialog";
 
 export const columns: ColumnDef<Project>[] = [
     {
@@ -95,8 +98,11 @@ export const columns: ColumnDef<Project>[] = [
         id: "actions",
         cell: ({ row }) => {
           const project = row.original
+          const [isDetailsOpen, setDetailsOpen] = useState(false);
      
           return (
+            <>
+            <ProjectDetailsDialog open={isDetailsOpen} onOpenChange={setDetailsOpen} project={project} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
@@ -112,10 +118,11 @@ export const columns: ColumnDef<Project>[] = [
                   Copy project ID
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>View details</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setDetailsOpen(true)}>View details</DropdownMenuItem>
                 <DropdownMenuItem>Update status</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            </>
           )
         },
     },

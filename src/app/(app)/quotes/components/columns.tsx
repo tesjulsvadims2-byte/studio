@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react";
@@ -86,7 +87,7 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
               if (newStatus === 'Accepted') {
                 // Automatically create a project
                  const projectData: Omit<Project, 'id'> = {
-                    name: `${quote.customerName} - Project`,
+                    name: `${quote.customerName} - Installation Project`,
                     customerId: quote.customerId,
                     customerName: quote.customerName,
                     assignedTeamId: 'TBD', // Placeholder
@@ -94,11 +95,13 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
                     status: 'Not Started',
                     startDate: new Date().toISOString().split('T')[0],
                     dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
+                    quoteAmount: quote.amount,
                  };
                  await addDoc(collection(db, "projects"), projectData);
                  toast({
                     title: "Project Created!",
                     description: `A new project has been automatically created from quote ${quote.id}.`,
+                    duration: 5000
                  });
               }
 

@@ -1,21 +1,21 @@
-import { teamMembers } from "@/lib/data";
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
+
+import { db } from "@/lib/firebase";
+import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import type { TeamMember } from "@/lib/types";
 import { TeamClient } from "./components/client";
 
-export default function TeamPage() {
-  const data = teamMembers;
+async function getTeamMembers(): Promise<TeamMember[]> {
+    const teamMembersCollection = collection(db, "teamMembers");
+    const q = query(teamMembersCollection, orderBy("name", "asc"));
+    const teamMemberSnapshot = await getDocs(q);
+    const teamMembersList = teamMemberSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as TeamMember));
+    return teamMembersList;
+}
+
+export default async function TeamPage() {
+  const data = await getTeamMembers();
 
   return (
-    <div>
-      <PageHeader title="Team" description="Manage user roles and permissions.">
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Member
-        </Button>
-      </PageHeader>
-      <TeamClient data={data} />
-    </div>
+    <TeamClient data={data} />
   );
 }

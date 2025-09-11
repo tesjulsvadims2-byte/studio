@@ -1,3 +1,4 @@
+
 export type Customer = {
   id: string;
   name: string;
@@ -37,6 +38,7 @@ export type Project = {
   status: 'Not Started' | 'In Progress' | 'Completed' | 'On Hold';
   startDate: string;
   dueDate: string;
+  quoteAmount?: number;
 };
 
 export type TeamMember = {
