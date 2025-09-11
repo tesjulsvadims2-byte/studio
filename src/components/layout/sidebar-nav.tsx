@@ -67,7 +67,7 @@ export function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith(item.href)}
+                isActive={pathname.startsWith(item.href) && item.href !== '/'}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>
@@ -78,17 +78,21 @@ export function SidebarNav() {
             </SidebarMenuItem>
           ))}
             <SidebarMenuItem>
-                <SidebarMenuButton tooltip={{ children: "Create Quote", side: "right", align: "center" }}>
+                <SidebarMenuButton asChild tooltip={{ children: "Create Quote", side: "right", align: "center" }}>
+                  <Link href="/quotes">
                     <Plus />
                     <span>Create Quote</span>
                     <span className="ml-auto bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded">Manual</span>
+                  </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <SidebarMenuButton tooltip={{ children: "Upload Quote", side: "right", align: "center" }}>
+                <SidebarMenuButton asChild tooltip={{ children: "Upload Quote", side: "right", align: "center" }}>
+                  <Link href="/quotes/upload">
                     <Upload />
                     <span>Upload Quote</span>
                     <span className="ml-auto bg-purple-100 text-purple-600 text-xs px-2 py-0.5 rounded">AI</span>
+                  </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
         </SidebarMenu>

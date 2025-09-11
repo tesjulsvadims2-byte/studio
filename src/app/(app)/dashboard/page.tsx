@@ -32,7 +32,7 @@ export default function DashboardPage() {
   ];
 
   const quickActions = [
-    { href: "/quotes", label: "Upload Quote PDF", subtext: "AI-powered quote import", icon: Upload, color: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+    { href: "/quotes/upload", label: "Upload Quote PDF", subtext: "AI-powered quote import", icon: Upload, color: "bg-primary hover:bg-primary/90 text-primary-foreground" },
     { href: "/customers", label: "New Customer", subtext: "Add customer profile", icon: UserPlus, color: "bg-green-500 hover:bg-green-600 text-white" },
     { href: "/quotes", label: "Manual Quote", subtext: "Create quote from catalog", icon: FileText, color: "bg-purple-500 hover:bg-purple-600 text-white" },
     { href: "/projects", label: "Schedule Job", subtext: "Plan installation", icon: Calendar, color: "bg-orange-500 hover:bg-orange-600 text-white" }
