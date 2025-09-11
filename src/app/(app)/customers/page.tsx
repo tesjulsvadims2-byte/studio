@@ -1,13 +1,20 @@
-import { customers, quotes } from "@/lib/data";
+"use client";
+
+import { useState } from "react";
+import { customers as initialCustomers, quotes } from "@/lib/data";
+import type { Customer } from "@/lib/types";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Download } from "lucide-react";
 import { CustomerClient } from "./components/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCheck, UserPlus, Euro } from 'lucide-react';
+import { AddCustomerDialog } from "./components/add-customer-dialog";
 
 export default function CustomersPage() {
-  const data = customers;
+  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+
   const totalCustomers = customers.length;
   const activeCustomers = customers.filter(c => c.status === 'Active').length;
   const newLeads = customers.filter(c => c.status === 'Lead').length;
@@ -20,15 +27,36 @@ export default function CustomersPage() {
     { title: "Total Revenue", value: `€${new Intl.NumberFormat('de-DE').format(totalRevenue)}`, icon: Euro }
   ];
 
+  const handleAddCustomer = (newCustomer: Omit<Customer, 'id' | 'avatar' | 'interactionHistory' | 'revenue' | 'status'>) => {
+    const newCustomerData: Customer = {
+      ...newCustomer,
+      id: `CUST-${String(customers.length + 1).padStart(3, '0')}`,
+      avatar: String(customers.length + 1),
+      interactionHistory: [{
+          date: new Date().toISOString().split('T')[0],
+          type: 'Call',
+          notes: 'Initial contact. Customer created.'
+      }],
+      revenue: 0,
+      status: 'Lead',
+    };
+    setCustomers(prevCustomers => [...prevCustomers, newCustomerData]);
+  };
+
   return (
     <div className="space-y-6">
+       <AddCustomerDialog
+        open={isAddDialogOpen}
+        onOpenChange={setAddDialogOpen}
+        onCustomerAdded={handleAddCustomer}
+      />
       <PageHeader title="Customer Management" description="Manage your customer relationships and track revenue.">
         <div className="flex gap-2">
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 New Customer
             </Button>
-            <Button>
+            <Button onClick={() => window.location.href='/quotes/upload'}>
                 <Download className="mr-2 h-4 w-4" />
                 Import Quote
             </Button>
@@ -51,7 +79,7 @@ export default function CustomersPage() {
         ))}
       </div>
 
-      <CustomerClient data={data} />
+      <CustomerClient data={customers} />
     </div>
   );
 }
