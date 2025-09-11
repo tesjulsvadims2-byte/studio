@@ -46,7 +46,7 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
     );
   };
 
-  const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), []);
+  const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), [handleUpdateCustomer]);
 
   return (
     <div className="space-y-6">
