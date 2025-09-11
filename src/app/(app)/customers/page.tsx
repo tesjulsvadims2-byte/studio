@@ -47,7 +47,7 @@ export default async function CustomersPage() {
         ))}
       </div>
 
-      <CustomerClient data={customers} stats={stats} />
+      <CustomerClient data={customers} />
     </div>
   );
 }

@@ -14,10 +14,9 @@ import { db } from "@/lib/firebase";
 
 interface CustomerClientProps {
   data: Customer[];
-  stats: { title: string; value: string | number; icon: React.ElementType }[];
 }
 
-export const CustomerClient: React.FC<CustomerClientProps> = ({ data, stats }) => {
+export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
   const [customers, setCustomers] = useState<Customer[]>(data);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
