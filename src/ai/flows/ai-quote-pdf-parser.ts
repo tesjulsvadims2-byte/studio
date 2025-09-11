@@ -1,15 +1,19 @@
 'use server';
 
 /**
- * @fileOverview An AI agent for parsing quote PDFs.
+ * @fileOverview An AI agent for parsing quote PDFs and creating records in the database.
  *
- * - parseQuotePdf - A function that handles the quote PDF parsing process.
+ * - parseQuotePdf - A function that handles the quote PDF parsing and database interaction.
  * - ParseQuotePdfInput - The input type for the parseQuotePdf function.
  * - ParseQuotePdfOutput - The return type for the parseQuotePdf function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { collection, query, where, getDocs, addDoc, doc, setDoc } from "firebase/firestore";
+import { db } from '@/lib/firebase';
+import type { Customer, Quote } from '@/lib/types';
+
 
 const ParseQuotePdfInputSchema = z.object({
   pdfDataUri: z
@@ -39,20 +43,21 @@ const ParsedQuoteSchema = z.object({
 
 const ParseQuotePdfOutputSchema = z.object({
   parsedQuote: ParsedQuoteSchema,
+  customerId: z.string(),
+  quoteId: z.string(),
+  isNewCustomer: z.boolean(),
 });
 export type ParseQuotePdfOutput = z.infer<typeof ParseQuotePdfOutputSchema>;
 
 
 export async function parseQuotePdf(input: ParseQuotePdfInput): Promise<ParseQuotePdfOutput> {
-  // In a real app, you'd save the new/updated customer and quote to a database here.
-  // For this demo, we are just returning the parsed data.
   return parseQuotePdfFlow(input);
 }
 
 const prompt = ai.definePrompt({
   name: 'parseQuotePdfPrompt',
   input: {schema: ParseQuotePdfInputSchema},
-  output: {schema: ParseQuotePdfOutputSchema},
+  output: {schema: z.object({ parsedQuote: ParsedQuoteSchema })},
   prompt: `You are an expert data entry clerk specializing in parsing window and door installation quotes from PDF documents.
 
 Your task is to extract the following information from the provided PDF quote:
@@ -78,13 +83,65 @@ const parseQuotePdfFlow = ai.defineFlow(
   },
   async (input) => {
     const {output} = await prompt(input);
+    if (!output) {
+        throw new Error("AI failed to parse the document.");
+    }
+    const { parsedQuote } = output;
+
+    // 1. Check if customer exists by name.
+    const customersRef = collection(db, "customers");
+    const q = query(customersRef, where("name", "==", parsedQuote.customerName));
+    const querySnapshot = await getDocs(q);
+
+    let customerId: string;
+    let isNewCustomer = false;
+
+    if (querySnapshot.empty) {
+        // 2. If not, create a new customer.
+        const newCustomerData = {
+            name: parsedQuote.customerName,
+            email: parsedQuote.customerEmail || "",
+            type: 'Residential', // Default value
+            status: 'Lead',
+            interactionHistory: [{
+                date: new Date().toISOString().split('T')[0],
+                type: 'Other',
+                notes: `Customer profile created from imported quote #${parsedQuote.quoteId}.`
+            }],
+            revenue: 0,
+            avatar: String(Math.floor(Math.random() * 50) + 1), // Random avatar
+        };
+        const docRef = await addDoc(customersRef, newCustomerData);
+        customerId = docRef.id;
+        isNewCustomer = true;
+    } else {
+        // Customer exists, use their ID.
+        customerId = querySnapshot.docs[0].id;
+    }
+
+    // 3. Create a new quote and associate it with the customer.
+    const newQuoteData: Omit<Quote, 'id'> = {
+        customerId: customerId,
+        customerName: parsedQuote.customerName,
+        amount: parsedQuote.totalAmount,
+        status: 'Pending',
+        createdAt: new Date(parsedQuote.date).toISOString(),
+        items: parsedQuote.items.map(item => ({
+            description: item.description,
+            quantity: item.quantity,
+            price: item.price
+        }))
+    };
     
-    // Here you would typically add logic to interact with your database.
-    // 1. Check if customer exists by email or name.
-    // 2. If not, create a new customer.
-    // 3. Create a new quote with status 'Pending' and associate it with the customer.
-    // For this prototype, we'll just return the parsed data.
-    
-    return output!;
+    // We'll use the parsed quote ID for the document ID if provided
+    const quoteRef = doc(db, "quotes", parsedQuote.quoteId);
+    await setDoc(quoteRef, newQuoteData);
+
+    return {
+        parsedQuote,
+        customerId,
+        quoteId: parsedQuote.quoteId,
+        isNewCustomer
+    };
   }
 );

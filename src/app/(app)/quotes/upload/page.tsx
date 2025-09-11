@@ -5,11 +5,12 @@ import { useDropzone } from "react-dropzone";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UploadCloud, Loader2, FileText, CheckCircle, AlertTriangle } from "lucide-react";
+import { UploadCloud, Loader2, FileText, CheckCircle, AlertTriangle, UserPlus, FilePlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { parseQuotePdf, ParseQuotePdfOutput } from "@/ai/flows/ai-quote-pdf-parser";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 
 export default function UploadQuotePage() {
@@ -60,15 +61,13 @@ export default function UploadQuotePage() {
         try {
             const parsedResult = await parseQuotePdf({ pdfDataUri });
             setResult(parsedResult);
-            // In a real app, you would now have a new quote and potentially a new customer.
-            // You might want to redirect to the new quote's page or show a success message.
             toast({
                 title: "Quote Processed Successfully",
-                description: "The PDF has been parsed and a new quote has been created.",
+                description: `Quote ${parsedResult.quoteId} has been created.`,
             });
         } catch (e) {
             console.error(e);
-            setError("The AI failed to process the quote. The PDF might be in an unsupported format. Please try another file.");
+            setError("The AI failed to process the quote. The PDF might be in an unsupported format or missing key information. Please try another file.");
         } finally {
             setIsLoading(false);
         }
@@ -119,7 +118,7 @@ export default function UploadQuotePage() {
                                 <FileText className="w-6 h-6 text-primary" />
                                 <span className="font-medium text-sm">{file.name}</span>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => setFile(null)}>Remove</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setFile(null); setResult(null); }}>Remove</Button>
                         </div>
                     )}
                     <Button onClick={handleProcessQuote} disabled={!file || isLoading} className="w-full mt-4">
@@ -201,10 +200,25 @@ export default function UploadQuotePage() {
                         </div>
                     </div>
                     <div className="flex items-center p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
-                        <CheckCircle className="w-6 h-6 mr-3" />
-                        <div>
+                        <CheckCircle className="w-6 h-6 mr-3 shrink-0" />
+                        <div className="flex-grow">
                             <h4 className="font-semibold">Actions Taken</h4>
-                            <p className="text-sm">A new quote has been drafted with status 'Pending'. A new customer profile will be created if one doesn't already exist.</p>
+                            <ul className="list-disc list-inside text-sm space-y-1 mt-1">
+                                {result.isNewCustomer ? (
+                                    <li>A new customer profile for <span className="font-semibold">{result.parsedQuote.customerName}</span> has been created.</li>
+                                ) : (
+                                    <li>Quote associated with existing customer <span className="font-semibold">{result.parsedQuote.customerName}</span>.</li>
+                                )}
+                                <li>A new quote (<span className="font-semibold">{result.quoteId}</span>) has been drafted with status 'Pending'.</li>
+                            </ul>
+                        </div>
+                        <div className="flex flex-col gap-2 ml-4">
+                           <Button asChild size="sm">
+                                <Link href={`/customers/${result.customerId}`}><UserPlus className="mr-2"/>View Customer</Link>
+                           </Button>
+                           <Button asChild size="sm" variant="secondary">
+                                <Link href="/quotes"><FilePlus className="mr-2"/>View Quote</Link>
+                           </Button>
                         </div>
                     </div>
                 </div>

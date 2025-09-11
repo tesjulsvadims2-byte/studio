@@ -7,7 +7,7 @@ export type Customer = {
   status: 'Lead' | 'Active' | 'Closed';
   interactionHistory: {
     date: string;
-    type: 'Email' | 'Call' | 'Meeting';
+    type: 'Email' | 'Call' | 'Meeting' | 'Other';
     notes: string;
   }[];
   revenue: number;
@@ -18,7 +18,7 @@ export type Quote = {
   customerId: string;
   customerName: string;
   amount: number;
-  status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected';
+  status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected' | 'Pending';
   createdAt: string;
   items: {
     description: string;
