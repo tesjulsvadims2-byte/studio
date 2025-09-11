@@ -16,8 +16,14 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Customer } from "@/lib/types";
 import { SentimentAnalysisDialog } from "./sentiment-analysis-dialog";
+import Link from "next/link";
+import { EditCustomerDialog } from "./edit-customer-dialog";
 
-export const columns: ColumnDef<Customer>[] = [
+type CustomerColumnsProps = {
+  onCustomerUpdated: (customer: Customer) => void;
+};
+
+export const getColumns = ({ onCustomerUpdated }: CustomerColumnsProps): ColumnDef<Customer>[] => [
   {
     accessorKey: "name",
     header: ({ column }) => {
@@ -96,14 +102,18 @@ export const columns: ColumnDef<Customer>[] = [
     id: "actions",
     cell: ({ row }) => {
       const customer = row.original;
-      const [isDialogOpen, setDialogOpen] = useState(false);
+      const [isSentimentDialogOpen, setSentimentDialogOpen] = useState(false);
+      const [isEditDialogOpen, setEditDialogOpen] = useState(false);
 
       return (
         <>
-        <SentimentAnalysisDialog open={isDialogOpen} onOpenChange={setDialogOpen} customer={customer} />
+        <SentimentAnalysisDialog open={isSentimentDialogOpen} onOpenChange={setSentimentDialogOpen} customer={customer} />
+        <EditCustomerDialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen} customer={customer} onCustomerUpdated={onCustomerUpdated} />
         <div className="flex gap-2">
-            <Button variant="outline" size="sm">View</Button>
-            <Button variant="outline" size="sm">Edit</Button>
+            <Button variant="outline" size="sm" asChild>
+                <Link href={`/customers/${customer.id}`}>View</Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setEditDialogOpen(true)}>Edit</Button>
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
@@ -119,8 +129,8 @@ export const columns: ColumnDef<Customer>[] = [
                 Copy customer ID
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setDialogOpen(true)}>Analyze Sentiment</DropdownMenuItem>
-                <DropdownMenuItem>View customer</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setSentimentDialogOpen(true)}>Analyze Sentiment</DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href={`/customers/${customer.id}`}>View customer</Link></DropdownMenuItem>
                 <DropdownMenuItem>View payment history</DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>

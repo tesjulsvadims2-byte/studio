@@ -43,6 +43,13 @@ export default function CustomersPage() {
     setCustomers(prevCustomers => [...prevCustomers, newCustomerData]);
   };
 
+  const handleUpdateCustomer = (updatedCustomer: Customer) => {
+    setCustomers(prevCustomers => 
+      prevCustomers.map(c => c.id === updatedCustomer.id ? updatedCustomer : c)
+    );
+  };
+
+
   return (
     <div className="space-y-6">
        <AddCustomerDialog
@@ -79,7 +86,7 @@ export default function CustomersPage() {
         ))}
       </div>
 
-      <CustomerClient data={customers} />
+      <CustomerClient data={customers} onCustomerUpdated={handleUpdateCustomer} />
     </div>
   );
 }

@@ -1,0 +1,171 @@
+import { customers, projects, quotes } from "@/lib/data";
+import type { Customer, Project, Quote } from "@/lib/types";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/shared/page-header";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Mail, Phone, MapPin, Briefcase, FileText, FileWarning } from 'lucide-react';
+
+// Helper function to get status badge styles
+const getStatusBadge = (status: string) => {
+  switch (status.toLowerCase()) {
+    case 'active':
+      return "bg-green-100 text-green-700";
+    case 'lead':
+      return "bg-yellow-100 text-yellow-700";
+    case 'closed':
+      return "bg-red-100 text-red-700";
+    case 'completed':
+        return "bg-green-500/20 text-green-700 border-green-500/20";
+    case 'in progress':
+        return "bg-blue-500/20 text-blue-700 border-blue-500/20";
+    case 'accepted':
+        return "bg-green-500/20 text-green-700 border-green-500/20";
+    case 'sent':
+        return "bg-blue-500/20 text-blue-700 border-blue-500/20";
+    default:
+      return "bg-gray-100 text-gray-700";
+  }
+};
+
+export default function CustomerDetailPage({ params }: { params: { id: string } }) {
+  const customer = customers.find((c) => c.id === params.id);
+
+  if (!customer) {
+    notFound();
+  }
+
+  const customerProjects = projects.filter((p) => p.customerId === customer.id);
+  const customerQuotes = quotes.filter((q) => q.customerId === customer.id);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Customer Details" />
+
+      <Card>
+        <CardHeader className="flex flex-row items-start gap-6 space-y-0">
+          <Avatar className="w-24 h-24 border-4 border-background shadow-md">
+            <AvatarImage src={`https://picsum.photos/seed/${customer.avatar}/100/100`} />
+            <AvatarFallback className="text-3xl">{customer.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex-1">
+            <div className="flex items-center justify-between">
+                <h2 className="text-3xl font-bold">{customer.name}</h2>
+                <Badge className={getStatusBadge(customer.status)}>{customer.status}</Badge>
+            </div>
+            <div className="text-muted-foreground mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
+                <div className="flex items-center gap-2"><Mail className="w-4 h-4" /> {customer.email}</div>
+                <div className="flex items-center gap-2"><Phone className="w-4 h-4" /> (123) 456-7890</div>
+                <div className="flex items-center gap-2"><MapPin className="w-4 h-4" /> 123 Main St, Anytown, USA</div>
+                <div className="flex items-center gap-2"><Briefcase className="w-4 h-4" /> {customer.type}</div>
+            </div>
+            <CardDescription className="mt-4">
+                {customer.interactionHistory[0]?.notes || "No recent notes."}
+            </CardDescription>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <Tabs defaultValue="projects">
+        <TabsList>
+          <TabsTrigger value="projects">Projects ({customerProjects.length})</TabsTrigger>
+          <TabsTrigger value="quotes">Quotes ({customerQuotes.length})</TabsTrigger>
+          <TabsTrigger value="invoices">Invoices (0)</TabsTrigger>
+        </TabsList>
+        <TabsContent value="projects">
+          <Card>
+            <CardHeader>
+              <CardTitle>Projects</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Project Name</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead>Team</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {customerProjects.length > 0 ? customerProjects.map((project) => (
+                    <TableRow key={project.id}>
+                      <TableCell className="font-medium">{project.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={getStatusBadge(project.status)}>
+                          {project.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{new Date(project.dueDate).toLocaleDate-String()}</TableCell>
+                      <TableCell>{project.assignedTeamName}</TableCell>
+                    </TableRow>
+                  )) : (
+                    <TableRow>
+                        <TableCell colSpan={4} className="h-24 text-center">No projects found.</TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="quotes">
+          <Card>
+            <CardHeader>
+              <CardTitle>Quotes</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Quote #</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Date</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {customerQuotes.length > 0 ? customerQuotes.map((quote) => (
+                            <TableRow key={quote.id}>
+                                <TableCell className="font-medium">{quote.id}</TableCell>
+                                <TableCell>
+                                    <Badge variant="outline" className={getStatusBadge(quote.status)}>
+                                    {quote.status}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell>{new Date(quote.createdAt).toLocaleDateString()}</TableCell>
+                                <TableCell className="text-right">
+                                    {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(quote.amount)}
+                                </TableCell>
+                            </TableRow>
+                        )) : (
+                           <TableRow>
+                                <TableCell colSpan={4} className="h-24 text-center">No quotes found.</TableCell>
+                           </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="invoices">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Invoices</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex flex-col items-center justify-center h-48 text-center text-muted-foreground">
+                        <FileWarning className="w-12 h-12 mb-4" />
+                        <p className="font-semibold">No invoices found for this customer.</p>
+                        <p className="text-sm">Invoicing feature is not yet implemented.</p>
+                    </div>
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
