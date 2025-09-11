@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { DataTable } from "@/components/shared/data-table";
 import { Button } from '@/components/ui/button';
 import { GenerateQuoteDialog } from './generate-quote-dialog';
 import { CreateQuoteDialog } from './create-quote-dialog';
 import { PlusCircle, Wand2 } from 'lucide-react';
 import type { Quote } from "@/lib/types";
-import { columns } from "./columns";
+import { getColumns } from "./columns";
 import { setDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
@@ -47,6 +47,16 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             });
         }
     };
+
+    const handleQuoteStatusChange = (quoteId: string, newStatus: Quote['status']) => {
+        setQuotes(prevQuotes =>
+            prevQuotes.map(quote =>
+                quote.id === quoteId ? { ...quote, status: newStatus } : quote
+            )
+        );
+    };
+
+    const columns = useMemo(() => getColumns({ onQuoteStatusChange: handleQuoteStatusChange }), []);
 
 
   return (

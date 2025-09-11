@@ -1,7 +1,6 @@
 import { db } from "@/lib/firebase";
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
-import { projects } from "@/lib/data";
-import type { Customer, Quote } from "@/lib/types";
+import type { Customer, Quote, Project } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -50,6 +49,13 @@ async function getCustomerQuotes(customerId: string): Promise<Quote[]> {
     return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Quote));
 }
 
+async function getCustomerProjects(customerId: string): Promise<Project[]> {
+    const projectsRef = collection(db, "projects");
+    const q = query(projectsRef, where("customerId", "==", customerId));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+}
+
 
 export default async function CustomerDetailPage({ params }: { params: { id: string } }) {
   const customer = await getCustomer(params.id);
@@ -58,7 +64,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
     notFound();
   }
 
-  const customerProjects = projects.filter((p) => p.customerId === customer.id);
+  const customerProjects = await getCustomerProjects(customer.id);
   const customerQuotes = await getCustomerQuotes(customer.id);
 
   return (

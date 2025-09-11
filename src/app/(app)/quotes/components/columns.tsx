@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -13,9 +14,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import type { Quote } from "@/lib/types"
+import type { Quote, Project } from "@/lib/types"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { doc, updateDoc, addDoc, collection } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 
-export const columns: ColumnDef<Quote>[] = [
+type QuoteColumnsProps = {
+  onQuoteStatusChange: (quoteId: string, newStatus: Quote['status']) => void;
+};
+
+
+export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDef<Quote>[] => [
     {
         id: "select",
         header: ({ table }) => (
@@ -59,20 +69,72 @@ export const columns: ColumnDef<Quote>[] = [
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) => {
-          const status = row.getValue("status") as string;
-          const variant =
-            status === "Accepted"
-              ? "default"
-              : status === "Sent"
-              ? "secondary"
-              : status === "Rejected"
-              ? "destructive"
-              : "outline";
-          return <Badge variant={variant === 'destructive' ? 'destructive' : variant === 'secondary' ? 'secondary' : 'default'} className={
-            status === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" : 
-            status === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
-          }>{status}</Badge>;
+        cell: function Cell({ row }) {
+          const quote = row.original;
+          const { toast } = useToast();
+
+          const handleStatusChange = async (newStatus: Quote['status']) => {
+            const quoteRef = doc(db, "quotes", quote.id);
+            try {
+              await updateDoc(quoteRef, { status: newStatus });
+              onQuoteStatusChange(quote.id, newStatus);
+              toast({
+                title: "Status Updated",
+                description: `Quote ${quote.id} status changed to ${newStatus}.`,
+              });
+
+              if (newStatus === 'Accepted') {
+                // Automatically create a project
+                 const projectData: Omit<Project, 'id'> = {
+                    name: `${quote.customerName} - Project`,
+                    customerId: quote.customerId,
+                    customerName: quote.customerName,
+                    assignedTeamId: 'TBD', // Placeholder
+                    assignedTeamName: 'To Be Decided', // Placeholder
+                    status: 'Not Started',
+                    startDate: new Date().toISOString().split('T')[0],
+                    dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
+                 };
+                 await addDoc(collection(db, "projects"), projectData);
+                 toast({
+                    title: "Project Created!",
+                    description: `A new project has been automatically created from quote ${quote.id}.`,
+                 });
+              }
+
+            } catch (error) {
+              console.error("Failed to update status:", error);
+              toast({
+                variant: "destructive",
+                title: "Update Failed",
+                description: "Could not update the quote status.",
+              });
+            }
+          };
+
+          return (
+            <Select onValueChange={handleStatusChange} defaultValue={quote.status}>
+              <SelectTrigger className="w-32 border-none focus:ring-0 !bg-transparent p-0">
+                <SelectValue>
+                  <Badge variant={
+                      quote.status === "Accepted" ? "default" :
+                      quote.status === "Sent" ? "secondary" :
+                      quote.status === "Rejected" ? "destructive" : "outline"
+                  } className={
+                      quote.status === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" :
+                      quote.status === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
+                  }>{quote.status}</Badge>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Draft">Draft</SelectItem>
+                <SelectItem value="Sent">Sent</SelectItem>
+                <SelectItem value="Accepted">Accepted</SelectItem>
+                <SelectItem value="Rejected">Rejected</SelectItem>
+                <SelectItem value="Pending">Pending</SelectItem>
+              </SelectContent>
+            </Select>
+          );
         },
       },
       {
@@ -80,9 +142,9 @@ export const columns: ColumnDef<Quote>[] = [
         header: () => <div className="text-right">Amount</div>,
         cell: ({ row }) => {
           const amount = parseFloat(row.getValue("amount"));
-          const formatted = new Intl.NumberFormat("en-US", {
+          const formatted = new Intl.NumberFormat("de-DE", {
             style: "currency",
-            currency: "USD",
+            currency: "EUR",
           }).format(amount);
     
           return <div className="text-right font-medium">{formatted}</div>;

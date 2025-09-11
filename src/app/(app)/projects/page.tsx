@@ -1,21 +1,20 @@
-import { projects } from "@/lib/data";
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, query, orderBy } from "firebase/firestore";
+import type { Project } from "@/lib/types";
 import { ProjectClient } from "./components/client";
 
-export default function ProjectsPage() {
-  const data = projects;
+async function getProjects(): Promise<Project[]> {
+    const projectsCollection = collection(db, "projects");
+    const q = query(projectsCollection, orderBy("startDate", "desc"));
+    const projectSnapshot = await getDocs(q);
+    const projectsList = projectSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+    return projectsList;
+}
+
+export default async function ProjectsPage() {
+  const data = await getProjects();
 
   return (
-    <div>
-      <PageHeader title="Projects" description="Track installation projects, timelines, and assigned teams.">
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Project
-        </Button>
-      </PageHeader>
-      <ProjectClient data={data} />
-    </div>
+    <ProjectClient data={data} />
   );
 }

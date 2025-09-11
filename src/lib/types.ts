@@ -46,3 +46,9 @@ export type TeamMember = {
   avatar: string;
   role: 'Admin' | 'Sales' | 'Installer';
 };
+
+export type Team = {
+  id: string;
+  name: string;
+  members: TeamMember[];
+}
