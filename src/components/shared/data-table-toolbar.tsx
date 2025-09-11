@@ -1,6 +1,6 @@
 "use client"
 
-import { X } from "lucide-react"
+import { X, Building, Home } from "lucide-react"
 import { type Table } from "@tanstack/react-table"
 
 import { Button } from "@/components/ui/button"
@@ -16,15 +16,15 @@ export function DataTableToolbar<TData>({
   const isFiltered = table.getState().columnFilters.length > 0
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between mt-4">
       <div className="flex flex-1 items-center space-x-2">
         <Input
-          placeholder="Filter items..."
+          placeholder="Search customers by name, phone, or email..."
           value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("name")?.setFilterValue(event.target.value)
           }
-          className="h-8 w-[150px] lg:w-[250px]"
+          className="h-9 w-full lg:w-1/3 bg-secondary border-none"
         />
         {isFiltered && (
           <Button
@@ -36,6 +36,11 @@ export function DataTableToolbar<TData>({
             <X className="ml-2 h-4 w-4" />
           </Button>
         )}
+      </div>
+      <div className="flex items-center gap-2">
+        <Button variant="secondary" className="bg-foreground text-background">All Types</Button>
+        <Button variant="outline"><Home className="mr-2 h-4 w-4"/> Residential</Button>
+        <Button variant="outline"><Building className="mr-2 h-4 w-4"/> Business</Button>
       </div>
     </div>
   )
