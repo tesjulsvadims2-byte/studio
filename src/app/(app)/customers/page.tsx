@@ -3,7 +3,6 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 import type { Customer } from "@/lib/types";
 import { quotes } from "@/lib/data";
-import { PageHeader } from "@/components/shared/page-header";
 import { CustomerClient } from "./components/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, UserCheck, UserPlus, Euro } from 'lucide-react';
@@ -14,7 +13,6 @@ async function getCustomers(): Promise<Customer[]> {
     const customersList = customerSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer));
     return customersList;
 }
-
 
 export default async function CustomersPage() {
   const customers = await getCustomers();
@@ -33,8 +31,6 @@ export default async function CustomersPage() {
   
   return (
     <div className="space-y-6">
-      <PageHeader title="Customer Management" description="Manage your customer relationships and track revenue." />
-
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, index) => (
             <Card key={index} className="shadow-sm">
@@ -51,7 +47,7 @@ export default async function CustomersPage() {
         ))}
       </div>
 
-      <CustomerClient data={customers} />
+      <CustomerClient data={customers} stats={stats} />
     </div>
   );
 }

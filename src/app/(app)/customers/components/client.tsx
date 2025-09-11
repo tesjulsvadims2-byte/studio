@@ -14,9 +14,10 @@ import { db } from "@/lib/firebase";
 
 interface CustomerClientProps {
   data: Customer[];
+  stats: { title: string; value: string | number; icon: React.ElementType }[];
 }
 
-export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
+export const CustomerClient: React.FC<CustomerClientProps> = ({ data, stats }) => {
   const [customers, setCustomers] = useState<Customer[]>(data);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
@@ -46,26 +47,30 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
     );
   };
 
-  const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), [handleUpdateCustomer]);
+  const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), []);
 
   return (
-    <>
+    <div className="space-y-6">
+       <PageHeader title="Customer Management" description="Manage your customer relationships and track revenue.">
+        <div className="flex items-center gap-2">
+            <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                New Customer
+            </Button>
+            <Button onClick={() => window.location.href='/quotes/upload'}>
+                <Download className="mr-2 h-4 w-4" />
+                Import Quote
+            </Button>
+        </div>
+      </PageHeader>
+
       <AddCustomerDialog
         open={isAddDialogOpen}
         onOpenChange={setAddDialogOpen}
         onCustomerAdded={handleAddCustomer}
       />
-      <div className="flex justify-end gap-2 mb-4">
-        <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          New Customer
-        </Button>
-        <Button onClick={() => window.location.href='/quotes/upload'}>
-          <Download className="mr-2 h-4 w-4" />
-          Import Quote
-        </Button>
-      </div>
+      
       <DataTable columns={columns} data={customers} title="Customers" searchKey="name" placeholder="Search customers by name, phone, or email..."/>
-    </>
+    </div>
   );
 };
