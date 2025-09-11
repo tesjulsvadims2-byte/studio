@@ -1,83 +1,12 @@
 import type { Customer, Quote, Project, TeamMember } from './types';
+import { db } from './firebase';
+import { collection, getDocs } from 'firebase/firestore';
+
+// Note: The static data is now being replaced with Firestore.
+// We'll keep the static data for quotes, projects, and team members for now.
 
 export const customers: Customer[] = [
-  {
-    id: 'CUST-001',
-    name: 'John Doe',
-    email: 'john.doe@email.com',
-    avatar: '1',
-    type: 'Residential',
-    status: 'Active',
-    interactionHistory: [
-      {
-        date: '2023-05-10',
-        type: 'Email',
-        notes: 'Initial inquiry about new windows for his home. Seems very interested in our energy-efficient models. We need to follow up soon.',
-      },
-      { date: '2023-05-12', type: 'Call', notes: 'Follow-up call, scheduled a consultation.' },
-    ],
-    revenue: 5500,
-  },
-  {
-    id: 'CUST-002',
-    name: 'Jane Smith',
-    email: 'jane.smith@email.com',
-    avatar: '2',
-    type: 'Residential',
-    status: 'Active',
-    interactionHistory: [{ date: '2023-04-20', type: 'Meeting', notes: 'Met on-site to discuss patio door options.' }],
-    revenue: 3200,
-  },
-  {
-    id: 'CUST-003',
-    name: 'Build Corp',
-    email: 'contact@buildcorp.com',
-    avatar: '3',
-    type: 'Business',
-    status: 'Active',
-    interactionHistory: [{ date: '2023-03-15', type: 'Email', notes: 'Bulk order inquiry for a new development.' }],
-    revenue: 75000,
-  },
-  {
-    id: 'CUST-004',
-    name: 'Mike Johnson',
-    email: 'mike.j@email.com',
-    avatar: '4',
-    type: 'Residential',
-    status: 'Lead',
-    interactionHistory: [{ date: '2023-05-18', type: 'Email', notes: 'New lead from website form.' }],
-    revenue: 0,
-  },
-  {
-    id: 'CUST-005',
-    name: 'Sarah Williams',
-    email: 's.williams@email.com',
-    avatar: '5',
-    type: 'Residential',
-    status: 'Closed',
-    interactionHistory: [{ date: '2022-11-01', type: 'Call', notes: 'Project completed and paid.' }],
-    revenue: 12000,
-  },
-  {
-    id: 'CUST-006',
-    name: 'Office Solutions Ltd.',
-    email: 'procurement@officesolutions.com',
-    avatar: '6',
-    type: 'Business',
-    status: 'Lead',
-    interactionHistory: [{ date: '2023-05-20', type: 'Email', notes: 'Inquired about soundproof office windows.' }],
-    revenue: 0,
-  },
-  {
-    id: 'CUST-007',
-    name: 'Emily Brown',
-    email: 'emily.b@email.com',
-    avatar: '7',
-    type: 'Residential',
-    status: 'Active',
-    interactionHistory: [{ date: '2023-05-21', type: 'Call', notes: 'The new windows are letting in a draft. Customer is very unhappy and wants a fix immediately. This is a top priority.' }],
-    revenue: 4500,
-  }
+  // This will be fetched from Firestore
 ];
 
 export const quotes: Quote[] = [

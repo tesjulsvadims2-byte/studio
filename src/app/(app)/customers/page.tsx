@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { customers as initialCustomers, quotes } from "@/lib/data";
+import { useState, useEffect } from "react";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, addDoc, doc, setDoc } from "firebase/firestore";
 import type { Customer } from "@/lib/types";
+import { quotes } from "@/lib/data";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Download } from "lucide-react";
@@ -12,8 +14,21 @@ import { Users, UserCheck, UserPlus, Euro } from 'lucide-react';
 import { AddCustomerDialog } from "./components/add-customer-dialog";
 
 export default function CustomersPage() {
-  const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  
+  useEffect(() => {
+    const fetchCustomers = async () => {
+      const customersCollection = collection(db, "customers");
+      const customerSnapshot = await getDocs(customersCollection);
+      const customersList = customerSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer));
+      setCustomers(customersList);
+      setLoading(false);
+    };
+
+    fetchCustomers();
+  }, []);
 
   const totalCustomers = customers.length;
   const activeCustomers = customers.filter(c => c.status === 'Active').length;
@@ -27,28 +42,34 @@ export default function CustomersPage() {
     { title: "Total Revenue", value: `€${new Intl.NumberFormat('de-DE').format(totalRevenue)}`, icon: Euro }
   ];
 
-  const handleAddCustomer = (newCustomer: Omit<Customer, 'id' | 'avatar' | 'interactionHistory' | 'revenue' | 'status'>) => {
-    const newCustomerData: Customer = {
+  const handleAddCustomer = async (newCustomer: Omit<Customer, 'id' | 'avatar' | 'interactionHistory' | 'revenue' | 'status'>) => {
+    const newCustomerData = {
       ...newCustomer,
-      id: `CUST-${String(customers.length + 1).padStart(3, '0')}`,
-      avatar: String(customers.length + 1),
       interactionHistory: [{
           date: new Date().toISOString().split('T')[0],
-          type: 'Call',
+          type: 'Call' as const,
           notes: 'Initial contact. Customer created.'
       }],
       revenue: 0,
-      status: 'Lead',
+      status: 'Lead' as const,
     };
-    setCustomers(prevCustomers => [...prevCustomers, newCustomerData]);
+    
+    const docRef = await addDoc(collection(db, "customers"), newCustomerData);
+    setCustomers(prevCustomers => [...prevCustomers, { ...newCustomerData, id: docRef.id, avatar: String(prevCustomers.length + 1) }]);
   };
 
-  const handleUpdateCustomer = (updatedCustomer: Customer) => {
+  const handleUpdateCustomer = async (updatedCustomer: Customer) => {
+    const customerRef = doc(db, "customers", updatedCustomer.id);
+    const { id, ...customerData } = updatedCustomer;
+    await setDoc(customerRef, customerData, { merge: true });
     setCustomers(prevCustomers => 
       prevCustomers.map(c => c.id === updatedCustomer.id ? updatedCustomer : c)
     );
   };
 
+  if (loading) {
+      return <div>Loading...</div>
+  }
 
   return (
     <div className="space-y-6">

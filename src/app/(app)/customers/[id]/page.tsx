@@ -1,5 +1,7 @@
-import { customers, projects, quotes } from "@/lib/data";
-import type { Customer, Project, Quote } from "@/lib/types";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { projects, quotes } from "@/lib/data";
+import type { Customer } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -7,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Mail, Phone, MapPin, Briefcase, FileText, FileWarning } from 'lucide-react';
+import { Mail, Phone, MapPin, Briefcase, FileWarning } from 'lucide-react';
 
 // Helper function to get status badge styles
 const getStatusBadge = (status: string) => {
@@ -31,8 +33,17 @@ const getStatusBadge = (status: string) => {
   }
 };
 
-export default function CustomerDetailPage({ params }: { params: { id: string } }) {
-  const customer = customers.find((c) => c.id === params.id);
+async function getCustomer(id: string): Promise<Customer | null> {
+    const customerDoc = await getDoc(doc(db, "customers", id));
+    if (customerDoc.exists()) {
+        return { id: customerDoc.id, ...customerDoc.data() } as Customer;
+    }
+    return null;
+}
+
+
+export default async function CustomerDetailPage({ params }: { params: { id: string } }) {
+  const customer = await getCustomer(params.id);
 
   if (!customer) {
     notFound();
@@ -63,7 +74,7 @@ export default function CustomerDetailPage({ params }: { params: { id: string } 
                 <div className="flex items-center gap-2"><Briefcase className="w-4 h-4" /> {customer.type}</div>
             </div>
             <CardDescription className="mt-4">
-                {customer.interactionHistory[0]?.notes || "No recent notes."}
+                {customer.interactionHistory?.[0]?.notes || "No recent notes."}
             </CardDescription>
           </div>
         </CardHeader>
