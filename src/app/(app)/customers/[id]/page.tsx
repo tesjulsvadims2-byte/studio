@@ -99,7 +99,7 @@ export default function CustomerDetailPage({ params }: { params: { id: string } 
                           {project.status}
                         </Badge>
                       </TableCell>
-                      <TableCell>{new Date(project.dueDate).toLocaleDate-String()}</TableCell>
+                      <TableCell>{new Date(project.dueDate).toLocaleDateString()}</TableCell>
                       <TableCell>{project.assignedTeamName}</TableCell>
                     </TableRow>
                   )) : (
