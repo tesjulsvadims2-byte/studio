@@ -1,79 +1,203 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
-import { CheckCircle, DollarSign, UserPlus, Users } from "lucide-react";
-import RevenueChart from "./components/revenue-chart";
-import LeadsChart from "./components/leads-chart";
-import { customers, quotes } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { customers, quotes, projects } from "@/lib/data";
+import { ArrowUpRight, Upload, UserPlus, FileText, Calendar, File, FolderOpen } from 'lucide-react';
+import Link from 'next/link';
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function DashboardPage() {
   const totalCustomers = customers.length;
-  const activeCustomers = customers.filter(c => c.status === 'Active').length;
-  const newLeads = customers.filter(c => c.status === 'Lead').length;
-  const totalRevenue = quotes.filter(q => q.status === 'Accepted').reduce((sum, q) => sum + q.amount, 0);
+  const activeQuotes = quotes.filter(q => q.status === 'Sent' || q.status === 'Draft').length;
+  const projectsRunning = projects.filter(p => p.status === 'In Progress').length;
+  const projectsStartingSoon = projects.filter(p => p.status === 'Not Started').length;
+  const monthlyRevenue = quotes.filter(q => {
+    const quoteDate = new Date(q.createdAt);
+    const today = new Date();
+    return q.status === 'Accepted' && quoteDate.getMonth() === today.getMonth() && quoteDate.getFullYear() === today.getFullYear();
+  }).reduce((sum, q) => sum + q.amount, 0);
+
+  const activeProjects = projects.filter(p => p.status === 'In Progress').length;
+  const recentQuotes = quotes.slice(0, 5);
+  const upcomingJobs = projects.filter(p => p.status === 'Not Started' || p.status === 'In Progress').slice(0, 3);
+
+  const stats = [
+    { title: "Total Customers", value: totalCustomers, change: "+12% this month", icon: UserPlus, color: "bg-blue-100", textColor: "text-blue-600" },
+    { title: "Active Quotes", value: activeQuotes, change: "+8% this week", icon: FileText, color: "bg-green-100", textColor: "text-green-600" },
+    { title: "Projects Running", value: projectsRunning, change: `${projectsStartingSoon} starting soon`, icon: Calendar, color: "bg-purple-100", textColor: "text-purple-600" },
+    { title: "Monthly Revenue", value: `€${new Intl.NumberFormat('de-DE').format(monthlyRevenue)}`, change: "+15% vs last month", icon: '€', color: "bg-orange-100", textColor: "text-orange-600" }
+  ];
+
+  const quickActions = [
+    { href: "/quotes", label: "Upload Quote PDF", subtext: "AI-powered quote import", icon: Upload, color: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+    { href: "/customers", label: "New Customer", subtext: "Add customer profile", icon: UserPlus, color: "bg-green-500 hover:bg-green-600 text-white" },
+    { href: "/quotes", label: "Manual Quote", subtext: "Create quote from catalog", icon: FileText, color: "bg-purple-500 hover:bg-purple-600 text-white" },
+    { href: "/projects", label: "Schedule Job", subtext: "Plan installation", icon: Calendar, color: "bg-orange-500 hover:bg-orange-600 text-white" }
+  ];
+
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" description="Overview of your business performance." />
+      <PageHeader title="Dashboard" description="ceturtdiena, 2025. gada 11. septembris" />
+
+      <Card className="bg-primary text-primary-foreground shadow-lg">
+        <CardContent className="p-6 flex justify-between items-center">
+            <div>
+                <h2 className="text-2xl font-bold">Welcome to VC Windows Studio</h2>
+                <p className="text-primary-foreground/80">Complete window & door installation management for Latvia</p>
+            </div>
+            <div className="flex gap-12">
+                <div className="text-center">
+                    <p className="text-4xl font-bold">{activeProjects}</p>
+                    <p className="text-primary-foreground/80">Active Projects</p>
+                </div>
+                <div className="text-center">
+                    <p className="text-4xl font-bold">€{new Intl.NumberFormat('de-DE').format(monthlyRevenue)}</p>
+                    <p className="text-primary-foreground/80">Monthly Revenue</p>
+                </div>
+            </div>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+        {stats.map((stat, index) => (
+          <Card key={index} className="shadow-sm">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
+              <div className={`p-2 rounded-lg ${stat.color}`}>
+                {typeof stat.icon === 'string' ? (
+                    <span className={`font-bold ${stat.textColor}`}>{stat.icon}</span>
+                ) : (
+                    <stat.icon className={`h-5 w-5 ${stat.textColor}`} />
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{stat.value}</div>
+              <p className="text-xs text-muted-foreground flex items-center">
+                  <ArrowUpRight className="h-4 w-4 text-green-500 mr-1" />
+                  {stat.change}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div>
+        <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+            <span className="p-1.5 bg-primary/10 rounded-full">
+                <FileText className="w-5 h-5 text-primary" />
+            </span>
+            Quick Actions
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {quickActions.map((action) => (
+                <Link href={action.href} key={action.label}>
+                    <Button className={`w-full h-24 flex flex-col items-start justify-start text-left p-4 ${action.color}`}>
+                        <div className="flex items-center gap-3">
+                            <action.icon className="w-6 h-6" />
+                            <div>
+                                <p className="font-semibold">{action.label}</p>
+                                <p className="text-xs opacity-80">{action.subtext}</p>
+                            </div>
+                        </div>
+                    </Button>
+                </Link>
+            ))}
+        </div>
+      </div>
+
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2 shadow-sm">
+          <CardHeader className="flex flex-row justify-between items-center">
+            <CardTitle className="flex items-center gap-2">
+                <div className="p-1.5 bg-primary/10 rounded-full">
+                    <File className="w-5 h-5 text-primary" />
+                </div>
+                Recent Quotes
+            </CardTitle>
+            <Link href="/quotes">
+                <Button variant="ghost" size="sm">View All <span className="ml-2">→</span></Button>
+            </Link>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalRevenue)}</div>
-            <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Quote #</TableHead>
+                        <TableHead>Customer</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Amount</TableHead>
+                        <TableHead>Status</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {recentQuotes.map(quote => (
+                        <TableRow key={quote.id}>
+                            <TableCell className="font-medium">{quote.id}</TableCell>
+                            <TableCell>{quote.customerName}</TableCell>
+                            <TableCell>{new Date(quote.createdAt).toLocaleDateString()}</TableCell>
+                            <TableCell>€{new Intl.NumberFormat('de-DE').format(quote.amount)}</TableCell>
+                            <TableCell>
+                                <Badge variant={
+                                    quote.status === "Accepted" ? "default" :
+                                    quote.status === "Sent" ? "secondary" :
+                                    quote.status === "Rejected" ? "destructive" : "outline"
+                                } className={
+                                    quote.status === "Accepted" ? "bg-green-100 text-green-700" :
+                                    quote.status === "Sent" ? "bg-blue-100 text-blue-700" : ""
+                                }>{quote.status}</Badge>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+
+        <Card className="shadow-sm">
+          <CardHeader className="flex flex-row justify-between items-center">
+             <CardTitle className="flex items-center gap-2">
+                <div className="p-1.5 bg-primary/10 rounded-full">
+                    <Calendar className="w-5 h-5 text-primary" />
+                </div>
+                Upcoming Jobs
+            </CardTitle>
+            <Link href="/projects">
+                <Button variant="ghost" size="sm">Full Schedule <span className="ml-2">→</span></Button>
+            </Link>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{totalCustomers}</div>
-            <p className="text-xs text-muted-foreground">+180.1% from last month</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Customers</CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+{activeCustomers}</div>
-            <p className="text-xs text-muted-foreground">+19% from last month</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Leads</CardTitle>
-            <UserPlus className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+{newLeads}</div>
-            <p className="text-xs text-muted-foreground">+2 from last month</p>
+            {upcomingJobs.length > 0 ? (
+                 <div className="space-y-4">
+                    {upcomingJobs.map(job => (
+                        <div key={job.id} className="flex items-center gap-4 p-2 rounded-lg hover:bg-secondary/50">
+                             <Avatar>
+                                <AvatarImage src={`https://picsum.photos/seed/${job.customerId.replace('CUST-','')}/40/40`} />
+                                <AvatarFallback>{job.customerName.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="font-semibold">{job.name}</p>
+                                <p className="text-sm text-muted-foreground">{job.customerName}</p>
+                            </div>
+                            <p className="text-sm text-muted-foreground ml-auto">{new Date(job.dueDate).toLocaleDateString()}</p>
+                        </div>
+                    ))}
+                 </div>
+            ) : (
+                <div className="flex flex-col items-center justify-center h-48 text-center">
+                    <FolderOpen className="w-12 h-12 text-muted-foreground mb-4" />
+                    <p className="font-semibold">No upcoming jobs scheduled.</p>
+                </div>
+            )}
           </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle>Revenue Trends</CardTitle>
-          </CardHeader>
-          <CardContent className="pl-2">
-            <RevenueChart />
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Lead Conversion</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <LeadsChart />
-          </CardContent>
-        </Card>
-      </div>
+
     </div>
   );
 }
