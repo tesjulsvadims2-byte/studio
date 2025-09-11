@@ -27,7 +27,13 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             Generate with AI
         </Button>
     </div>
-    <DataTable columns={columns} data={data} />
+    <DataTable 
+      columns={columns} 
+      data={data} 
+      title="Quotes"
+      searchKey="customerName"
+      placeholder="Search by customer name..."
+    />
     </>
   )
 };

@@ -9,5 +9,5 @@ interface CustomerClientProps {
 }
 
 export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
-  return <DataTable columns={columns} data={data} />;
+  return <DataTable columns={columns} data={data} title="Customers" searchKey="name" placeholder="Search customers by name, phone, or email..."/>;
 };

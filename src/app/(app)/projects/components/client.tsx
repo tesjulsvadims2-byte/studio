@@ -9,5 +9,5 @@ interface ProjectClientProps {
 }
 
 export const ProjectClient: React.FC<ProjectClientProps> = ({ data }) => {
-  return <DataTable columns={columns} data={data} />;
+  return <DataTable columns={columns} data={data} title="Projects" searchKey="name" placeholder="Search by project name..." />;
 };

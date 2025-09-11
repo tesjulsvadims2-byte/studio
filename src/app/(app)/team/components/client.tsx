@@ -9,5 +9,5 @@ interface TeamClientProps {
 }
 
 export const TeamClient: React.FC<TeamClientProps> = ({ data }) => {
-  return <DataTable columns={columns} data={data} />;
+  return <DataTable columns={columns} data={data} title="Team Members" searchKey="name" placeholder="Search by name or email..." />;
 };

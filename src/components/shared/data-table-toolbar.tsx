@@ -8,10 +8,14 @@ import { Input } from "@/components/ui/input"
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>
+  searchKey?: string
+  placeholder?: string
 }
 
 export function DataTableToolbar<TData>({
   table,
+  searchKey = "name",
+  placeholder = "Search customers by name, phone, or email...",
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0
 
@@ -19,10 +23,10 @@ export function DataTableToolbar<TData>({
     <div className="flex items-center justify-between mt-4">
       <div className="flex flex-1 items-center space-x-2">
         <Input
-          placeholder="Search customers by name, phone, or email..."
-          value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+          placeholder={placeholder}
+          value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
-            table.getColumn("name")?.setFilterValue(event.target.value)
+            table.getColumn(searchKey)?.setFilterValue(event.target.value)
           }
           className="h-9 w-full lg:w-1/3 bg-secondary border-none"
         />

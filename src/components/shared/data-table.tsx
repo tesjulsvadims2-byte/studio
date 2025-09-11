@@ -32,11 +32,17 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  searchKey?: string
+  placeholder?: string
+  title?: string
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  searchKey,
+  placeholder,
+  title = "Customers"
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -71,8 +77,8 @@ export function DataTable<TData, TValue>({
   return (
     <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>Customers ({table.getFilteredRowModel().rows.length})</CardTitle>
-        <DataTableToolbar table={table} />
+        <CardTitle>{title} ({table.getFilteredRowModel().rows.length})</CardTitle>
+        <DataTableToolbar table={table} searchKey={searchKey} placeholder={placeholder} />
       </CardHeader>
       <CardContent>
         <div className="rounded-md border-0">
