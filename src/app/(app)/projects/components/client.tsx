@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState }from "react";
 import { DataTable } from "@/components/shared/data-table";
 import type { Project } from "@/lib/types";
-import { getColumns } from "./columns";
+import { columns } from "./columns";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
@@ -43,8 +44,6 @@ export const ProjectClient: React.FC<ProjectClientProps> = ({ data }) => {
         });
     }
   };
-
-  const columns = getColumns();
 
   return (
     <div className="space-y-6">
