@@ -1,7 +1,7 @@
 import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
-import { projects, quotes } from "@/lib/data";
-import type { Customer } from "@/lib/types";
+import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { projects } from "@/lib/data";
+import type { Customer, Quote } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -28,6 +28,8 @@ const getStatusBadge = (status: string) => {
         return "bg-green-500/20 text-green-700 border-green-500/20";
     case 'sent':
         return "bg-blue-500/20 text-blue-700 border-blue-500/20";
+    case 'pending':
+        return "bg-yellow-100 text-yellow-700";
     default:
       return "bg-gray-100 text-gray-700";
   }
@@ -41,6 +43,13 @@ async function getCustomer(id: string): Promise<Customer | null> {
     return null;
 }
 
+async function getCustomerQuotes(customerId: string): Promise<Quote[]> {
+    const quotesRef = collection(db, "quotes");
+    const q = query(quotesRef, where("customerId", "==", customerId));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Quote));
+}
+
 
 export default async function CustomerDetailPage({ params }: { params: { id: string } }) {
   const customer = await getCustomer(params.id);
@@ -50,7 +59,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
   }
 
   const customerProjects = projects.filter((p) => p.customerId === customer.id);
-  const customerQuotes = quotes.filter((q) => q.customerId === customer.id);
+  const customerQuotes = await getCustomerQuotes(customer.id);
 
   return (
     <div className="space-y-6">
