@@ -12,7 +12,7 @@ export default function DashboardPage() {
   const totalRevenue = quotes.filter(q => q.status === 'Accepted').reduce((sum, q) => sum + q.amount, 0);
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader title="Dashboard" description="Overview of your business performance." />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -56,7 +56,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 mt-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle>Revenue Trends</CardTitle>
