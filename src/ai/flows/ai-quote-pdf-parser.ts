@@ -11,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const ParseQuotePdfInputSchema = z.object({
+const ParseQuotePdfInputSchema = z.object({
   pdfDataUri: z
     .string()
     .describe(
@@ -37,7 +37,7 @@ const ParsedQuoteSchema = z.object({
     totalAmount: z.number().describe("The total amount of the quote."),
 });
 
-export const ParseQuotePdfOutputSchema = z.object({
+const ParseQuotePdfOutputSchema = z.object({
   parsedQuote: ParsedQuoteSchema,
 });
 export type ParseQuotePdfOutput = z.infer<typeof ParseQuotePdfOutputSchema>;
