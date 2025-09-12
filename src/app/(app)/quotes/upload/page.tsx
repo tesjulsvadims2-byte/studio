@@ -28,11 +28,11 @@ export default function UploadQuotePage() {
         setError(null);
         setResult(null);
       } else {
-        setError("Invalid file type. Please upload a PDF.");
+        setError("Неверный тип файла. Пожалуйста, загрузите PDF.");
         toast({
             variant: "destructive",
-            title: "Invalid File Type",
-            description: "Please upload a PDF file.",
+            title: "Неверный тип файла",
+            description: "Пожалуйста, загрузите PDF-файл.",
         });
       }
     }
@@ -46,7 +46,7 @@ export default function UploadQuotePage() {
 
   const handleProcessQuote = async () => {
     if (!file) {
-      setError("Please select a file first.");
+      setError("Пожалуйста, сначала выберите файл.");
       return;
     }
     setIsLoading(true);
@@ -62,38 +62,38 @@ export default function UploadQuotePage() {
             const parsedResult = await parseQuotePdf({ pdfDataUri });
             setResult(parsedResult);
             toast({
-                title: "Quote Processed Successfully",
-                description: `Quote ${parsedResult.quoteId} has been created.`,
+                title: "Предложение успешно обработано",
+                description: `Предложение ${parsedResult.quoteId} было создано.`,
             });
         } catch (e) {
             console.error(e);
-            setError("The AI failed to process the quote. The PDF might be in an unsupported format or missing key information. Please try another file.");
+            setError("AI не смог обработать предложение. PDF может быть в неподдерживаемом формате или отсутствовать ключевая информация. Пожалуйста, попробуйте другой файл.");
         } finally {
             setIsLoading(false);
         }
       };
       reader.onerror = (error) => {
-        console.error("Error reading file:", error);
-        setError("Failed to read the file. Please try again.");
+        console.error("Ошибка чтения файла:", error);
+        setError("Не удалось прочитать файл. Пожалуйста, попробуйте еще раз.");
         setIsLoading(false);
       }
     } catch (e) {
       console.error(e);
-      setError("An unexpected error occurred. Please try again.");
+      setError("Произошла непредвиденная ошибка. Пожалуйста, попробуйте еще раз.");
       setIsLoading(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Upload Quote" description="Upload a quote PDF to have AI extract the details and create a new record." />
+      <PageHeader title="Загрузить предложение" description="Загрузите PDF-файл с предложением, чтобы AI извлек данные и создал новую запись." />
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1 space-y-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>Upload PDF</CardTitle>
-                    <CardDescription>Drag & drop your quote PDF here or click to browse.</CardDescription>
+                    <CardTitle>Загрузить PDF</CardTitle>
+                    <CardDescription>Перетащите PDF-файл сюда или нажмите для выбора.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div
@@ -106,9 +106,9 @@ export default function UploadQuotePage() {
                         <div className="flex flex-col items-center gap-2 text-muted-foreground">
                             <UploadCloud className="w-10 h-10" />
                             {isDragActive ? (
-                                <p>Drop the file here ...</p>
+                                <p>Перетащите файл сюда...</p>
                             ) : (
-                                <p>Drag 'n' drop a PDF here, or click to select</p>
+                                <p>Перетащите PDF сюда или нажмите для выбора</p>
                             )}
                         </div>
                     </div>
@@ -118,12 +118,12 @@ export default function UploadQuotePage() {
                                 <FileText className="w-6 h-6 text-primary" />
                                 <span className="font-medium text-sm">{file.name}</span>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => { setFile(null); setResult(null); }}>Remove</Button>
+                            <Button variant="ghost" size="sm" onClick={() => { setFile(null); setResult(null); }}>Удалить</Button>
                         </div>
                     )}
                     <Button onClick={handleProcessQuote} disabled={!file || isLoading} className="w-full mt-4">
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isLoading ? "Processing..." : "Process Quote"}
+                        {isLoading ? "Обработка..." : "Обработать предложение"}
                     </Button>
                     {error && (
                         <div className="mt-4 flex items-center gap-2 text-sm text-destructive">
@@ -138,47 +138,47 @@ export default function UploadQuotePage() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-                <CardTitle>Extracted Information</CardTitle>
-                <CardDescription>Review the information extracted by the AI. A new customer and quote will be created.</CardDescription>
+                <CardTitle>Извлеченная информация</CardTitle>
+                <CardDescription>Проверьте информацию, извлеченную AI. Будут созданы новый клиент и предложение.</CardDescription>
             </CardHeader>
             <CardContent>
               {!result && !isLoading && (
                  <div className="flex flex-col items-center justify-center h-96 text-center text-muted-foreground">
                     <FileText className="w-12 h-12 mb-4" />
-                    <p className="font-semibold">Upload a quote to see the extracted data here.</p>
+                    <p className="font-semibold">Загрузите предложение, чтобы увидеть извлеченные данные здесь.</p>
                 </div>
               )}
               {isLoading && (
                  <div className="flex flex-col items-center justify-center h-96 text-center text-muted-foreground">
                     <Loader2 className="w-12 h-12 mb-4 animate-spin text-primary" />
-                    <p className="font-semibold">AI is analyzing your document...</p>
-                    <p className="text-sm">This may take a moment.</p>
+                    <p className="font-semibold">AI анализирует ваш документ...</p>
+                    <p className="text-sm">Это может занять некоторое время.</p>
                 </div>
               )}
               {result && (
                 <div className="space-y-6">
                     <div className="p-4 border rounded-lg bg-secondary/50">
-                        <h3 className="font-semibold mb-4 text-lg">Customer Details</h3>
+                        <h3 className="font-semibold mb-4 text-lg">Данные клиента</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                            <div><strong>Name:</strong> {result.parsedQuote.customerName}</div>
+                            <div><strong>Имя:</strong> {result.parsedQuote.customerName}</div>
                             <div><strong>Email:</strong> {result.parsedQuote.customerEmail || 'N/A'}</div>
-                            <div className="md:col-span-2"><strong>Address:</strong> {result.parsedQuote.customerAddress || 'N/A'}</div>
+                            <div className="md:col-span-2"><strong>Адрес:</strong> {result.parsedQuote.customerAddress || 'N/A'}</div>
                         </div>
                     </div>
                      <div className="p-4 border rounded-lg">
-                        <h3 className="font-semibold mb-4 text-lg">Quote Details</h3>
+                        <h3 className="font-semibold mb-4 text-lg">Данные предложения</h3>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-4">
-                            <div><strong>Quote ID:</strong> {result.parsedQuote.quoteId}</div>
-                            <div><strong>Date:</strong> {new Date(result.parsedQuote.date).toLocaleDateString()}</div>
-                            <div><strong>Status:</strong> <Badge variant="secondary" className="bg-yellow-100 text-yellow-700">Pending</Badge></div>
+                            <div><strong>ID Предложения:</strong> {result.parsedQuote.quoteId}</div>
+                            <div><strong>Дата:</strong> {new Date(result.parsedQuote.date).toLocaleDateString()}</div>
+                            <div><strong>Статус:</strong> <Badge variant="secondary" className="bg-yellow-100 text-yellow-700">В ожидании</Badge></div>
                         </div>
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Description</TableHead>
-                                    <TableHead className="text-center">Quantity</TableHead>
-                                    <TableHead className="text-right">Unit Price</TableHead>
-                                    <TableHead className="text-right">Total</TableHead>
+                                    <TableHead>Описание</TableHead>
+                                    <TableHead className="text-center">Количество</TableHead>
+                                    <TableHead className="text-right">Цена за ед.</TableHead>
+                                    <TableHead className="text-right">Итого</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -186,38 +186,38 @@ export default function UploadQuotePage() {
                                     <TableRow key={index}>
                                         <TableCell>{item.description}</TableCell>
                                         <TableCell className="text-center">{item.quantity}</TableCell>
-                                        <TableCell className="text-right">€{new Intl.NumberFormat('de-DE').format(item.price)}</TableCell>
-                                        <TableCell className="text-right">€{new Intl.NumberFormat('de-DE').format(item.total)}</TableCell>
+                                        <TableCell className="text-right">€{new Intl.NumberFormat('ru-RU').format(item.price)}</TableCell>
+                                        <TableCell className="text-right">€{new Intl.NumberFormat('ru-RU').format(item.total)}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
                         </Table>
                          <div className="mt-4 flex justify-end items-center">
                             <div className="text-right">
-                                <p className="text-muted-foreground">Total Amount</p>
-                                <p className="text-2xl font-bold">€{new Intl.NumberFormat('de-DE').format(result.parsedQuote.totalAmount)}</p>
+                                <p className="text-muted-foreground">Общая сумма</p>
+                                <p className="text-2xl font-bold">€{new Intl.NumberFormat('ru-RU').format(result.parsedQuote.totalAmount)}</p>
                             </div>
                         </div>
                     </div>
                     <div className="flex items-center p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
                         <CheckCircle className="w-6 h-6 mr-3 shrink-0" />
                         <div className="flex-grow">
-                            <h4 className="font-semibold">Actions Taken</h4>
+                            <h4 className="font-semibold">Выполненные действия</h4>
                             <ul className="list-disc list-inside text-sm space-y-1 mt-1">
                                 {result.isNewCustomer ? (
-                                    <li>A new customer profile for <span className="font-semibold">{result.parsedQuote.customerName}</span> has been created.</li>
+                                    <li>Создан новый профиль клиента для <span className="font-semibold">{result.parsedQuote.customerName}</span>.</li>
                                 ) : (
-                                    <li>Quote associated with existing customer <span className="font-semibold">{result.parsedQuote.customerName}</span>.</li>
+                                    <li>Предложение связано с существующим клиентом <span className="font-semibold">{result.parsedQuote.customerName}</span>.</li>
                                 )}
-                                <li>A new quote (<span className="font-semibold">{result.quoteId}</span>) has been drafted with status 'Pending'.</li>
+                                <li>Создан черновик нового предложения (<span className="font-semibold">{result.quoteId}</span>) со статусом 'В ожидании'.</li>
                             </ul>
                         </div>
                         <div className="flex flex-col gap-2 ml-4">
                            <Button asChild size="sm">
-                                <Link href={`/customers/${result.customerId}`}><UserPlus className="mr-2"/>View Customer</Link>
+                                <Link href={`/customers/${result.customerId}`}><UserPlus className="mr-2"/>Просмотр клиента</Link>
                            </Button>
                            <Button asChild size="sm" variant="secondary">
-                                <Link href="/quotes"><FilePlus className="mr-2"/>View Quote</Link>
+                                <Link href="/quotes"><FilePlus className="mr-2"/>Просмотр предложения</Link>
                            </Button>
                         </div>
                     </div>

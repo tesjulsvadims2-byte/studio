@@ -26,7 +26,7 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
       interactionHistory: [{
           date: new Date().toISOString().split('T')[0],
           type: 'Call' as const,
-          notes: 'Initial contact. Customer created.'
+          notes: 'Первоначальный контакт. Клиент создан.'
       }],
       revenue: 0,
       status: 'Lead' as const,
@@ -50,15 +50,15 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
 
   return (
     <div className="space-y-6">
-       <PageHeader title="Customer Management" description="Manage your customer relationships and track revenue.">
+       <PageHeader title="Управление клиентами" description="Управляйте отношениями с клиентами и отслеживайте доходы.">
         <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
                 <PlusCircle className="mr-2 h-4 w-4" />
-                New Customer
+                Новый клиент
             </Button>
             <Button onClick={() => window.location.href='/quotes/upload'}>
                 <Download className="mr-2 h-4 w-4" />
-                Import Quote
+                Импорт предложения
             </Button>
         </div>
       </PageHeader>
@@ -69,7 +69,7 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
         onCustomerAdded={handleAddCustomer}
       />
       
-      <DataTable columns={columns} data={customers} title="Customers" searchKey="name" placeholder="Search customers by name, phone, or email..."/>
+      <DataTable columns={columns} data={customers} title="Клиенты" searchKey="name" placeholder="Поиск клиентов по имени, телефону или email..."/>
     </div>
   );
 };

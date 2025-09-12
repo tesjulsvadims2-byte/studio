@@ -16,7 +16,7 @@ export default async function QuotesPage() {
 
   return (
     <div>
-      <PageHeader title="Quotes" description="Create and manage quotes for your customers." />
+      <PageHeader title="Предложения" description="Создавайте и управляйте предложениями для ваших клиентов." />
       <QuoteClient data={data} />
     </div>
   );

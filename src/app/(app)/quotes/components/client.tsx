@@ -35,15 +35,15 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             await setDoc(doc(db, "quotes", quoteId), newQuote);
             setQuotes(prevQuotes => [...prevQuotes, newQuote]);
             toast({
-                title: "Quote Created",
-                description: `Quote ${quoteId} has been successfully created.`,
+                title: "Предложение создано",
+                description: `Предложение ${quoteId} было успешно создано.`,
             });
         } catch (error) {
-            console.error("Error creating quote:", error);
+            console.error("Ошибка создания предложения:", error);
             toast({
                 variant: "destructive",
-                title: "Error",
-                description: "Failed to create the quote. Please try again.",
+                title: "Ошибка",
+                description: "Не удалось создать предложение. Пожалуйста, попробуйте еще раз.",
             });
         }
     };
@@ -70,19 +70,19 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     <div className="flex justify-end gap-2 mb-4">
         <Button onClick={() => setCreateDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Create Quote
+            Создать предложение
         </Button>
         <Button variant="secondary" onClick={() => setGenerateDialogOpen(true)}>
             <Wand2 className="mr-2 h-4 w-4" />
-            Generate with AI
+            Создать с AI
         </Button>
     </div>
     <DataTable 
       columns={columns} 
       data={quotes} 
-      title="Quotes"
+      title="Предложения"
       searchKey="customerName"
-      placeholder="Search by customer name..."
+      placeholder="Поиск по имени клиента..."
     />
     </>
   )

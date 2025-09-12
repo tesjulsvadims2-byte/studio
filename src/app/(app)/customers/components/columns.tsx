@@ -32,7 +32,7 @@ export const getColumns = ({ onCustomerUpdated }: CustomerColumnsProps): ColumnD
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Customer
+          Клиент
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -55,12 +55,12 @@ export const getColumns = ({ onCustomerUpdated }: CustomerColumnsProps): ColumnD
   },
   {
     accessorKey: "type",
-    header: "Type",
-    cell: ({ row }) => <Badge variant="outline">{row.getValue("type")}</Badge>,
+    header: "Тип",
+    cell: ({ row }) => <Badge variant="outline">{row.getValue("type") === 'Residential' ? 'Частное лицо' : 'Бизнес'}</Badge>,
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: "Статус",
     cell: ({ row }) => {
       const status = row.getValue("status") as string;
       const variant =
@@ -69,28 +69,29 @@ export const getColumns = ({ onCustomerUpdated }: CustomerColumnsProps): ColumnD
           : status === "Lead"
           ? "secondary"
           : "destructive";
+      const statusText = status === "Active" ? "Активный" : status === "Lead" ? "Лид" : "Закрыт";
       return <Badge variant={variant === 'destructive' ? 'destructive' : variant === 'secondary' ? 'secondary' : 'default'} className={
           status === "Active" ? "bg-green-100 text-green-700" :
           status === "Lead" ? "bg-yellow-100 text-yellow-700" :
           "bg-red-100 text-red-700"
-      }>{status}</Badge>;
+      }>{statusText}</Badge>;
     },
   },
   {
     accessorKey: "interactionHistory",
-    header: "Last Contact",
+    header: "Последний контакт",
     cell: ({ row }) => {
         const lastInteraction = row.original.interactionHistory[0];
         if (!lastInteraction) return 'N/A';
-        return new Date(lastInteraction.date).toLocaleDateString('lv-LV');
+        return new Date(lastInteraction.date).toLocaleDateString('ru-RU');
     }
   },
   {
     accessorKey: "revenue",
-    header: () => <div className="text-left">Total Revenue</div>,
+    header: () => <div className="text-left">Общий доход</div>,
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue("revenue"));
-      const formatted = new Intl.NumberFormat("de-DE", {
+      const formatted = new Intl.NumberFormat("ru-RU", {
         style: "currency",
         currency: "EUR",
       }).format(amount);
@@ -111,27 +112,27 @@ export const getColumns = ({ onCustomerUpdated }: CustomerColumnsProps): ColumnD
         <EditCustomerDialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen} customer={customer} onCustomerUpdated={onCustomerUpdated} />
         <div className="flex gap-2">
             <Button variant="outline" size="sm" asChild>
-                <Link href={`/customers/${customer.id}`}>View</Link>
+                <Link href={`/customers/${customer.id}`}>Просмотр</Link>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setEditDialogOpen(true)}>Edit</Button>
+            <Button variant="outline" size="sm" onClick={() => setEditDialogOpen(true)}>Изменить</Button>
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">Открыть меню</span>
                 <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Действия</DropdownMenuLabel>
                 <DropdownMenuItem
                 onClick={() => navigator.clipboard.writeText(customer.id)}
                 >
-                Copy customer ID
+                Копировать ID клиента
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setSentimentDialogOpen(true)}>Analyze Sentiment</DropdownMenuItem>
-                <DropdownMenuItem asChild><Link href={`/customers/${customer.id}`}>View customer</Link></DropdownMenuItem>
-                <DropdownMenuItem>View payment history</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setSentimentDialogOpen(true)}>Анализ тональности</DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href={`/customers/${customer.id}`}>Просмотр клиента</Link></DropdownMenuItem>
+                <DropdownMenuItem>История платежей</DropdownMenuItem>
             </DropdownMenuContent>
             </DropdownMenu>
         </div>

@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Poppins } from 'next/font/google'
 
 export const metadata: Metadata = {
-  title: 'VC Windows Studio Pro',
-  description: 'A CRM for window and door businesses.',
+  title: 'montaz.lv CRM',
+  description: 'CRM для оконных и дверных компаний.',
 };
 
 const poppins = Poppins({
@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ru" suppressHydrationWarning>
       <body className={`${poppins.variable} font-body antialiased`}>
         {children}
         <Toaster />

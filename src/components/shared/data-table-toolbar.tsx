@@ -15,7 +15,7 @@ interface DataTableToolbarProps<TData> {
 export function DataTableToolbar<TData>({
   table,
   searchKey = "name",
-  placeholder = "Search customers by name, phone, or email...",
+  placeholder = "Поиск...",
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0
 
@@ -36,15 +36,15 @@ export function DataTableToolbar<TData>({
             onClick={() => table.resetColumnFilters()}
             className="h-8 px-2 lg:px-3"
           >
-            Reset
+            Сброс
             <X className="ml-2 h-4 w-4" />
           </Button>
         )}
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" className="bg-foreground text-background">All Types</Button>
-        <Button variant="outline"><Home className="mr-2 h-4 w-4"/> Residential</Button>
-        <Button variant="outline"><Building className="mr-2 h-4 w-4"/> Business</Button>
+        <Button variant="secondary" className="bg-foreground text-background">Все типы</Button>
+        <Button variant="outline"><Home className="mr-2 h-4 w-4"/> Частные</Button>
+        <Button variant="outline"><Building className="mr-2 h-4 w-4"/> Бизнес</Button>
       </div>
     </div>
   )

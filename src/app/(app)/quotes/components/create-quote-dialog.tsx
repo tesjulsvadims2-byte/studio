@@ -29,14 +29,14 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
 const lineItemSchema = z.object({
-  description: z.string().min(1, "Description is required."),
-  quantity: z.coerce.number().min(1, "Quantity must be at least 1."),
-  price: z.coerce.number().min(0, "Price cannot be negative."),
+  description: z.string().min(1, "Описание обязательно."),
+  quantity: z.coerce.number().min(1, "Количество должно быть не менее 1."),
+  price: z.coerce.number().min(0, "Цена не может быть отрицательной."),
 });
 
 const quoteSchema = z.object({
-  customerId: z.string().min(1, "Please select a customer."),
-  items: z.array(lineItemSchema).min(1, "At least one line item is required."),
+  customerId: z.string().min(1, "Пожалуйста, выберите клиента."),
+  items: z.array(lineItemSchema).min(1, "Требуется как минимум одна позиция."),
 });
 
 type QuoteFormValues = z.infer<typeof quoteSchema>;
@@ -103,9 +103,9 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Create New Quote</DialogTitle>
+          <DialogTitle>Создать новое предложение</DialogTitle>
           <DialogDescription>
-            Fill in the details below to create a new quote.
+            Заполните данные ниже, чтобы создать новое предложение.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -115,11 +115,11 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
               name="customerId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Customer</FormLabel>
+                  <FormLabel>Клиент</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a customer" />
+                        <SelectValue placeholder="Выберите клиента" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -136,7 +136,7 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
             />
 
             <div>
-              <FormLabel>Line Items</FormLabel>
+              <FormLabel>Позиции</FormLabel>
               <div className="space-y-4 mt-2">
                 {fields.map((field, index) => (
                   <div key={field.id} className="grid grid-cols-12 gap-2 items-start">
@@ -146,7 +146,7 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
                       render={({ field }) => (
                         <FormItem className="col-span-6">
                            <FormControl>
-                            <Input placeholder="Item description" {...field} />
+                            <Input placeholder="Описание позиции" {...field} />
                            </FormControl>
                            <FormMessage />
                         </FormItem>
@@ -158,7 +158,7 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
                       render={({ field }) => (
                         <FormItem className="col-span-2">
                            <FormControl>
-                            <Input type="number" placeholder="Qty" {...field} />
+                            <Input type="number" placeholder="Кол-во" {...field} />
                            </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -170,7 +170,7 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
                       render={({ field }) => (
                         <FormItem className="col-span-3">
                            <FormControl>
-                            <Input type="number" placeholder="Unit Price" {...field} />
+                            <Input type="number" placeholder="Цена за ед." {...field} />
                            </FormControl>
                            <FormMessage />
                         </FormItem>
@@ -198,13 +198,13 @@ export function CreateQuoteDialog({ open, onOpenChange, onQuoteAdded }: CreateQu
                 onClick={() => append({ description: "", quantity: 1, price: 0 })}
               >
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Add Item
+                Добавить позицию
               </Button>
             </div>
 
             <DialogFooter>
-                <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>Cancel</Button>
-                <Button type="submit">Create Quote</Button>
+                <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>Отмена</Button>
+                <Button type="submit">Создать предложение</Button>
             </DialogFooter>
           </form>
         </Form>

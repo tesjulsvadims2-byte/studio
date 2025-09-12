@@ -26,8 +26,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { TeamMember } from "@/lib/types";
 
 const memberSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Invalid email address." }),
+  name: z.string().min(2, { message: "Имя должно содержать не менее 2 символов." }),
+  email: z.string().email({ message: "Неверный адрес электронной почты." }),
   role: z.enum(["Admin", "Sales", "Installer"]),
 });
 
@@ -66,9 +66,9 @@ export function AddTeamMemberDialog({ open, onOpenChange, onMemberAdded }: AddTe
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Team Member</DialogTitle>
+          <DialogTitle>Добавить нового сотрудника</DialogTitle>
           <DialogDescription>
-            Fill in the details below to add a new member to your team.
+            Заполните данные ниже, чтобы добавить нового сотрудника в вашу команду.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -78,9 +78,9 @@ export function AddTeamMemberDialog({ open, onOpenChange, onMemberAdded }: AddTe
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel>Полное имя</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., John Doe" {...field} />
+                    <Input placeholder="например, Иван Иванов" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -91,9 +91,9 @@ export function AddTeamMemberDialog({ open, onOpenChange, onMemberAdded }: AddTe
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel>Адрес электронной почты</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., john.doe@example.com" {...field} />
+                    <Input placeholder="например, ivan.ivanov@example.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,17 +104,17 @@ export function AddTeamMemberDialog({ open, onOpenChange, onMemberAdded }: AddTe
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
+                  <FormLabel>Роль</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a role" />
+                        <SelectValue placeholder="Выберите роль" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Installer">Installer</SelectItem>
-                      <SelectItem value="Sales">Sales</SelectItem>
-                      <SelectItem value="Admin">Admin</SelectItem>
+                      <SelectItem value="Installer">Монтажник</SelectItem>
+                      <SelectItem value="Sales">Продажи</SelectItem>
+                      <SelectItem value="Admin">Админ</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -122,8 +122,8 @@ export function AddTeamMemberDialog({ open, onOpenChange, onMemberAdded }: AddTe
               )}
             />
             <DialogFooter>
-                <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button type="submit">Add Member</Button>
+                <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Отмена</Button>
+                <Button type="submit">Добавить сотрудника</Button>
             </DialogFooter>
           </form>
         </Form>

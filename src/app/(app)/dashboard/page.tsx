@@ -25,38 +25,38 @@ export default function DashboardPage() {
   const upcomingJobs = projects.filter(p => p.status === 'Not Started' || p.status === 'In Progress').slice(0, 3);
 
   const stats = [
-    { title: "Total Customers", value: totalCustomers, change: "+12% this month", icon: UserPlus, color: "bg-blue-100", textColor: "text-blue-600" },
-    { title: "Active Quotes", value: activeQuotes, change: "+8% this week", icon: FileText, color: "bg-green-100", textColor: "text-green-600" },
-    { title: "Projects Running", value: projectsRunning, change: `${projectsStartingSoon} starting soon`, icon: Calendar, color: "bg-purple-100", textColor: "text-purple-600" },
-    { title: "Monthly Revenue", value: `€${new Intl.NumberFormat('de-DE').format(monthlyRevenue)}`, change: "+15% vs last month", icon: '€', color: "bg-orange-100", textColor: "text-orange-600" }
+    { title: "Всего клиентов", value: totalCustomers, change: "+12% за месяц", icon: UserPlus, color: "bg-blue-100", textColor: "text-blue-600" },
+    { title: "Активные предложения", value: activeQuotes, change: "+8% за неделю", icon: FileText, color: "bg-green-100", textColor: "text-green-600" },
+    { title: "Текущие проекты", value: projectsRunning, change: `${projectsStartingSoon} скоро начнутся`, icon: Calendar, color: "bg-purple-100", textColor: "text-purple-600" },
+    { title: "Месячный доход", value: `€${new Intl.NumberFormat('de-DE').format(monthlyRevenue)}`, change: "+15% по ср. с прошлым месяцем", icon: '€', color: "bg-orange-100", textColor: "text-orange-600" }
   ];
 
   const quickActions = [
-    { href: "/quotes/upload", label: "Upload Quote PDF", subtext: "AI-powered quote import", icon: Upload, color: "bg-primary hover:bg-primary/90 text-primary-foreground" },
-    { href: "/customers", label: "New Customer", subtext: "Add customer profile", icon: UserPlus, color: "bg-green-500 hover:bg-green-600 text-white" },
-    { href: "/quotes", label: "Manual Quote", subtext: "Create quote from catalog", icon: FileText, color: "bg-purple-500 hover:bg-purple-600 text-white" },
-    { href: "/projects", label: "Schedule Job", subtext: "Plan installation", icon: Calendar, color: "bg-orange-500 hover:bg-orange-600 text-white" }
+    { href: "/quotes/upload", label: "Загрузить PDF", subtext: "Импорт с помощью AI", icon: Upload, color: "bg-primary hover:bg-primary/90 text-primary-foreground" },
+    { href: "/customers", label: "Новый клиент", subtext: "Добавить профиль клиента", icon: UserPlus, color: "bg-green-500 hover:bg-green-600 text-white" },
+    { href: "/quotes", label: "Предложение вручную", subtext: "Создать из каталога", icon: FileText, color: "bg-purple-500 hover:bg-purple-600 text-white" },
+    { href: "/projects", label: "Запланировать работу", subtext: "Планирование установки", icon: Calendar, color: "bg-orange-500 hover:bg-orange-600 text-white" }
   ];
 
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" description="ceturtdiena, 2025. gada 11. septembris" />
+      <PageHeader title="Панель" description="четверг, 11 сентября 2025 г." />
 
       <Card className="bg-primary text-primary-foreground shadow-lg">
         <CardContent className="p-6 flex justify-between items-center">
             <div>
-                <h2 className="text-2xl font-bold">Welcome to VC Windows Studio</h2>
-                <p className="text-primary-foreground/80">Complete window & door installation management for Latvia</p>
+                <h2 className="text-2xl font-bold">Добро пожаловать в montaz.lv</h2>
+                <p className="text-primary-foreground/80">Полное управление установкой окон и дверей в Латвии</p>
             </div>
             <div className="flex gap-12">
                 <div className="text-center">
                     <p className="text-4xl font-bold">{activeProjects}</p>
-                    <p className="text-primary-foreground/80">Active Projects</p>
+                    <p className="text-primary-foreground/80">Активные проекты</p>
                 </div>
                 <div className="text-center">
                     <p className="text-4xl font-bold">€{new Intl.NumberFormat('de-DE').format(monthlyRevenue)}</p>
-                    <p className="text-primary-foreground/80">Monthly Revenue</p>
+                    <p className="text-primary-foreground/80">Месячный доход</p>
                 </div>
             </div>
         </CardContent>
@@ -91,7 +91,7 @@ export default function DashboardPage() {
             <span className="p-1.5 bg-primary/10 rounded-full">
                 <FileText className="w-5 h-5 text-primary" />
             </span>
-            Quick Actions
+            Быстрые действия
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {quickActions.map((action) => (
@@ -118,21 +118,21 @@ export default function DashboardPage() {
                 <div className="p-1.5 bg-primary/10 rounded-full">
                     <File className="w-5 h-5 text-primary" />
                 </div>
-                Recent Quotes
+                Последние предложения
             </CardTitle>
             <Link href="/quotes">
-                <Button variant="ghost" size="sm">View All <span className="ml-2">→</span></Button>
+                <Button variant="ghost" size="sm">Показать все <span className="ml-2">→</span></Button>
             </Link>
           </CardHeader>
           <CardContent>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Quote #</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Amount</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>Предложение #</TableHead>
+                        <TableHead>Клиент</TableHead>
+                        <TableHead>Дата</TableHead>
+                        <TableHead>Сумма</TableHead>
+                        <TableHead>Статус</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -165,10 +165,10 @@ export default function DashboardPage() {
                 <div className="p-1.5 bg-primary/10 rounded-full">
                     <Calendar className="w-5 h-5 text-primary" />
                 </div>
-                Upcoming Jobs
+                Предстоящие работы
             </CardTitle>
             <Link href="/projects">
-                <Button variant="ghost" size="sm">Full Schedule <span className="ml-2">→</span></Button>
+                <Button variant="ghost" size="sm">Полное расписание <span className="ml-2">→</span></Button>
             </Link>
           </CardHeader>
           <CardContent>
@@ -191,7 +191,7 @@ export default function DashboardPage() {
             ) : (
                 <div className="flex flex-col items-center justify-center h-48 text-center">
                     <FolderOpen className="w-12 h-12 text-muted-foreground mb-4" />
-                    <p className="font-semibold">No upcoming jobs scheduled.</p>
+                    <p className="font-semibold">Нет предстоящих работ.</p>
                 </div>
             )}
           </CardContent>

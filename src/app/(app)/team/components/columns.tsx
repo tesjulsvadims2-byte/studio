@@ -16,6 +16,13 @@ import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { TeamMember } from "@/lib/types"
 
+const roleTextMap: Record<TeamMember['role'], string> = {
+    'Admin': 'Админ',
+    'Sales': 'Продажи',
+    'Installer': 'Монтажник'
+}
+
+
 export const columns: ColumnDef<TeamMember>[] = [
     {
         accessorKey: "name",
@@ -25,7 +32,7 @@ export const columns: ColumnDef<TeamMember>[] = [
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             >
-              Member
+              Сотрудник
               <ArrowUpDown className="ml-2 h-4 w-4" />
             </Button>
           );
@@ -49,8 +56,8 @@ export const columns: ColumnDef<TeamMember>[] = [
     },
     {
         accessorKey: "role",
-        header: "Role",
-        cell: ({ row }) => <Badge variant="secondary">{row.getValue("role")}</Badge>,
+        header: "Роль",
+        cell: ({ row }) => <Badge variant="secondary">{roleTextMap[row.getValue("role") as TeamMember['role']]}</Badge>,
     },
     {
         id: "actions",
@@ -61,21 +68,21 @@ export const columns: ColumnDef<TeamMember>[] = [
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">Open menu</span>
+                  <span className="sr-only">Открыть меню</span>
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Действия</DropdownMenuLabel>
                 <DropdownMenuItem
                   onClick={() => navigator.clipboard.writeText(member.id)}
                 >
-                  Copy member ID
+                  Копировать ID сотрудника
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Edit role</DropdownMenuItem>
-                <DropdownMenuItem>View assigned projects</DropdownMenuItem>
-                <DropdownMenuItem className="text-red-600">Remove from team</DropdownMenuItem>
+                <DropdownMenuItem>Редактировать роль</DropdownMenuItem>
+                <DropdownMenuItem>Просмотр назначенных проектов</DropdownMenuItem>
+                <DropdownMenuItem className="text-red-600">Удалить из команды</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )

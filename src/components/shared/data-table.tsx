@@ -42,7 +42,7 @@ export function DataTable<TData, TValue>({
   data,
   searchKey,
   placeholder,
-  title = "Customers"
+  title = "Записи"
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -125,7 +125,7 @@ export function DataTable<TData, TValue>({
                     colSpan={columns.length}
                     className="h-24 text-center"
                   >
-                    No results.
+                    Нет результатов.
                   </TableCell>
                 </TableRow>
               )}

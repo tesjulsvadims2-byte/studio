@@ -29,7 +29,7 @@ export function GenerateQuoteDialog({ open, onOpenChange }: GenerateQuoteDialogP
 
   const handleGenerate = async () => {
     if (!customerNeeds.trim()) {
-        setError("Please describe the customer's needs.");
+        setError("Пожалуйста, опишите потребности клиента.");
         return;
     }
     setIsLoading(true);
@@ -39,7 +39,7 @@ export function GenerateQuoteDialog({ open, onOpenChange }: GenerateQuoteDialogP
       const result = await generateQuote({ customerNeeds });
       setQuoteDraft(result);
     } catch (e) {
-      setError("Failed to generate quote. Please try again.");
+      setError("Не удалось создать предложение. Пожалуйста, попробуйте еще раз.");
       console.error(e);
     } finally {
       setIsLoading(false);
@@ -50,8 +50,8 @@ export function GenerateQuoteDialog({ open, onOpenChange }: GenerateQuoteDialogP
     if (quoteDraft?.quoteDraft) {
       navigator.clipboard.writeText(quoteDraft.quoteDraft);
       toast({
-        title: "Copied to clipboard!",
-        description: "The draft quote has been copied.",
+        title: "Скопировано в буфер обмена!",
+        description: "Черновик предложения был скопирован.",
       });
     }
   };
@@ -60,9 +60,9 @@ export function GenerateQuoteDialog({ open, onOpenChange }: GenerateQuoteDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>AI-Assisted Quote Generation</DialogTitle>
+          <DialogTitle>Создание предложения с помощью AI</DialogTitle>
           <DialogDescription>
-            Describe the customer's needs in plain language, and our AI will generate a draft quote.
+            Опишите потребности клиента простым языком, и наш AI создаст черновик предложения.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -70,15 +70,15 @@ export function GenerateQuoteDialog({ open, onOpenChange }: GenerateQuoteDialogP
             value={customerNeeds}
             onChange={(e) => setCustomerNeeds(e.target.value)}
             rows={6}
-            placeholder="e.g., 'A customer needs 5 standard-sized vinyl windows for their living room and a new sliding patio door. They are interested in our energy-efficient options.'"
+            placeholder="например, 'Клиенту нужно 5 виниловых окон стандартного размера для гостиной и новая раздвижная дверь на патио. Он интересуется нашими энергоэффективными вариантами.'"
           />
         </div>
         {quoteDraft && (
           <div className="space-y-2 rounded-md border p-4 relative bg-secondary/50">
-            <h4 className="font-medium">Generated Draft</h4>
+            <h4 className="font-medium">Созданный черновик</h4>
             <Button size="icon" variant="ghost" className="absolute top-2 right-2 h-7 w-7" onClick={handleCopy}>
                 <Copy className="h-4 w-4" />
-                <span className="sr-only">Copy</span>
+                <span className="sr-only">Копировать</span>
             </Button>
             <pre className="whitespace-pre-wrap text-sm font-sans">{quoteDraft.quoteDraft}</pre>
           </div>
@@ -87,7 +87,7 @@ export function GenerateQuoteDialog({ open, onOpenChange }: GenerateQuoteDialogP
         <DialogFooter>
           <Button onClick={handleGenerate} disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Generate Draft
+            Создать черновик
           </Button>
         </DialogFooter>
       </DialogContent>

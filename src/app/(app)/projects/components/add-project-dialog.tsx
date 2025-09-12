@@ -33,11 +33,11 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
 const projectSchema = z.object({
-  name: z.string().min(2, "Project name is required."),
-  customerId: z.string().min(1, "Please select a customer."),
-  assignedTeamId: z.string().min(1, "Please assign a team."),
-  startDate: z.date({ required_error: "Start date is required." }),
-  dueDate: z.date({ required_error: "Due date is required." }),
+  name: z.string().min(2, "Требуется название проекта."),
+  customerId: z.string().min(1, "Пожалуйста, выберите клиента."),
+  assignedTeamId: z.string().min(1, "Пожалуйста, назначьте команду."),
+  startDate: z.date({ required_error: "Требуется дата начала." }),
+  dueDate: z.date({ required_error: "Требуется дата окончания." }),
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -109,9 +109,9 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Add New Project</DialogTitle>
+          <DialogTitle>Добавить новый проект</DialogTitle>
           <DialogDescription>
-            Fill in the details below to create a new project.
+            Заполните данные ниже, чтобы создать новый проект.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -121,9 +121,9 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Project Name</FormLabel>
+                  <FormLabel>Название проекта</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Doe Residence Window Replacement" {...field} />
+                    <Input placeholder="например, Замена окон в резиденции Иванова" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -134,11 +134,11 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
               name="customerId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Customer</FormLabel>
+                  <FormLabel>Клиент</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a customer" />
+                        <SelectValue placeholder="Выберите клиента" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -158,11 +158,11 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
               name="assignedTeamId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Assign to</FormLabel>
+                  <FormLabel>Назначить</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a team or member" />
+                        <SelectValue placeholder="Выберите команду или сотрудника" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -183,7 +183,7 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
                 name="startDate"
                 render={({ field }) => (
                     <FormItem className="flex flex-col">
-                    <FormLabel>Start Date</FormLabel>
+                    <FormLabel>Дата начала</FormLabel>
                     <Popover>
                         <PopoverTrigger asChild>
                         <FormControl>
@@ -197,7 +197,7 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
                             {field.value ? (
                                 format(field.value, "PPP")
                             ) : (
-                                <span>Pick a date</span>
+                                <span>Выберите дату</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
@@ -222,7 +222,7 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
                 name="dueDate"
                 render={({ field }) => (
                     <FormItem className="flex flex-col">
-                    <FormLabel>Due Date</FormLabel>
+                    <FormLabel>Дата окончания</FormLabel>
                     <Popover>
                         <PopoverTrigger asChild>
                         <FormControl>
@@ -236,7 +236,7 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
                             {field.value ? (
                                 format(field.value, "PPP")
                             ) : (
-                                <span>Pick a date</span>
+                                <span>Выберите дату</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
@@ -259,8 +259,8 @@ export function AddProjectDialog({ open, onOpenChange, onProjectAdded }: AddProj
             </div>
             
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>Cancel</Button>
-              <Button type="submit">Create Project</Button>
+              <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>Отмена</Button>
+              <Button type="submit">Создать проект</Button>
             </DialogFooter>
           </form>
         </Form>

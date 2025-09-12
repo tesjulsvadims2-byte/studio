@@ -32,15 +32,15 @@ export const TeamClient: React.FC<TeamClientProps> = ({ data }) => {
       const docRef = await addDoc(collection(db, "teamMembers"), newMember);
       setTeamMembers(prevMembers => [...prevMembers, { ...newMember, id: docRef.id }]);
       toast({
-        title: "Team Member Added",
-        description: `${newMember.name} has been added to the team.`,
+        title: "Сотрудник добавлен",
+        description: `${newMember.name} был добавлен в команду.`,
       });
     } catch (error) {
-      console.error("Error adding team member:", error);
+      console.error("Ошибка добавления сотрудника:", error);
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Failed to add team member. Please try again.",
+        title: "Ошибка",
+        description: "Не удалось добавить сотрудника. Пожалуйста, попробуйте еще раз.",
       });
     }
   };
@@ -48,10 +48,10 @@ export const TeamClient: React.FC<TeamClientProps> = ({ data }) => {
 
   return (
     <div className="space-y-6">
-        <PageHeader title="Team" description="Manage user roles and permissions.">
+        <PageHeader title="Команда" description="Управляйте ролями пользователей и разрешениями.">
             <Button onClick={() => setAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Add Member
+            Добавить сотрудника
             </Button>
         </PageHeader>
         
@@ -61,7 +61,7 @@ export const TeamClient: React.FC<TeamClientProps> = ({ data }) => {
             onMemberAdded={handleAddMember}
         />
 
-        <DataTable columns={columns} data={teamMembers} title="Team Members" searchKey="name" placeholder="Search by name or email..." />
+        <DataTable columns={columns} data={teamMembers} title="Сотрудники" searchKey="name" placeholder="Поиск по имени или email..." />
     </div>
   );
 };

@@ -23,10 +23,10 @@ export default async function CustomersPage() {
   const totalRevenue = quotes.filter(q => q.status === 'Accepted').reduce((sum, q) => sum + q.amount, 0);
 
   const stats = [
-    { title: "Total Customers", value: totalCustomers, icon: Users },
-    { title: "Active Customers", value: activeCustomers, icon: UserCheck },
-    { title: "New Leads", value: newLeads, icon: UserPlus },
-    { title: "Total Revenue", value: `€${new Intl.NumberFormat('de-DE').format(totalRevenue)}`, icon: Euro }
+    { title: "Всего клиентов", value: totalCustomers, icon: Users },
+    { title: "Активные клиенты", value: activeCustomers, icon: UserCheck },
+    { title: "Новые лиды", value: newLeads, icon: UserPlus },
+    { title: "Общий доход", value: `€${new Intl.NumberFormat('de-DE').format(totalRevenue)}`, icon: Euro }
   ];
   
   return (

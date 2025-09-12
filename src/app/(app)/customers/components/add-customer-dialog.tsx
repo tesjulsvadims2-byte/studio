@@ -26,8 +26,8 @@ import { useToast } from "@/hooks/use-toast";
 import type { Customer } from "@/lib/types";
 
 const customerSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Invalid email address." }),
+  name: z.string().min(2, { message: "Имя должно содержать не менее 2 символов." }),
+  email: z.string().email({ message: "Неверный адрес электронной почты." }),
   type: z.enum(["Residential", "Business"]),
 });
 
@@ -53,8 +53,8 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
   const onSubmit = (data: CustomerFormValues) => {
     onCustomerAdded(data);
     toast({
-      title: "Customer Created",
-      description: `${data.name} has been added to your customer list.`,
+      title: "Клиент создан",
+      description: `${data.name} был добавлен в ваш список клиентов.`,
     });
     onOpenChange(false);
     form.reset();
@@ -71,9 +71,9 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Customer</DialogTitle>
+          <DialogTitle>Добавить нового клиента</DialogTitle>
           <DialogDescription>
-            Fill in the details below to create a new customer profile.
+            Заполните данные ниже, чтобы создать новый профиль клиента.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -83,9 +83,9 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel>Полное имя</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., John Doe" {...field} />
+                    <Input placeholder="например, Иван Иванов" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -96,9 +96,9 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel>Адрес электронной почты</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., john.doe@example.com" {...field} />
+                    <Input placeholder="например, ivan.ivanov@example.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -109,16 +109,16 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Customer Type</FormLabel>
+                  <FormLabel>Тип клиента</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a customer type" />
+                        <SelectValue placeholder="Выберите тип клиента" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Residential">Residential</SelectItem>
-                      <SelectItem value="Business">Business</SelectItem>
+                      <SelectItem value="Residential">Частное лицо</SelectItem>
+                      <SelectItem value="Business">Бизнес</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -126,7 +126,7 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
               )}
             />
             <DialogFooter>
-              <Button type="submit">Create Customer</Button>
+              <Button type="submit">Создать клиента</Button>
             </DialogFooter>
           </form>
         </Form>

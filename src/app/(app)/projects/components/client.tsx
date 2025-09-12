@@ -32,25 +32,25 @@ export const ProjectClient: React.FC<ProjectClientProps> = ({ data }) => {
       const docRef = await addDoc(collection(db, "projects"), newProject);
       setProjects(prevProjects => [...prevProjects, { ...newProject, id: docRef.id }]);
       toast({
-          title: "Project Created",
-          description: `Project "${newProject.name}" has been successfully created.`,
+          title: "Проект создан",
+          description: `Проект "${newProject.name}" был успешно создан.`,
       });
     } catch (error) {
-        console.error("Error creating project:", error);
+        console.error("Ошибка создания проекта:", error);
         toast({
             variant: "destructive",
-            title: "Error",
-            description: "Failed to create the project. Please try again.",
+            title: "Ошибка",
+            description: "Не удалось создать проект. Пожалуйста, попробуйте еще раз.",
         });
     }
   };
 
   return (
     <div className="space-y-6">
-        <PageHeader title="Projects" description="Track installation projects, timelines, and assigned teams.">
+        <PageHeader title="Проекты" description="Отслеживайте проекты по установке, сроки и назначенные команды.">
             <Button onClick={() => setAddDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Add Project
+            Добавить проект
             </Button>
       </PageHeader>
 
@@ -60,7 +60,7 @@ export const ProjectClient: React.FC<ProjectClientProps> = ({ data }) => {
         onProjectAdded={handleAddProject}
       />
 
-      <DataTable columns={columns} data={projects} title="Projects" searchKey="name" placeholder="Search by project name..." />
+      <DataTable columns={columns} data={projects} title="Проекты" searchKey="name" placeholder="Поиск по названию проекта..." />
     </div>
   );
 };

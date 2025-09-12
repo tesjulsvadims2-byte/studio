@@ -25,6 +25,13 @@ type QuoteColumnsProps = {
   onQuoteStatusChange: (quoteId: string, newStatus: Quote['status']) => void;
 };
 
+const statusTextMap: Record<Quote['status'], string> = {
+    'Draft': 'Черновик',
+    'Sent': 'Отправлено',
+    'Accepted': 'Принято',
+    'Rejected': 'Отклонено',
+    'Pending': 'В ожидании'
+}
 
 export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDef<Quote>[] => [
     {
@@ -36,14 +43,14 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
               (table.getIsSomePageRowsSelected() && "indeterminate")
             }
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Select all"
+            aria-label="Выбрать все"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label="Выбрать строку"
           />
         ),
         enableSorting: false,
@@ -57,7 +64,7 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
                 variant="ghost"
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
               >
-                Quote ID
+                ID Предложения
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             );
@@ -65,11 +72,11 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
       },
       {
         accessorKey: "customerName",
-        header: "Customer",
+        header: "Клиент",
       },
       {
         accessorKey: "status",
-        header: "Status",
+        header: "Статус",
         cell: function Cell({ row }) {
           const quote = row.original;
           const { toast } = useToast();
@@ -80,18 +87,18 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
               await updateDoc(quoteRef, { status: newStatus });
               onQuoteStatusChange(quote.id, newStatus);
               toast({
-                title: "Status Updated",
-                description: `Quote ${quote.id} status changed to ${newStatus}.`,
+                title: "Статус обновлен",
+                description: `Статус предложения ${quote.id} изменен на ${statusTextMap[newStatus]}.`,
               });
 
               if (newStatus === 'Accepted') {
                 // Automatically create a project
                  const projectData: Omit<Project, 'id'> = {
-                    name: `${quote.customerName} - Installation Project`,
+                    name: `${quote.customerName} - Проект установки`,
                     customerId: quote.customerId,
                     customerName: quote.customerName,
                     assignedTeamId: 'TBD', // Placeholder
-                    assignedTeamName: 'To Be Decided', // Placeholder
+                    assignedTeamName: 'Будет решено позже', // Placeholder
                     status: 'Not Started',
                     startDate: new Date().toISOString().split('T')[0],
                     dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
@@ -99,18 +106,18 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
                  };
                  await addDoc(collection(db, "projects"), projectData);
                  toast({
-                    title: "Project Created!",
-                    description: `A new project has been automatically created from quote ${quote.id}.`,
+                    title: "Проект создан!",
+                    description: `Новый проект был автоматически создан из предложения ${quote.id}.`,
                     duration: 5000
                  });
               }
 
             } catch (error) {
-              console.error("Failed to update status:", error);
+              console.error("Не удалось обновить статус:", error);
               toast({
                 variant: "destructive",
-                title: "Update Failed",
-                description: "Could not update the quote status.",
+                title: "Ошибка обновления",
+                description: "Не удалось обновить статус предложения.",
               });
             }
           };
@@ -126,15 +133,15 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
                   } className={
                       quote.status === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" :
                       quote.status === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
-                  }>{quote.status}</Badge>
+                  }>{statusTextMap[quote.status]}</Badge>
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Draft">Draft</SelectItem>
-                <SelectItem value="Sent">Sent</SelectItem>
-                <SelectItem value="Accepted">Accepted</SelectItem>
-                <SelectItem value="Rejected">Rejected</SelectItem>
-                <SelectItem value="Pending">Pending</SelectItem>
+                <SelectItem value="Draft">Черновик</SelectItem>
+                <SelectItem value="Sent">Отправлено</SelectItem>
+                <SelectItem value="Accepted">Принято</SelectItem>
+                <SelectItem value="Rejected">Отклонено</SelectItem>
+                <SelectItem value="Pending">В ожидании</SelectItem>
               </SelectContent>
             </Select>
           );
@@ -142,10 +149,10 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
       },
       {
         accessorKey: "amount",
-        header: () => <div className="text-right">Amount</div>,
+        header: () => <div className="text-right">Сумма</div>,
         cell: ({ row }) => {
           const amount = parseFloat(row.getValue("amount"));
-          const formatted = new Intl.NumberFormat("de-DE", {
+          const formatted = new Intl.NumberFormat("ru-RU", {
             style: "currency",
             currency: "EUR",
           }).format(amount);
@@ -155,7 +162,7 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
       },
       {
         accessorKey: "createdAt",
-        header: "Date",
+        header: "Дата",
         cell: ({ row }) => {
             return new Date(row.getValue("createdAt")).toLocaleDateString()
         }
@@ -169,20 +176,20 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">Open menu</span>
+                  <span className="sr-only">Открыть меню</span>
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Действия</DropdownMenuLabel>
                 <DropdownMenuItem
                   onClick={() => navigator.clipboard.writeText(quote.id)}
                 >
-                  Copy quote ID
+                  Копировать ID предложения
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>View details</DropdownMenuItem>
-                <DropdownMenuItem>Export as PDF</DropdownMenuItem>
+                <DropdownMenuItem>Просмотр деталей</DropdownMenuItem>
+                <DropdownMenuItem>Экспорт в PDF</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )

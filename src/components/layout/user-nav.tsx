@@ -24,20 +24,20 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Admin User</p>
+            <p className="text-sm font-medium leading-none">Администратор</p>
             <p className="text-xs leading-none text-muted-foreground">
-              admin@wd-crm.com
+              admin@montaz.lv
             </p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
-          <DropdownMenuItem>Billing</DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuItem>Профиль</DropdownMenuItem>
+          <DropdownMenuItem>Оплата</DropdownMenuItem>
+          <DropdownMenuItem>Настройки</DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>Log out</DropdownMenuItem>
+        <DropdownMenuItem>Выйти</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

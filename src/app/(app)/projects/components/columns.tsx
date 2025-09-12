@@ -18,6 +18,13 @@ import { Badge } from "@/components/ui/badge"
 import type { Project } from "@/lib/types"
 import { ProjectDetailsDialog } from "./project-details-dialog";
 
+const statusTextMap: Record<Project['status'], string> = {
+    'Not Started': 'Не начат',
+    'In Progress': 'В процессе',
+    'Completed': 'Завершен',
+    'On Hold': 'Приостановлен'
+}
+
 export const columns: ColumnDef<Project>[] = [
     {
         id: "select",
@@ -28,14 +35,14 @@ export const columns: ColumnDef<Project>[] = [
               (table.getIsSomePageRowsSelected() && "indeterminate")
             }
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Select all"
+            aria-label="Выбрать все"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label="Выбрать строку"
           />
         ),
         enableSorting: false,
@@ -49,7 +56,7 @@ export const columns: ColumnDef<Project>[] = [
                 variant="ghost"
                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
               >
-                Project Name
+                Название проекта
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             );
@@ -66,9 +73,9 @@ export const columns: ColumnDef<Project>[] = [
     },
     {
         accessorKey: "status",
-        header: "Status",
+        header: "Статус",
         cell: ({ row }) => {
-            const status = row.getValue("status") as string;
+            const status = row.getValue("status") as Project['status'];
             const variant =
               status === "Completed"
                 ? "default"
@@ -80,16 +87,16 @@ export const columns: ColumnDef<Project>[] = [
             return <Badge variant={variant === 'destructive' ? 'destructive' : variant === 'secondary' ? 'secondary' : 'default'} className={
                 status === "Completed" ? "bg-green-500/20 text-green-700 border-green-500/20" : 
                 status === "In Progress" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
-              }>{status}</Badge>;
+              }>{statusTextMap[status]}</Badge>;
         }
     },
     {
         accessorKey: "assignedTeamName",
-        header: "Assigned Team",
+        header: "Назначенная команда",
     },
     {
         accessorKey: "dueDate",
-        header: "Due Date",
+        header: "Срок выполнения",
         cell: ({ row }) => {
             return new Date(row.getValue("dueDate")).toLocaleDateString()
         }
@@ -106,20 +113,20 @@ export const columns: ColumnDef<Project>[] = [
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0">
-                  <span className="sr-only">Open menu</span>
+                  <span className="sr-only">Открыть меню</span>
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuLabel>Действия</DropdownMenuLabel>
                 <DropdownMenuItem
                   onClick={() => navigator.clipboard.writeText(project.id)}
                 >
-                  Copy project ID
+                  Копировать ID проекта
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => setDetailsOpen(true)}>View details</DropdownMenuItem>
-                <DropdownMenuItem>Update status</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setDetailsOpen(true)}>Просмотр деталей</DropdownMenuItem>
+                <DropdownMenuItem>Обновить статус</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             </>

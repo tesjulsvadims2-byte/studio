@@ -21,26 +21,23 @@ import {
   SidebarMenuButton, 
   SidebarGroup, 
   SidebarGroupLabel,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
   SidebarFooter
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "../ui/button";
 
 const menuItems = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/quotes", label: "Quotes", icon: FileText },
-  { href: "/projects", label: "Projects", icon: Briefcase },
-  { href: "/team", label: "Teams", icon: UsersRound },
-  { href: "/inventory", label: "Inventory", icon: Package },
-  { href: "/invoices", label: "Invoices", icon: FileCheck },
+  { href: "/dashboard", label: "Панель", icon: LayoutDashboard },
+  { href: "/customers", label: "Клиенты", icon: Users },
+  { href: "/quotes", label: "Предложения", icon: FileText },
+  { href: "/projects", label: "Проекты", icon: Briefcase },
+  { href: "/team", label: "Команды", icon: UsersRound },
+  { href: "/inventory", label: "Склад", icon: Package },
+  { href: "/invoices", label: "Счета", icon: FileCheck },
 ];
 
 const adminItems = [
-  { href: "/product-catalog", label: "Product Catalog", icon: PackageSearch }
+  { href: "/product-catalog", label: "Каталог товаров", icon: PackageSearch }
 ]
 
 export function SidebarNav() {
@@ -50,18 +47,17 @@ export function SidebarNav() {
     <>
       <SidebarHeader>
         <Link href="/dashboard" className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-primary-foreground rounded-sm"></div>
-          </div>
-          <div className="group-data-[collapsible=icon]:hidden">
-            <p className="font-semibold text-lg">VC Windows</p>
-            <p className="text-sm text-muted-foreground">Studio Pro</p>
-          </div>
+            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-primary-foreground font-bold text-lg">
+                M
+            </div>
+            <div className="group-data-[collapsible=icon]:hidden">
+                <p className="font-semibold text-xl">montaz.lv</p>
+            </div>
         </Link>
       </SidebarHeader>
 
       <SidebarGroup className="flex-1 overflow-y-auto">
-        <SidebarGroupLabel>MAIN MENU</SidebarGroupLabel>
+        <SidebarGroupLabel>ГЛАВНОЕ МЕНЮ</SidebarGroupLabel>
         <SidebarMenu>
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
@@ -78,26 +74,26 @@ export function SidebarNav() {
             </SidebarMenuItem>
           ))}
             <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: "Create Quote", side: "right", align: "center" }}>
+                <SidebarMenuButton asChild tooltip={{ children: "Создать предложение", side: "right", align: "center" }}>
                   <Link href="/quotes">
                     <Plus />
-                    <span>Create Quote</span>
-                    <span className="ml-auto bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded">Manual</span>
+                    <span>Создать предложение</span>
+                    <span className="ml-auto bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded">Вручную</span>
                   </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={{ children: "Upload Quote", side: "right", align: "center" }}>
+                <SidebarMenuButton asChild tooltip={{ children: "Загрузить предложение", side: "right", align: "center" }}>
                   <Link href="/quotes/upload">
                     <Upload />
-                    <span>Upload Quote</span>
+                    <span>Загрузить предложение</span>
                     <span className="ml-auto bg-purple-100 text-purple-600 text-xs px-2 py-0.5 rounded">AI</span>
                   </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
         </SidebarMenu>
         
-        <SidebarGroupLabel className="mt-4">ADMINISTRATION</SidebarGroupLabel>
+        <SidebarGroupLabel className="mt-4">АДМИНИСТРАЦИЯ</SidebarGroupLabel>
         <SidebarMenu>
             {adminItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
@@ -123,8 +119,8 @@ export function SidebarNav() {
                 <AvatarFallback>AU</AvatarFallback>
             </Avatar>
             <div className="group-data-[collapsible=icon]:hidden">
-                <p className="font-medium text-sm">Admin User</p>
-                <p className="text-xs text-muted-foreground">Latvia Operations</p>
+                <p className="font-medium text-sm">Администратор</p>
+                <p className="text-xs text-muted-foreground">Операции в Латвии</p>
             </div>
             <Button variant="ghost" size="icon" className="ml-auto group-data-[collapsible=icon]:hidden">
                 <Users />

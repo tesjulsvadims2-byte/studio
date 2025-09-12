@@ -9,13 +9,13 @@ export default function Header() {
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 lg:px-6">
       <SidebarTrigger className="md:hidden" />
       <div className="flex flex-col">
-        <h1 className="text-lg font-semibold">Customers</h1>
-        <p className="text-sm text-muted-foreground">ceturtdiena, 2025. gada 11. septembris</p>
+        <h1 className="text-lg font-semibold">Клиенты</h1>
+        <p className="text-sm text-muted-foreground">четверг, 11 сентября 2025 г.</p>
       </div>
       <div className="flex-1 flex justify-end items-center gap-4">
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search customers, projects..." className="pl-9 bg-secondary border-none" />
+          <Input placeholder="Поиск клиентов, проектов..." className="pl-9 bg-secondary border-none" />
         </div>
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />

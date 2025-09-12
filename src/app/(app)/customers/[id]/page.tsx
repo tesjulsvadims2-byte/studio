@@ -34,6 +34,22 @@ const getStatusBadge = (status: string) => {
   }
 };
 
+const getStatusText = (status: string) => {
+    switch (status.toLowerCase()) {
+        case 'active': return 'Активный';
+        case 'lead': return 'Лид';
+        case 'closed': return 'Закрыт';
+        case 'completed': return 'Завершено';
+        case 'in progress': return 'В процессе';
+        case 'accepted': return 'Принято';
+        case 'sent': return 'Отправлено';
+        case 'pending': return 'В ожидании';
+        case 'draft': return 'Черновик';
+        case 'rejected': return 'Отклонено';
+        default: return status;
+    }
+}
+
 async function getCustomer(id: string): Promise<Customer | null> {
     const customerDoc = await getDoc(doc(db, "customers", id));
     if (customerDoc.exists()) {
@@ -69,7 +85,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Customer Details" />
+      <PageHeader title="Данные клиента" />
 
       <Card>
         <CardHeader className="flex flex-row items-start gap-6 space-y-0">
@@ -80,16 +96,16 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
           <div className="flex-1">
             <div className="flex items-center justify-between">
                 <h2 className="text-3xl font-bold">{customer.name}</h2>
-                <Badge className={getStatusBadge(customer.status)}>{customer.status}</Badge>
+                <Badge className={getStatusBadge(customer.status)}>{getStatusText(customer.status)}</Badge>
             </div>
             <div className="text-muted-foreground mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
                 <div className="flex items-center gap-2"><Mail className="w-4 h-4" /> {customer.email}</div>
                 <div className="flex items-center gap-2"><Phone className="w-4 h-4" /> (123) 456-7890</div>
                 <div className="flex items-center gap-2"><MapPin className="w-4 h-4" /> 123 Main St, Anytown, USA</div>
-                <div className="flex items-center gap-2"><Briefcase className="w-4 h-4" /> {customer.type}</div>
+                <div className="flex items-center gap-2"><Briefcase className="w-4 h-4" /> {customer.type === 'Residential' ? 'Частное лицо' : 'Бизнес'}</div>
             </div>
             <CardDescription className="mt-4">
-                {customer.interactionHistory?.[0]?.notes || "No recent notes."}
+                {customer.interactionHistory?.[0]?.notes || "Нет недавних заметок."}
             </CardDescription>
           </div>
         </CardHeader>
@@ -97,23 +113,23 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
 
       <Tabs defaultValue="projects">
         <TabsList>
-          <TabsTrigger value="projects">Projects ({customerProjects.length})</TabsTrigger>
-          <TabsTrigger value="quotes">Quotes ({customerQuotes.length})</TabsTrigger>
-          <TabsTrigger value="invoices">Invoices (0)</TabsTrigger>
+          <TabsTrigger value="projects">Проекты ({customerProjects.length})</TabsTrigger>
+          <TabsTrigger value="quotes">Предложения ({customerQuotes.length})</TabsTrigger>
+          <TabsTrigger value="invoices">Счета (0)</TabsTrigger>
         </TabsList>
         <TabsContent value="projects">
           <Card>
             <CardHeader>
-              <CardTitle>Projects</CardTitle>
+              <CardTitle>Проекты</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Project Name</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Due Date</TableHead>
-                    <TableHead>Team</TableHead>
+                    <TableHead>Название проекта</TableHead>
+                    <TableHead>Статус</TableHead>
+                    <TableHead>Срок</TableHead>
+                    <TableHead>Команда</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -122,7 +138,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
                       <TableCell className="font-medium">{project.name}</TableCell>
                       <TableCell>
                         <Badge variant="outline" className={getStatusBadge(project.status)}>
-                          {project.status}
+                          {getStatusText(project.status)}
                         </Badge>
                       </TableCell>
                       <TableCell>{new Date(project.dueDate).toLocaleDateString()}</TableCell>
@@ -130,7 +146,7 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
                     </TableRow>
                   )) : (
                     <TableRow>
-                        <TableCell colSpan={4} className="h-24 text-center">No projects found.</TableCell>
+                        <TableCell colSpan={4} className="h-24 text-center">Проекты не найдены.</TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -141,16 +157,16 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
         <TabsContent value="quotes">
           <Card>
             <CardHeader>
-              <CardTitle>Quotes</CardTitle>
+              <CardTitle>Предложения</CardTitle>
             </CardHeader>
             <CardContent>
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Quote #</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
+                            <TableHead>Предложение #</TableHead>
+                            <TableHead>Статус</TableHead>
+                            <TableHead>Дата</TableHead>
+                            <TableHead className="text-right">Сумма</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -159,17 +175,17 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
                                 <TableCell className="font-medium">{quote.id}</TableCell>
                                 <TableCell>
                                     <Badge variant="outline" className={getStatusBadge(quote.status)}>
-                                    {quote.status}
+                                    {getStatusText(quote.status)}
                                     </Badge>
                                 </TableCell>
                                 <TableCell>{new Date(quote.createdAt).toLocaleDateString()}</TableCell>
                                 <TableCell className="text-right">
-                                    {new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(quote.amount)}
+                                    {new Intl.NumberFormat("ru-RU", { style: "currency", currency: "EUR" }).format(quote.amount)}
                                 </TableCell>
                             </TableRow>
                         )) : (
                            <TableRow>
-                                <TableCell colSpan={4} className="h-24 text-center">No quotes found.</TableCell>
+                                <TableCell colSpan={4} className="h-24 text-center">Предложения не найдены.</TableCell>
                            </TableRow>
                         )}
                     </TableBody>
@@ -180,13 +196,13 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
         <TabsContent value="invoices">
             <Card>
                 <CardHeader>
-                    <CardTitle>Invoices</CardTitle>
+                    <CardTitle>Счета</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col items-center justify-center h-48 text-center text-muted-foreground">
                         <FileWarning className="w-12 h-12 mb-4" />
-                        <p className="font-semibold">No invoices found for this customer.</p>
-                        <p className="text-sm">Invoicing feature is not yet implemented.</p>
+                        <p className="font-semibold">Счета для этого клиента не найдены.</p>
+                        <p className="text-sm">Функция выставления счетов еще не реализована.</p>
                     </div>
                 </CardContent>
             </Card>
