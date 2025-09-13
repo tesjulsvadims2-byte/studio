@@ -11,15 +11,15 @@ import Image from "next/image";
 
 // Placeholder data based on your screenshots
 const constructionTypes = [
-    { id: 'logi', name: 'Logi', imageUrl: 'https://placehold.co/100x120', imageHint: "window" },
-    { id: 'durvis', name: 'Durvis', imageUrl: 'https://placehold.co/100x120', imageHint: "door" },
-    { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://placehold.co/100x120', imageHint: "balcony door" },
+    { id: 'logi', name: 'Logi', imageUrl: 'https://picsum.photos/seed/kalk-logi/100/120', imageHint: "pvc window" },
+    { id: 'durvis', name: 'Durvis', imageUrl: 'https://picsum.photos/seed/kalk-durvis/100/120', imageHint: "pvc door" },
+    { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://picsum.photos/seed/kalk-balkon/100/120', imageHint: "balcony door" },
 ];
 
 const profiles = [
-    { id: 'brillant', name: 'Brillant 80', imageUrl: 'https://placehold.co/150x150', imageHint: "window profile", description: 'Siltuma koeficients Uw=0.9, Stikla paketes biezums - 44 mm, Sistēmas dziļums - 70 mm, Kameras - 5, Blīvējums - 2' },
-    { id: 'synego', name: 'Synego 80', imageUrl: 'https://placehold.co/150x150', imageHint: "window profile", description: 'Siltuma koeficients Uw=0.78, Stikla paketes biezums - 51 mm, Sistēmas dziļums - 80 mm, Kameras - 7, Blīvējums - 3' },
-    { id: 'bluenergy', name: 'BluEnergy T', imageUrl: 'https://placehold.co/150x150', imageHint: "window profile", description: 'Siltuma koeficients Uw=0.74, Stikla paketes biezums - 55 mm, Sistēmas dziļums - 93 mm, Kameras - 7, Blīvējums - 3' },
+    { id: 'brillant', name: 'Brillant 80', imageUrl: 'https://picsum.photos/seed/kalk-brillant/150/150', imageHint: "window profile", description: 'Siltuma koeficients Uw=0.9, Stikla paketes biezums - 44 mm, Sistēmas dziļums - 70 mm, Kameras - 5, Blīvējums - 2' },
+    { id: 'synego', name: 'Synego 80', imageUrl: 'https://picsum.photos/seed/kalk-synego/150/150', imageHint: "window cross-section", description: 'Siltuma koeficients Uw=0.78, Stikla paketes biezums - 51 mm, Sistēmas dziļums - 80 mm, Kameras - 7, Blīvējums - 3' },
+    { id: 'bluenergy', name: 'BluEnergy T', imageUrl: 'https://picsum.photos/seed/kalk-bluenergy/150/150', imageHint: "pvc profile", description: 'Siltuma koeficients Uw=0.74, Stikla paketes biezums - 55 mm, Sistēmas dziļums - 93 mm, Kameras - 7, Blīvējums - 3' },
 ];
 
 const divisions = [
