@@ -26,21 +26,45 @@ const profiles = [
     { id: 'bluenergy', name: 'BluEnergy T', imageUrl: 'https://picsum.photos/seed/kalk-bluenergy/150/150', imageHint: "pvc profile", description: 'Siltuma koeficients Uw=0.74, Stikla paketes biezums - 55 mm, Sistēmas dziļums - 93 mm, Kameras - 7, Blīvējums - 3' },
 ];
 
-const divisions = [
-    { id: '1', imageUrl: 'https://picsum.photos/seed/div-1/150/150', imageHint: "single window" },
-    { id: '2', imageUrl: 'https://picsum.photos/seed/div-2/150/150', imageHint: "tall window" },
-    { id: '3', imageUrl: 'https://picsum.photos/seed/div-3/150/150', imageHint: "small window" },
-    { id: '4', imageUrl: 'https://picsum.photos/seed/div-4/150/150', imageHint: "double window" },
-    { id: '5', imageUrl: 'https://picsum.photos/seed/div-5/150/150', imageHint: "triple window" },
-    { id: '6', imageUrl: 'https://picsum.photos/seed/div-6/150/150', imageHint: "four panel window" },
-];
+const DivisionIcon = ({ type }: { type: string }) => {
+    const baseStyle = { stroke: "#9ca3af", strokeWidth: 4, fill: 'none' };
+    const glassFill = "rgba(100, 150, 255, 0.1)";
+
+    switch (type) {
+        case '1': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /></svg>;
+        case '2': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><line x1="5" y1="100" x2="95" y2="100" {...baseStyle} /></svg>;
+        case '3': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><line x1="5" y1="50" x2="95" y2="50" {...baseStyle} /></svg>;
+        case '4': return <svg viewBox="0 0 150 100"><rect x="5" y="5" width="140" height="90" rx="5" {...baseStyle} fill={glassFill} /><line x1="75" y1="5" x2="75" y2="95" {...baseStyle} /></svg>;
+        case '5': return <svg viewBox="0 0 150 100"><rect x="5" y="5" width="140" height="90" rx="5" {...baseStyle} fill={glassFill} /><line x1="5" y1="35" x2="145" y2="35" {...baseStyle} /><line x1="75" y1="35" x2="75" y2="95" {...baseStyle} /></svg>;
+        case '6': return <svg viewBox="0 0 200 100"><rect x="5" y="5" width="190" height="90" rx="5" {...baseStyle} fill={glassFill} /><line x1="5" y1="35" x2="195" y2="35" {...baseStyle} /><line x1="68" y1="35" x2="68" y2="95" {...baseStyle} /><line x1="131" y1="35" x2="131" y2="95" {...baseStyle} /></svg>;
+        case '7': return <svg viewBox="0 0 250 100"><rect x="5" y="5" width="240" height="90" rx="5" {...baseStyle} fill={glassFill} /><line x1="5" y1="35" x2="245" y2="35" {...baseStyle} /><line x1="65" y1="35" x2="65" y2="95" {...baseStyle} /><line x1="125" y1="35" x2="125" y2="95" {...baseStyle} /><line x1="185" y1="35" x2="185" y2="95" {...baseStyle} /></svg>;
+        default: return null;
+    }
+}
+
+const divisions = [ { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }, { id: '6' }, { id: '7' } ];
+
+const OpeningIcon = ({ type }: { type: string }) => {
+    const baseStyle = { stroke: "#9ca3af", strokeWidth: 4, fill: 'none' };
+    const lineStyle = { stroke: "#9ca3af", strokeWidth: 2, fill: 'none' };
+    const glassFill = "rgba(100, 150, 255, 0.1)";
+
+    switch (type) {
+        case 'neatverams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><line x1="45" y1="70" x2="55" y2="70" {...lineStyle} /><line x1="50" y1="65" x2="50" y2="75" {...lineStyle} /></svg>;
+        case 'atverams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><path d="M 15 15 L 85 75 L 15 135" {...lineStyle} /></svg>;
+        case 'verams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><path d="M 15 135 L 50 15 L 85 135" {...lineStyle} /></svg>;
+        case 'bidams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><path d="M 15 20 L 50 20 L 50 15 M 50 20 L 85 20" {...lineStyle} /><path d="M 15 130 L 50 130 L 50 135 M 50 130 L 85 130" {...lineStyle} transform="translate(5, 0)" /><path d="M 80 25 L 75 20 L 80 15" {...lineStyle} transform="translate(5, 0)" /></svg>;
+        default: return null;
+    }
+}
 
 const openingTypes = [
-    { id: 'neatverams', name: 'Neatverams', imageUrl: 'https://picsum.photos/seed/open-1/150/150', imageHint: "fixed window" },
-    { id: 'atverams', name: 'Atverams', imageUrl: 'https://picsum.photos/seed/open-2/150/150', imageHint: "casement window" },
-    { id: 'verams', name: 'Verams no augšas', imageUrl: 'https://picsum.photos/seed/open-3/150/150', imageHint: "awning window" },
-    { id: 'bidams', name: 'Bīdāms', imageUrl: 'https://picsum.photos/seed/open-4/150/150', imageHint: "sliding window" },
+    { id: 'neatverams', name: 'Neatverams' },
+    { id: 'atverams', name: 'Atverams' },
+    { id: 'verams', name: 'Verams no augšas' },
+    { id: 'bidams', name: 'Bīdāms' },
 ];
+
 
 const colors = [
     { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' },
@@ -193,14 +217,14 @@ export default function CalculatorPage() {
             title: '3. Dalījuma veids',
             description: 'Izvēlieties dalījuma veidu savai konstrukcijai!',
             content: (
-                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                 <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
                      {divisions.map(division => (
                         <Card 
                             key={division.id}
                             onClick={() => handleSelect('division', division.id)}
-                             className={`cursor-pointer transition-all flex items-center justify-center p-4 min-h-[180px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                            className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
                         >
-                           <Image src={division.imageUrl} alt={`Division ${division.id}`} width={200} height={100} data-ai-hint={division.imageHint} className="max-w-full h-auto" />
+                           <DivisionIcon type={division.id} />
                         </Card>
                     ))}
                  </div>
@@ -218,7 +242,9 @@ export default function CalculatorPage() {
                             className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
                         >
                             <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
-                                <Image src={type.imageUrl} alt={type.name} width={150} height={150} data-ai-hint={type.imageHint} />
+                                <div className="h-32 flex items-center justify-center">
+                                    <OpeningIcon type={type.id} />
+                                </div>
                                 <p className="font-semibold text-center">{type.name}</p>
                             </CardContent>
                         </Card>
@@ -428,6 +454,8 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
+    
 
     
 
