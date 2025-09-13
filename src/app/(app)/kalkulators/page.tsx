@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -15,9 +14,9 @@ import { Separator } from "@/components/ui/separator";
 
 // Placeholder data based on your screenshots
 const constructionTypes = [
-    { id: 'logi', name: 'Logi', imageUrl: 'https://picsum.photos/seed/kalk-logi/100/120', imageHint: "pvc window" },
-    { id: 'durvis', name: 'Durvis', imageUrl: 'https://picsum.photos/seed/kalk-durvis/100/120', imageHint: "pvc door" },
-    { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://picsum.photos/seed/kalk-balkon/100/120', imageHint: "balcony door" },
+    { id: 'logi', name: 'Logi', imageUrl: '/placeholders/window.png', imageHint: "pvc window" },
+    { id: 'durvis', name: 'Durvis', imageUrl: '/placeholders/door.png', imageHint: "pvc door" },
+    { id: 'balkona', name: 'Balkona bloks', imageUrl: '/placeholders/balcony.png', imageHint: "balcony door" },
 ];
 
 const profiles = [
@@ -47,41 +46,51 @@ const divisions = [ { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5
 const OpeningIcon = ({ type }: { type: string }) => {
     const frameStyle = { stroke: "#A0AEC0", strokeWidth: 4, fill: "rgba(239, 246, 255, 0.7)" };
     const lineStyle = { stroke: "#A0AEC0", strokeWidth: 1.5, fill: 'none' };
-    const handleStyle = { stroke: "#718096", strokeWidth: 2, fill: 'none' };
     const plusStyle = { stroke: "#718096", strokeWidth: 1.5, fill: 'none' };
 
-    switch (type) {
-        case 'neatverams': return (
+    const iconParts: Record<string, JSX.Element> = {
+        'neatverams': <><line x1="45" y1="75" x2="55" y2="75" {...plusStyle} /><line x1="50" y1="70" x2="50" y2="80" {...plusStyle} /></>,
+        'atverams': <><path d="M 20 20 L 80 75 L 20 130" {...lineStyle} /><rect x="18" y="70" width="4" height="10" rx="1" fill="#718096" /></>,
+        'verams': <><path d="M 20 130 L 50 20 L 80 130" {...lineStyle} /><rect x="48" y="18" width="4" height="10" rx="1" fill="#718096" transform="rotate(90 50 20)" /></>,
+        'atverams-verams': <><path d="M 20 20 L 80 75 L 20 130" {...lineStyle} /><path d="M 20 130 L 50 20 L 80 130" {...lineStyle} /><rect x="18" y="70" width="4" height="10" rx="1" fill="#718096" /></>
+    };
+
+    const parts = type.split('_');
+    
+    if (parts.length === 1) { // Single sash
+        return (
             <svg viewBox="0 0 100 150">
                 <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
-                <line x1="45" y1="75" x2="55" y2="75" {...plusStyle} />
-                <line x1="50" y1="70" x2="50" y2="80" {...plusStyle} />
+                {iconParts[type]}
             </svg>
         );
-        case 'atverams': return (
-            <svg viewBox="0 0 100 150">
-                 <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
-                 <path d="M 20 20 L 80 75 L 20 130" {...lineStyle} />
-                 <rect x="18" y="70" width="4" height="10" rx="1" fill="#718096" />
-            </svg>
-        );
-        case 'verams': return (
-            <svg viewBox="0 0 100 150">
-                 <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
-                 <path d="M 20 130 L 50 20 L 80 130" {...lineStyle} />
-                 <rect x="48" y="18" width="4" height="10" rx="1" fill="#718096" transform="rotate(90 50 20)" />
-            </svg>
-        );
-        case 'atverams-verams': return (
-            <svg viewBox="0 0 100 150">
-                <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
-                <path d="M 20 20 L 80 75 L 20 130" {...lineStyle} />
-                <path d="M 20 130 L 50 20 L 80 130" {...lineStyle} />
-                <rect x="18" y="70" width="4" height="10" rx="1" fill="#718096" />
-            </svg>
-        );
-        default: return null;
     }
+
+    if (parts.length === 2) { // Two sashes (top/bottom)
+        const [top, bottom] = parts;
+        return (
+             <svg viewBox="0 0 100 150">
+                {/* Main Frame */}
+                <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
+                {/* Divider */}
+                <line x1="10" y1="75" x2="90" y2="75" stroke="#A0AEC0" strokeWidth="4" />
+                
+                {/* Top Sash */}
+                <g transform="translate(0, 5) scale(1, 0.45)">
+                     <rect x="10" y="10" width="80" height="130" rx="3" fill="transparent" />
+                     {iconParts[top]}
+                </g>
+
+                {/* Bottom Sash */}
+                 <g transform="translate(0, 78) scale(1, 0.45)">
+                     <rect x="10" y="10" width="80" height="130" rx="3" fill="transparent" />
+                     {iconParts[bottom]}
+                </g>
+            </svg>
+        )
+    }
+
+    return null;
 }
 
 const singleSashOpeningTypes = [
@@ -89,6 +98,15 @@ const singleSashOpeningTypes = [
     { id: 'atverams', name: 'Atverams' },
     { id: 'verams', name: 'Verams no augšas' },
     { id: 'atverams-verams', name: 'Atverams / Verams' },
+];
+
+const multiSashOpeningTypes = [
+    { id: 'neatverams_neatverams', name: 'Augšā Fiksēts / Apakšā Fiksēts' },
+    { id: 'neatverams_atverams-verams', name: 'Augšā Fiksēts / Apakšā Atv./Verams' },
+    { id: 'verams_neatverams', name: 'Augšā Verams / Apakšā Fiksēts' },
+    { id: 'verams_atverams-verams', name: 'Augšā Verams / Apakšā Atv./Verams' },
+    { id: 'atverams-verams_neatverams', name: 'Augšā Atv./Verams / Apakšā Fiksēts' },
+    { id: 'atverams-verams_atverams-verams', name: 'Augšā Atv./Verams / Apakšā Atv./Verams' },
 ];
 
 
@@ -154,7 +172,16 @@ export default function CalculatorPage() {
         const selectedConstruction = constructionTypes.find(c => c.id === selections.constructionType)?.name || 'N/A';
         const selectedProfile = profiles.find(p => p.id === selections.profile)?.name || 'N/A';
         const selectedDivision = selections.division ? `Tips ${selections.division}` : 'N/A';
-        const selectedOpening = singleSashOpeningTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
+        
+        let selectedOpening = 'N/A';
+        if (selections.openingType) {
+            if (selections.division === '1') {
+                selectedOpening = singleSashOpeningTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
+            } else if (selections.division === '2') {
+                selectedOpening = multiSashOpeningTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
+            }
+        }
+
         const selectedColor = colors.find(c => c.id === selections.color)?.name || 'N/A';
         const selectedGlass = glassPackages.find(g => g.id === selections.glassPackage)?.name || 'N/A';
 
@@ -247,7 +274,11 @@ export default function CalculatorPage() {
                      {divisions.map(division => (
                         <Card 
                             key={division.id}
-                            onClick={() => handleSelect('division', division.id)}
+                            onClick={() => {
+                                handleSelect('division', division.id);
+                                // Reset opening type when division changes
+                                handleSelect('openingType', null); 
+                            }}
                             className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
                         >
                            <DivisionIcon type={division.id} />
@@ -259,33 +290,45 @@ export default function CalculatorPage() {
         {
             title: '4. Vēršanās veids',
             description: 'Izvēlieties vēršanās veidu savai konstrukcijai!',
-            content: (
-                <>
-                {selections.division === '1' ? (
-                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {singleSashOpeningTypes.map(type => (
-                            <Card 
-                                key={type.id} 
-                                onClick={() => handleSelect('openingType', type.id)}
-                                className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
-                            >
-                                <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
-                                    <div className="h-40 w-24 flex items-center justify-center">
-                                        <OpeningIcon type={type.id} />
-                                    </div>
-                                    <p className="font-semibold text-center">{type.name}</p>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                ) : (
+            content: (() => {
+                let openingTypes = [];
+                let gridCols = 'grid-cols-2 md:grid-cols-4';
+
+                if (selections.division === '1') {
+                    openingTypes = singleSashOpeningTypes;
+                } else if (selections.division === '2') {
+                    openingTypes = multiSashOpeningTypes;
+                    gridCols = 'grid-cols-2 md:grid-cols-3';
+                }
+
+                if (openingTypes.length > 0) {
+                    return (
+                        <div className={`grid ${gridCols} gap-4`}>
+                            {openingTypes.map(type => (
+                                <Card 
+                                    key={type.id} 
+                                    onClick={() => handleSelect('openingType', type.id)}
+                                    className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                                >
+                                    <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
+                                        <div className="h-40 w-24 flex items-center justify-center">
+                                            <OpeningIcon type={type.id} />
+                                        </div>
+                                        <p className="font-semibold text-center text-xs">{type.name}</p>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    );
+                }
+
+                return (
                     <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center">
-                        <p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai nedalītiem logiem.</p>
-                        <p>Lūdzu, atgriezieties un izvēlieties pirmo dalījuma veidu.</p>
+                        <p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai noteiktiem dalījuma veidiem.</p>
+                        <p>Lūdzu, izvēlieties citu dalījuma veidu, piemēram, pirmo vai otro.</p>
                     </div>
-                )}
-                </>
-            )
+                );
+            })()
         },
         {
             title: '5. Izmēri',
@@ -437,13 +480,19 @@ export default function CalculatorPage() {
     const progress = ((currentStep + 1) / steps.length) * 100;
 
     const nextStep = () => {
-        if (currentStep < steps.length - 1) {
+        // When moving from step 3 (Dalijuma veids), if the selected division is not 1 or 2, skip step 4
+        if (currentStep === 2 && selections.division !== '1' && selections.division !== '2') {
+             setCurrentStep(currentStep + 2);
+        } else if (currentStep < steps.length - 1) {
             setCurrentStep(currentStep + 1);
         }
     }
 
     const prevStep = () => {
-        if (currentStep > 0) {
+        // When moving back from step 5, if the previous selection was not 1 or 2, skip step 4
+         if (currentStep === 4 && selections.division !== '1' && selections.division !== '2') {
+             setCurrentStep(currentStep - 2);
+        } else if (currentStep > 0) {
             setCurrentStep(currentStep - 1);
         }
     }
