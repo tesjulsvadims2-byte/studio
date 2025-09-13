@@ -45,24 +45,50 @@ const DivisionIcon = ({ type }: { type: string }) => {
 const divisions = [ { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }, { id: '6' }, { id: '7' } ];
 
 const OpeningIcon = ({ type }: { type: string }) => {
-    const baseStyle = { stroke: "#9ca3af", strokeWidth: 4, fill: 'none' };
-    const lineStyle = { stroke: "#9ca3af", strokeWidth: 2, fill: 'none' };
-    const glassFill = "rgba(100, 150, 255, 0.1)";
+    const frameStyle = { stroke: "#A0AEC0", strokeWidth: 4, fill: "rgba(239, 246, 255, 0.7)" };
+    const lineStyle = { stroke: "#A0AEC0", strokeWidth: 1.5, fill: 'none' };
+    const handleStyle = { stroke: "#718096", strokeWidth: 2, fill: 'none' };
+    const plusStyle = { stroke: "#718096", strokeWidth: 1.5, fill: 'none' };
 
     switch (type) {
-        case 'neatverams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><line x1="45" y1="70" x2="55" y2="70" {...lineStyle} /><line x1="50" y1="65" x2="50" y2="75" {...lineStyle} /></svg>;
-        case 'atverams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><path d="M 15 15 L 85 75 L 15 135" {...lineStyle} /></svg>;
-        case 'verams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><path d="M 15 135 L 50 15 L 85 135" {...lineStyle} /></svg>;
-        case 'bidams': return <svg viewBox="0 0 100 150"><rect x="5" y="5" width="90" height="140" rx="5" {...baseStyle} fill={glassFill} /><path d="M 15 20 L 50 20 L 50 15 M 50 20 L 85 20" {...lineStyle} /><path d="M 15 130 L 50 130 L 50 135 M 50 130 L 85 130" {...lineStyle} transform="translate(5, 0)" /><path d="M 80 25 L 75 20 L 80 15" {...lineStyle} transform="translate(5, 0)" /></svg>;
+        case 'neatverams': return (
+            <svg viewBox="0 0 100 150">
+                <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
+                <line x1="45" y1="75" x2="55" y2="75" {...plusStyle} />
+                <line x1="50" y1="70" x2="50" y2="80" {...plusStyle} />
+            </svg>
+        );
+        case 'atverams': return (
+            <svg viewBox="0 0 100 150">
+                 <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
+                 <path d="M 20 20 L 80 75 L 20 130" {...lineStyle} />
+                 <rect x="18" y="70" width="4" height="10" rx="1" fill="#718096" />
+            </svg>
+        );
+        case 'verams': return (
+            <svg viewBox="0 0 100 150">
+                 <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
+                 <path d="M 20 130 L 50 20 L 80 130" {...lineStyle} />
+                 <rect x="48" y="18" width="4" height="10" rx="1" fill="#718096" transform="rotate(90 50 20)" />
+            </svg>
+        );
+        case 'atverams-verams': return (
+            <svg viewBox="0 0 100 150">
+                <rect x="10" y="10" width="80" height="130" rx="3" {...frameStyle} />
+                <path d="M 20 20 L 80 75 L 20 130" {...lineStyle} />
+                <path d="M 20 130 L 50 20 L 80 130" {...lineStyle} />
+                <rect x="18" y="70" width="4" height="10" rx="1" fill="#718096" />
+            </svg>
+        );
         default: return null;
     }
 }
 
-const openingTypes = [
+const singleSashOpeningTypes = [
     { id: 'neatverams', name: 'Neatverams' },
     { id: 'atverams', name: 'Atverams' },
     { id: 'verams', name: 'Verams no augšas' },
-    { id: 'bidams', name: 'Bīdāms' },
+    { id: 'atverams-verams', name: 'Atverams / Verams' },
 ];
 
 
@@ -128,7 +154,7 @@ export default function CalculatorPage() {
         const selectedConstruction = constructionTypes.find(c => c.id === selections.constructionType)?.name || 'N/A';
         const selectedProfile = profiles.find(p => p.id === selections.profile)?.name || 'N/A';
         const selectedDivision = selections.division ? `Tips ${selections.division}` : 'N/A';
-        const selectedOpening = openingTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
+        const selectedOpening = singleSashOpeningTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
         const selectedColor = colors.find(c => c.id === selections.color)?.name || 'N/A';
         const selectedGlass = glassPackages.find(g => g.id === selections.glassPackage)?.name || 'N/A';
 
@@ -234,22 +260,31 @@ export default function CalculatorPage() {
             title: '4. Vēršanās veids',
             description: 'Izvēlieties vēršanās veidu savai konstrukcijai!',
             content: (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {openingTypes.map(type => (
-                        <Card 
-                            key={type.id} 
-                            onClick={() => handleSelect('openingType', type.id)}
-                            className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
-                        >
-                            <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
-                                <div className="h-32 flex items-center justify-center">
-                                    <OpeningIcon type={type.id} />
-                                </div>
-                                <p className="font-semibold text-center">{type.name}</p>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
+                <>
+                {selections.division === '1' ? (
+                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {singleSashOpeningTypes.map(type => (
+                            <Card 
+                                key={type.id} 
+                                onClick={() => handleSelect('openingType', type.id)}
+                                className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                            >
+                                <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
+                                    <div className="h-40 w-24 flex items-center justify-center">
+                                        <OpeningIcon type={type.id} />
+                                    </div>
+                                    <p className="font-semibold text-center">{type.name}</p>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center">
+                        <p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai nedalītiem logiem.</p>
+                        <p>Lūdzu, atgriezieties un izvēlieties pirmo dalījuma veidu.</p>
+                    </div>
+                )}
+                </>
             )
         },
         {
