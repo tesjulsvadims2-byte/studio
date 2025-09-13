@@ -1,3 +1,4 @@
+
 "use client"
 
 import { X, Building, Home } from "lucide-react"
@@ -10,12 +11,14 @@ interface DataTableToolbarProps<TData> {
   table: Table<TData>
   searchKey?: string
   placeholder?: string
+  showTypeFilters?: boolean;
 }
 
 export function DataTableToolbar<TData>({
   table,
   searchKey = "name",
   placeholder = "Поиск...",
+  showTypeFilters = true,
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0
 
@@ -41,11 +44,13 @@ export function DataTableToolbar<TData>({
           </Button>
         )}
       </div>
-      <div className="flex items-center gap-2">
-        <Button variant="secondary" className="bg-foreground text-background">Все типы</Button>
-        <Button variant="outline"><Home className="mr-2 h-4 w-4"/> Частные</Button>
-        <Button variant="outline"><Building className="mr-2 h-4 w-4"/> Бизнес</Button>
-      </div>
+      {showTypeFilters && (
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" className="bg-foreground text-background">Все типы</Button>
+          <Button variant="outline"><Home className="mr-2 h-4 w-4"/> Частные</Button>
+          <Button variant="outline"><Building className="mr-2 h-4 w-4"/> Бизнес</Button>
+        </div>
+      )}
     </div>
   )
 }

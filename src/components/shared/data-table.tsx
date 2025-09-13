@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -35,6 +36,7 @@ interface DataTableProps<TData, TValue> {
   searchKey?: string
   placeholder?: string
   title?: string
+  showTypeFilters?: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -42,7 +44,8 @@ export function DataTable<TData, TValue>({
   data,
   searchKey,
   placeholder,
-  title = "Записи"
+  title = "Записи",
+  showTypeFilters = true
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -78,7 +81,7 @@ export function DataTable<TData, TValue>({
     <Card className="shadow-sm">
       <CardHeader>
         <CardTitle>{title} ({table.getFilteredRowModel().rows.length})</CardTitle>
-        <DataTableToolbar table={table} searchKey={searchKey} placeholder={placeholder} />
+        <DataTableToolbar table={table} searchKey={searchKey} placeholder={placeholder} showTypeFilters={showTypeFilters} />
       </CardHeader>
       <CardContent>
         <div className="rounded-md border-0">
