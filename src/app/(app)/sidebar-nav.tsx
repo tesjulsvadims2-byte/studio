@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -35,8 +36,8 @@ const menuItems = [
   { href: "/projects", label: "Проекты", icon: Briefcase },
   { href: "/kalkulators", label: "Калькулятор", icon: Calculator },
   { href: "/team", label: "Команды", icon: UsersRound },
-  { href: "/inventory", label: "Склад", icon: Package },
-  { href: "/invoices", label: "Счета", icon: FileCheck },
+  { href: "/inventory", label: "Склад", icon: Package, disabled: false },
+  { href: "/invoices", label: "Счета", icon: FileCheck, disabled: true },
 ];
 
 const adminItems = [
@@ -67,12 +68,14 @@ export function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
+                disabled={item.disabled}
                 isActive={pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/')}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>
                   <item.icon />
                   <span>{item.label}</span>
+                  {item.disabled && <span className="ml-auto text-xs text-muted-foreground">(Drīzumā)</span>}
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
