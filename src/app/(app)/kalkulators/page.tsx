@@ -6,10 +6,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, Send } from "lucide-react";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
 
 // Placeholder data based on your screenshots
 const constructionTypes = [
@@ -47,6 +49,22 @@ const colors = [
     { id: 'rieksts', name: 'Rieksts', colorCode: '#6F4E37' },
 ];
 
+const glassPackages = [
+    { id: 'standarta', name: 'Standarta Pakete (2 stikli)', description: '4-16Ar-4Sel, Ug = 1.1 W/m²K. Lieliska izvēle standarta vajadzībām.', price: 0 },
+    { id: 'tris-stiklu', name: 'Trīs Stiklu Pakete', description: '4-18Ar-4-18Ar-4Sel, Ug = 0.5 W/m²K. Paaugstināta siltuma un skaņas izolācija.', price: 50 },
+    { id: 'saules-aizsardzibas', name: 'Saules Aizsardzības Pakete', description: 'SunGuard SN 70/37, Ug = 1.0 W/m²K. Samazina telpu uzkaršanu vasarā.', price: 75 },
+];
+
+const accessories = [
+    { id: 'palodze_arpuse', name: 'Palodze ārpusē (150mm)', price: 15 },
+    { id: 'palodze_iekspuse', name: 'Palodze iekšpusē (250mm)', price: 20 },
+    { id: 'moskitu_tikls', name: 'Moskītu tīkls', price: 35 },
+    { id: 'zaluzijas', name: 'Žalūzijas', price: 60 },
+    { id: 'montaza', name: 'Montāža', price: 150 },
+    { id: 'apdare', name: 'Apdare', price: 120 },
+    { id: 'buvgruzu_izvesana', name: 'Būvgružu izvešana', price: 50 },
+];
+
 
 type Step = {
     title: string;
@@ -59,10 +77,21 @@ export default function CalculatorPage() {
     const [selections, setSelections] = useState<Record<string, any>>({
         width: 1200,
         height: 1500,
+        accessories: {}
     });
 
     const handleSelect = (key: string, value: any) => {
         setSelections(prev => ({...prev, [key]: value}));
+    }
+
+    const handleAccessoryToggle = (id: string, checked: boolean) => {
+        setSelections(prev => ({
+            ...prev,
+            accessories: {
+                ...prev.accessories,
+                [id]: checked
+            }
+        }));
     }
 
     const handleDimensionChange = (key: 'width' | 'height', value: number) => {
@@ -70,6 +99,51 @@ export default function CalculatorPage() {
             handleSelect(key, value);
         }
     }
+    
+    const getSummary = () => {
+        const selectedConstruction = constructionTypes.find(c => c.id === selections.constructionType)?.name || 'N/A';
+        const selectedProfile = profiles.find(p => p.id === selections.profile)?.name || 'N/A';
+        const selectedDivision = selections.division ? `Tips ${selections.division}` : 'N/A';
+        const selectedOpening = openingTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
+        const selectedColor = colors.find(c => c.id === selections.color)?.name || 'N/A';
+        const selectedGlass = glassPackages.find(g => g.id === selections.glassPackage)?.name || 'N/A';
+
+        const selectedAccessories = accessories
+            .filter(acc => selections.accessories[acc.id])
+            .map(acc => acc.name);
+
+        // Basic price calculation
+        const area = (selections.width / 1000) * (selections.height / 1000);
+        const profilePrice = profiles.find(p => p.id === selections.profile) ? 150 : 100; // placeholder
+        const glassPrice = glassPackages.find(g => g.id === selections.glassPackage)?.price || 0;
+        const accessoriesPrice = accessories.reduce((total, acc) => {
+            return selections.accessories[acc.id] ? total + acc.price : total;
+        }, 0);
+
+        const basePrice = area * profilePrice + glassPrice + accessoriesPrice;
+        const pvn = basePrice * 0.21;
+        const totalPrice = basePrice + pvn;
+
+
+        return {
+            items: [
+                { label: 'Konstrukcija', value: selectedConstruction },
+                { label: 'Profils', value: selectedProfile },
+                { label: 'Dalījums', value: selectedDivision },
+                { label: 'Vēršanās', value: selectedOpening },
+                { label: 'Izmēri', value: `${selections.width} x ${selections.height} mm` },
+                { label: 'Krāsa', value: selectedColor },
+                { label: 'Stikla pakete', value: selectedGlass },
+                { label: 'Papildaprīkojums', value: selectedAccessories.length > 0 ? selectedAccessories.join(', ') : 'Nav' },
+            ],
+            price: {
+                base: basePrice.toFixed(2),
+                pvn: pvn.toFixed(2),
+                total: totalPrice.toFixed(2)
+            }
+        }
+    }
+
 
     const steps: Step[] = [
         {
@@ -211,6 +285,91 @@ export default function CalculatorPage() {
                     ))}
                  </div>
             )
+        },
+        {
+            title: '7. Stikla pakete',
+            description: 'Izvēlieties stikla paketi ar atbilstošu siltuma un skaņas izolāciju.',
+            content: (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {glassPackages.map(pkg => (
+                        <Card
+                            key={pkg.id}
+                            onClick={() => handleSelect('glassPackage', pkg.id)}
+                            className={`cursor-pointer transition-all flex flex-col ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                        >
+                            <CardHeader>
+                                <CardTitle>{pkg.name}</CardTitle>
+                                <CardDescription>{pkg.description}</CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex-grow flex items-center justify-center">
+                                <p className="text-2xl font-bold text-primary">+{pkg.price} €</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            )
+        },
+        {
+            title: '8. Aprīkojums un Pakalpojumi',
+            description: 'Pievienojiet papildu aprīkojumu un nepieciešamos pakalpojumus.',
+            content: (
+                <div className="space-y-4">
+                    {accessories.map(acc => (
+                        <div key={acc.id} className="flex items-center space-x-4 rounded-md border p-4">
+                            <Checkbox 
+                                id={acc.id} 
+                                onCheckedChange={(checked) => handleAccessoryToggle(acc.id, checked as boolean)}
+                                checked={selections.accessories[acc.id]}
+                            />
+                            <Label htmlFor={acc.id} className="flex-grow text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                                {acc.name}
+                            </Label>
+                            <p className="text-sm font-semibold">+ {acc.price.toFixed(2)} €</p>
+                        </div>
+                    ))}
+                </div>
+            )
+        },
+        {
+            title: '9. Kopsavilkums un Cena',
+            description: 'Pārbaudiet savu pasūtījumu un uzziniet aptuveno cenu.',
+            content: (() => {
+                const summary = getSummary();
+                return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 className="text-lg font-semibold mb-4">Jūsu izvēles:</h3>
+                            <div className="space-y-3">
+                                {summary.items.map(item => (
+                                    <div key={item.label} className="flex justify-between items-center text-sm pb-2 border-b">
+                                        <span className="text-muted-foreground">{item.label}:</span>
+                                        <span className="font-semibold text-right">{item.value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="rounded-lg bg-secondary/50 p-6 flex flex-col justify-center">
+                            <h3 className="text-lg font-semibold mb-4">Aptuvenā cena:</h3>
+                            <div className="space-y-2">
+                                 <div className="flex justify-between text-muted-foreground">
+                                    <span>Cena bez PVN:</span>
+                                    <span>{summary.price.base} €</span>
+                                 </div>
+                                  <div className="flex justify-between text-muted-foreground">
+                                    <span>PVN 21%:</span>
+                                    <span>{summary.price.pvn} €</span>
+                                 </div>
+                                 <Separator className="my-2 bg-border" />
+                                 <div className="flex justify-between text-2xl font-bold text-primary">
+                                    <span>Kopā:</span>
+                                    <span>{summary.price.total} €</span>
+                                 </div>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-4">*Šī ir aptuvena cena. Mūsu menedžeris sazināsies ar jums, lai precizētu detaļas un gala cenu.</p>
+                        </div>
+                    </div>
+                )
+            })()
         }
     ];
 
@@ -227,6 +386,9 @@ export default function CalculatorPage() {
             setCurrentStep(currentStep - 1);
         }
     }
+
+    const isFinalStep = currentStep === steps.length - 1;
+
 
     return (
         <div className="space-y-6">
@@ -245,20 +407,28 @@ export default function CalculatorPage() {
                         </div>
                    </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="min-h-[400px]">
                    {steps[currentStep].content}
                 </CardContent>
                 <CardFooter className="flex justify-between">
                     <Button variant="outline" onClick={prevStep} disabled={currentStep === 0}>
                         <ArrowLeft className="mr-2 h-4 w-4" /> Atpakaļ
                     </Button>
-                    <Button onClick={nextStep} disabled={currentStep === steps.length - 1}>
-                        Tālāk <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
+                    {isFinalStep ? (
+                        <Button>
+                           Sūtīt pieteikumu <Send className="ml-2 h-4 w-4" />
+                        </Button>
+                    ) : (
+                        <Button onClick={nextStep}>
+                            Tālāk <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    )}
                 </CardFooter>
             </Card>
         </div>
     );
 }
+
+    
 
     
