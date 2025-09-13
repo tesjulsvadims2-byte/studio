@@ -31,9 +31,12 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
     throw new functions.https.HttpsError('not-found', 'Profile not found');
   }
   const profile = profileSnap.data();
+  if (!profile) {
+    throw new functions.https.HttpsError('internal', 'Profile data is missing.');
+  }
 
   // find glass option in profile
-  const glass = (profile.glassOptions||[]).find(g => g.id === glassId) || {extraPricePerM2:0, name:glassId};
+  const glass = (profile.glassOptions||[]).find((g: any) => g.id === glassId) || {extraPricePerM2:0, name:glassId};
 
   const areaM2 = (width/1000) * (height/1000);
   const basePerM2 = profile.basePricePerM2 || 0;
@@ -47,6 +50,7 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
       const accSnap = await db.collection('accessories').doc(a.id).get();
       if (!accSnap.exists) continue;
       const acc = accSnap.data();
+      if (!acc) continue;
       const qty = a.quantity || 1;
       const line = (acc.pricePerUnit || 0) * qty;
       accessoriesTotal += line;
@@ -56,7 +60,8 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
 
   // VAT
   const settingsSnap = await db.collection('settings').doc('global').get();
-  const vatPercent = settingsSnap.exists ? settingsSnap.data().vatPercent : 21;
+  const settingsData = settingsSnap.data();
+  const vatPercent = settingsData ? settingsData.vatPercent : 21;
   const subtotal = basePrice + accessoriesTotal;
   const vat = +(subtotal * (vatPercent/100));
   const totalWithVat = subtotal + vat;
@@ -75,7 +80,7 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
     vatPercent,
     vat: +vat.toFixed(2),
     totalWithVat: +totalWithVat.toFixed(2),
-    currency: settingsSnap.exists ? settingsSnap.data().currency || 'EUR' : 'EUR'
+    currency: settingsData ? settingsData.currency || 'EUR' : 'EUR'
   };
 });
 
