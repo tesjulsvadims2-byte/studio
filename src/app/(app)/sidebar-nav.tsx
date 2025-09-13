@@ -37,7 +37,7 @@ const menuItems = [
   { href: "/kalkulators", label: "Калькулятор", icon: Calculator },
   { href: "/team", label: "Команды", icon: UsersRound },
   { href: "/inventory", label: "Склад", icon: Package, disabled: false },
-  { href: "/invoices", label: "Счета", icon: FileCheck, disabled: true },
+  { href: "/invoices", label: "Счета", icon: FileCheck, disabled: false },
 ];
 
 const adminItems = [

@@ -54,7 +54,7 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
       const qty = a.quantity || 1;
       const line = (acc.pricePerUnit || 0) * qty;
       accessoriesTotal += line;
-      accessoriesBreakdown.push({ id: a.id, name: acc.name, unit: acc.unit, qty, pricePerUnit: acc.pricePerUnit, line });
+      accessoriesBreakdown.push({ id: a.id, name: acc.name, unit: acc.unit, qty, pricePerUnit: acc.pricePerUnit, line, price: acc.pricePerUnit, quantity: qty });
     }
   }
 
@@ -88,20 +88,31 @@ exports.generateInvoice = functions
   .runWith({ memory: "1GB", timeoutSeconds: 120 })
   .https.onCall(async (data, context) => {
     const { calculation, customerName, customerEmail } = data;
-    if (!calculation || !customerName || !customerEmail) {
+    if (!calculation || !customerName) {
       throw new functions.https.HttpsError('invalid-argument', 'Missing required fields');
     }
 
-    const invoiceId = admin.firestore().collection('invoices').doc().id;
-    const createdAt = new Date().toLocaleDateString('en-US');
+    const invoiceId = `INV-${new Date().getFullYear()}-${Math.floor(Math.random() * 90000) + 10000}`;
+    const createdAt = new Date().toLocaleDateString('en-GB');
 
     const invoiceData = {
       ...calculation,
       customerName,
-      customerEmail,
+      customerEmail: customerEmail || '',
       invoiceId,
       createdAt,
     };
+    
+    // For manual quotes, items are in `calculation.items`.
+    // For calculator quotes, they are in `calculation.accessoriesBreakdown`.
+    if (calculation.items && !calculation.accessoriesBreakdown) {
+        invoiceData.accessoriesBreakdown = calculation.items.map((item:any) => ({
+            ...item,
+            line: item.price * item.quantity,
+            unit: 'gab'
+        }));
+    }
+
 
     const templateHtml = fs.readFileSync(path.resolve(__dirname, '../invoice-template.html'), 'utf8');
     const template = handlebars.compile(templateHtml);

@@ -26,6 +26,8 @@ export type Quote = {
     quantity: number;
     price: number;
   }[];
+  paid?: boolean;
+  paidAt?: string;
 };
 
 export type Project = {
