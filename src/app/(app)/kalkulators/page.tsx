@@ -6,8 +6,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 import Image from "next/image";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // Placeholder data based on your screenshots
 const constructionTypes = [
@@ -23,13 +25,28 @@ const profiles = [
 ];
 
 const divisions = [
-    { id: '1', imageUrl: 'https://placehold.co/100x100', imageHint: "single window" },
-    { id: '2', imageUrl: 'https://placehold.co/100x100', imageHint: "tall window" },
-    { id: '3', imageUrl: 'https://placehold.co/100x100', imageHint: "small window" },
-    { id: '4', imageUrl: 'https://placehold.co/150x100', imageHint: "double window" },
-    { id: '5', imageUrl: 'https://placehold.co/200x100', imageHint: "triple window" },
-    { id: '6', imageUrl: 'https://placehold.co/250x100', imageHint: "four panel window" },
+    { id: '1', imageUrl: 'https://picsum.photos/seed/div-1/150/150', imageHint: "single window" },
+    { id: '2', imageUrl: 'https://picsum.photos/seed/div-2/150/150', imageHint: "tall window" },
+    { id: '3', imageUrl: 'https://picsum.photos/seed/div-3/150/150', imageHint: "small window" },
+    { id: '4', imageUrl: 'https://picsum.photos/seed/div-4/150/150', imageHint: "double window" },
+    { id: '5', imageUrl: 'https://picsum.photos/seed/div-5/150/150', imageHint: "triple window" },
+    { id: '6', imageUrl: 'https://picsum.photos/seed/div-6/150/150', imageHint: "four panel window" },
 ];
+
+const openingTypes = [
+    { id: 'neatverams', name: 'Neatverams', imageUrl: 'https://picsum.photos/seed/open-1/150/150', imageHint: "fixed window" },
+    { id: 'atverams', name: 'Atverams', imageUrl: 'https://picsum.photos/seed/open-2/150/150', imageHint: "casement window" },
+    { id: 'verams', name: 'Verams no augšas', imageUrl: 'https://picsum.photos/seed/open-3/150/150', imageHint: "awning window" },
+    { id: 'bidams', name: 'Bīdāms', imageUrl: 'https://picsum.photos/seed/open-4/150/150', imageHint: "sliding window" },
+];
+
+const colors = [
+    { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' },
+    { id: 'antracits', name: 'Antracīts', colorCode: '#383E42' },
+    { id: 'zelta-ozols', name: 'Zelta Ozols', colorCode: '#B8860B' },
+    { id: 'rieksts', name: 'Rieksts', colorCode: '#6F4E37' },
+];
+
 
 type Step = {
     title: string;
@@ -39,10 +56,19 @@ type Step = {
 
 export default function CalculatorPage() {
     const [currentStep, setCurrentStep] = useState(0);
-    const [selections, setSelections] = useState<Record<string, any>>({});
+    const [selections, setSelections] = useState<Record<string, any>>({
+        width: 1200,
+        height: 1500,
+    });
 
     const handleSelect = (key: string, value: any) => {
         setSelections(prev => ({...prev, [key]: value}));
+    }
+
+    const handleDimensionChange = (key: 'width' | 'height', value: number) => {
+        if(value >= 500) {
+            handleSelect(key, value);
+        }
     }
 
     const steps: Step[] = [
@@ -98,9 +124,89 @@ export default function CalculatorPage() {
                         <Card 
                             key={division.id}
                             onClick={() => handleSelect('division', division.id)}
-                             className={`cursor-pointer transition-all flex items-center justify-center p-4 ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                             className={`cursor-pointer transition-all flex items-center justify-center p-4 min-h-[180px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
                         >
                            <Image src={division.imageUrl} alt={`Division ${division.id}`} width={200} height={100} data-ai-hint={division.imageHint} className="max-w-full h-auto" />
+                        </Card>
+                    ))}
+                 </div>
+            )
+        },
+        {
+            title: '4. Vēršanās veids',
+            description: 'Izvēlieties vēršanās veidu savai konstrukcijai!',
+            content: (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {openingTypes.map(type => (
+                        <Card 
+                            key={type.id} 
+                            onClick={() => handleSelect('openingType', type.id)}
+                            className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                        >
+                            <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
+                                <Image src={type.imageUrl} alt={type.name} width={150} height={150} data-ai-hint={type.imageHint} />
+                                <p className="font-semibold text-center">{type.name}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            )
+        },
+        {
+            title: '5. Izmēri',
+            description: 'Ievadiet nepieciešamos izmērus milimetros (mm).',
+            content: (
+                <div className="flex justify-center items-center gap-8 p-8">
+                    <div className="flex flex-col gap-4 items-center">
+                        <Label htmlFor="width" className="text-lg font-semibold">Platums (mm)</Label>
+                        <div className="flex items-center gap-2">
+                             <Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width - 50)}><Minus/></Button>
+                             <Input 
+                                id="width" 
+                                type="number"
+                                value={selections.width}
+                                onChange={e => handleDimensionChange('width', parseInt(e.target.value))}
+                                className="w-32 text-center text-xl font-bold"
+                                min={500}
+                                step={50}
+                             />
+                             <Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width + 50)}><Plus/></Button>
+                        </div>
+                    </div>
+                     <div className="flex flex-col gap-4 items-center">
+                        <Label htmlFor="height" className="text-lg font-semibold">Augstums (mm)</Label>
+                         <div className="flex items-center gap-2">
+                             <Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height - 50)}><Minus/></Button>
+                             <Input 
+                                id="height" 
+                                type="number"
+                                value={selections.height}
+                                onChange={e => handleDimensionChange('height', parseInt(e.target.value))}
+                                className="w-32 text-center text-xl font-bold"
+                                min={500}
+                                step={50}
+                             />
+                             <Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height + 50)}><Plus/></Button>
+                        </div>
+                    </div>
+                </div>
+            )
+        },
+        {
+            title: '6. Krāsa',
+            description: 'Izvēlieties krāsu savai konstrukcijai.',
+            content: (
+                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                     {colors.map(color => (
+                        <Card 
+                            key={color.id} 
+                            onClick={() => handleSelect('color', color.id)}
+                            className={`cursor-pointer transition-all ${selections.color === color.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                        >
+                            <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
+                                <div className="w-24 h-24 rounded-full border-4" style={{ backgroundColor: color.colorCode, borderColor: selections.color === color.id ? 'hsl(var(--primary))' : color.colorCode }}></div>
+                                <p className="font-semibold text-center">{color.name}</p>
+                            </CardContent>
                         </Card>
                     ))}
                  </div>
@@ -154,3 +260,5 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
+    
