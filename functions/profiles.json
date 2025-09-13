@@ -1,0 +1,47 @@
+
+[
+  {
+    "id": "aluplast-ideal-4000",
+    "name": "Aluplast IDEAL 4000",
+    "description": "Standard PVC profile",
+    "basePricePerM2": 279.46,
+    "uw": 1.54,
+    "depth": 70,
+    "availableExteriorColors": ["balta", "antracīts", "koka imitācija"],
+    "availableInteriorColors": ["balta", "antracīts", "koka imitācija"],
+    "glassOptions": [
+      { "id": "glass-4-16Ar-4Sel", "name": "4-16Ar-4Sel", "extraPricePerM2": 0, "ug": 1.1 },
+      { "id": "glass-triple", "name": "Triple Glass", "extraPricePerM2": 20, "ug": 0.8 }
+    ],
+    "createdAt": "2025-09-13T12:00:00Z"
+  },
+  {
+    "id": "brillant-80",
+    "name": "Brillant 80",
+    "description": "Premium PVC profile",
+    "basePricePerM2": 350.00,
+    "uw": 1.3,
+    "depth": 80,
+    "availableExteriorColors": ["balta", "antracīts", "koka imitācija", "sudraba"],
+    "availableInteriorColors": ["balta", "antracīts"],
+    "glassOptions": [
+      { "id": "glass-4-16Ar-4Sel", "name": "4-16Ar-4Sel", "extraPricePerM2": 0, "ug": 1.1 },
+      { "id": "glass-triple", "name": "Triple Glass", "extraPricePerM2": 20, "ug": 0.8 }
+    ],
+    "createdAt": "2025-09-13T12:00:00Z"
+  },
+  {
+    "id": "bluenergy-t",
+    "name": "BluEnergy T",
+    "description": "Energy efficient profile",
+    "basePricePerM2": 420.00,
+    "uw": 0.9,
+    "depth": 85,
+    "availableExteriorColors": ["balta", "antracīts"],
+    "availableInteriorColors": ["balta"],
+    "glassOptions": [
+      { "id": "glass-triple", "name": "Triple Glass", "extraPricePerM2": 0, "ug": 0.8 }
+    ],
+    "createdAt": "2025-09-13T12:00:00Z"
+  }
+]

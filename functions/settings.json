@@ -1,0 +1,8 @@
+
+{
+  "global": {
+    "vatPercent": 21,
+    "currency": "EUR",
+    "minDimensionMm": 500
+  }
+}

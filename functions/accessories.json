@@ -1,0 +1,51 @@
+
+[
+  {
+    "id": "interior-sill-300mm-wood",
+    "name": "Palodze iekšēja 300mm koks",
+    "unit": "m",
+    "pricePerUnit": 33.69,
+    "vatExempt": false,
+    "notes": "price per running meter"
+  },
+  {
+    "id": "exterior-sill-200mm-tin",
+    "name": "Palodze ārējā 200mm skārds",
+    "unit": "m",
+    "pricePerUnit": 15.50,
+    "vatExempt": false,
+    "notes": "price per running meter"
+  },
+  {
+    "id": "blinds-standard",
+    "name": "Žalūzijas",
+    "unit": "gab",
+    "pricePerUnit": 50.00,
+    "vatExempt": false,
+    "notes": "price per piece"
+  },
+  {
+    "id": "mosquito-net",
+    "name": "Moskītu tīkls",
+    "unit": "gab",
+    "pricePerUnit": 35.00,
+    "vatExempt": false,
+    "notes": "price per piece"
+  },
+  {
+    "id": "installation",
+    "name": "Montāža",
+    "unit": "gab",
+    "pricePerUnit": 100.00,
+    "vatExempt": false,
+    "notes": "price per window/door"
+  },
+  {
+    "id": "debris-removal",
+    "name": "Būvgružu izvešana",
+    "unit": "gab",
+    "pricePerUnit": 50.00,
+    "vatExempt": false,
+    "notes": "price per job"
+  }
+]

@@ -1,0 +1,69 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.helloWorld = void 0;
+const functions = require("firebase-functions");
+const admin = require("firebase-admin");
+const puppeteer = require("puppeteer");
+admin.initializeApp();
+const db = admin.firestore();
+exports.helloWorld = functions.runWith({ memory: "1GB" }).https.onRequest(async (request, response) => {
+    const browser = await puppeteer.launch({ headless: true });
+    const page = await browser.newPage();
+    await page.goto("https://google.com");
+    const screenshot = await page.screenshot();
+    await browser.close();
+    response.set("Content-Type", "image/png");
+    response.send(screenshot);
+});
+exports.calculatePrice = functions.https.onCall(async (data, context) => {
+    const { profileId, glassId, width, height, accessories /* [{id, quantity}] */ } = data;
+    if (!profileId || !width || !height) {
+        throw new functions.https.HttpsError('invalid-argument', 'Missing required fields');
+    }
+    // fetch profile
+    const profileSnap = await db.collection('profiles').doc(profileId).get();
+    if (!profileSnap.exists) {
+        throw new functions.https.HttpsError('not-found', 'Profile not found');
+    }
+    const profile = profileSnap.data();
+    // find glass option in profile
+    const glass = (profile.glassOptions || []).find(g => g.id === glassId) || { extraPricePerM2: 0, name: glassId };
+    const areaM2 = (width / 1000) * (height / 1000);
+    const basePerM2 = profile.basePricePerM2 || 0;
+    const basePrice = (basePerM2 + (glass.extraPricePerM2 || 0)) * areaM2;
+    // accessories
+    let accessoriesTotal = 0;
+    const accessoriesBreakdown = [];
+    if (Array.isArray(accessories)) {
+        for (const a of accessories) {
+            const accSnap = await db.collection('accessories').doc(a.id).get();
+            if (!accSnap.exists)
+                continue;
+            const acc = accSnap.data();
+            const qty = a.quantity || 1;
+            const line = (acc.pricePerUnit || 0) * qty;
+            accessoriesTotal += line;
+            accessoriesBreakdown.push({ id: a.id, name: acc.name, unit: acc.unit, qty, pricePerUnit: acc.pricePerUnit, line });
+        }
+    }
+    // VAT
+    const settingsSnap = await db.collection('settings').doc('global').get();
+    const vatPercent = settingsSnap.exists ? settingsSnap.data().vatPercent : 21;
+    const subtotal = basePrice + accessoriesTotal;
+    const vat = +(subtotal * (vatPercent / 100));
+    const totalWithVat = subtotal + vat;
+    // return breakdown
+    return {
+        areaM2: +areaM2.toFixed(3),
+        profile: { id: profileId, name: profile.name },
+        glass: { id: glass.id || glassId, name: glass.name || glassId },
+        basePrice: +basePrice.toFixed(2),
+        accessoriesTotal: +accessoriesTotal.toFixed(2),
+        accessoriesBreakdown,
+        subtotal: +subtotal.toFixed(2),
+        vat: +vat.toFixed(2),
+        totalWithVat: +totalWithVat.toFixed(2),
+        currency: settingsSnap.exists ? settingsSnap.data().currency || 'EUR' : 'EUR'
+    };
+});
+//# sourceMappingURL=index.js.map
