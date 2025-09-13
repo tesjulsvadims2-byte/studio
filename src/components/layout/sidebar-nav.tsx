@@ -12,7 +12,8 @@ import {
   UsersRound, 
   Package, 
   FileCheck,
-  PackageSearch
+  PackageSearch,
+  Calculator
 } from "lucide-react";
 import { 
   SidebarHeader, 
@@ -31,6 +32,7 @@ const menuItems = [
   { href: "/customers", label: "Клиенты", icon: Users },
   { href: "/quotes", label: "Предложения", icon: FileText },
   { href: "/projects", label: "Проекты", icon: Briefcase },
+  { href: "/kalkulators", label: "Калькулятор", icon: Calculator },
   { href: "/team", label: "Команды", icon: UsersRound },
   { href: "/inventory", label: "Склад", icon: Package },
   { href: "/invoices", label: "Счета", icon: FileCheck },
@@ -63,7 +65,7 @@ export function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith(item.href) && item.href !== '/'}
+                isActive={pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/')}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>
