@@ -29,6 +29,8 @@ import {
 import { DataTablePagination } from "./data-table-pagination"
 import { DataTableToolbar } from "./data-table-toolbar"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Button } from "../ui/button"
+import { PlusCircle } from "lucide-react"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -37,6 +39,8 @@ interface DataTableProps<TData, TValue> {
   placeholder?: string
   title?: string
   showTypeFilters?: boolean;
+  onAddNew?: () => void;
+  addNewButtonText?: string;
 }
 
 export function DataTable<TData, TValue>({
@@ -45,7 +49,9 @@ export function DataTable<TData, TValue>({
   searchKey,
   placeholder,
   title = "Записи",
-  showTypeFilters = true
+  showTypeFilters = true,
+  onAddNew,
+  addNewButtonText = "Add New"
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -80,7 +86,15 @@ export function DataTable<TData, TValue>({
   return (
     <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>{title} ({table.getFilteredRowModel().rows.length})</CardTitle>
+        <div className="flex items-center justify-between">
+            <CardTitle>{title} ({table.getFilteredRowModel().rows.length})</CardTitle>
+            {onAddNew && (
+                <Button onClick={onAddNew}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    {addNewButtonText}
+                </Button>
+            )}
+        </div>
         <DataTableToolbar table={table} searchKey={searchKey} placeholder={placeholder} showTypeFilters={showTypeFilters} />
       </CardHeader>
       <CardContent>

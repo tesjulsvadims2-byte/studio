@@ -1,0 +1,171 @@
+
+"use client";
+
+import { useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import type { Profile } from "../../../product-catalog/types";
+
+const profileSchema = z.object({
+    name: z.string().min(3, "Nosaukumam jābūt vismaz 3 simbolus garam."),
+    basePricePerM2: z.coerce.number().positive("Cenai jābūt pozitīvam skaitlim."),
+    uw: z.coerce.number(),
+    depth: z.coerce.number(),
+    description: z.string().optional(),
+    active: z.boolean().default(true),
+});
+
+const glassPackageSchema = z.object({
+    profileId: z.string().min(1, "Lūdzu, izvēlieties profilu."),
+    name: z.string().min(1, "Nosaukums ir obligāts."),
+    extraPricePerM2: z.coerce.number().min(0, "Cena nevar būt negatīva."),
+    ug: z.coerce.number(),
+});
+
+const accessorySchema = z.object({
+    name: z.string().min(3, "Nosaukumam jābūt vismaz 3 simbolus garam."),
+    pricePerUnit: z.coerce.number().positive("Cenai jābūt pozitīvam skaitlim."),
+    unit: z.enum(['m', 'gab', 'job']),
+    notes: z.string().optional(),
+    active: z.boolean().default(true),
+});
+
+const getValidationSchema = (type: string | null) => {
+    switch (type) {
+        case 'profile': return profileSchema;
+        case 'glassPackage': return glassPackageSchema;
+        case 'accessory': return accessorySchema;
+        default: return z.object({});
+    }
+};
+
+interface AdminCrudDialogProps {
+  dialogState: { isOpen: boolean; type: 'profile' | 'glassPackage' | 'accessory' | null; data: any | null; };
+  onClose: () => void;
+  onSave: (type: string, data: any) => void;
+  profiles: Profile[];
+}
+
+export function AdminCrudDialog({ dialogState, onClose, onSave, profiles }: AdminCrudDialogProps) {
+  const { isOpen, type, data } = dialogState;
+  const isEditing = !!data;
+
+  const form = useForm({
+    resolver: zodResolver(getValidationSchema(type)),
+    defaultValues: data || {},
+  });
+
+  useEffect(() => {
+    if (data) {
+      form.reset(data);
+    } else {
+      form.reset(
+        type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true } :
+        type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
+        type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true } :
+        {}
+      );
+    }
+  }, [data, type, form]);
+  
+  const onSubmit = (formData: any) => {
+    onSave(type!, { ...data, ...formData });
+  };
+  
+  if (!isOpen || !type) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{isEditing ? 'Rediģēt' : 'Pievienot jaunu'} {type}</DialogTitle>
+          <DialogDescription>
+            Aizpildiet informāciju zemāk.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            {type === 'profile' && (
+              <>
+                <FormField name="name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Nosaukums</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <div className="grid grid-cols-3 gap-4">
+                    <FormField name="basePricePerM2" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField name="uw" control={form.control} render={({ field }) => (<FormItem><FormLabel>Uw (W/m²K)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField name="depth" control={form.control} render={({ field }) => (<FormItem><FormLabel>Dziļums (mm)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
+                <FormField name="description" control={form.control} render={({ field }) => (<FormItem><FormLabel>Apraksts</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField name="active" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"><div className="space-y-0.5"><FormLabel>Aktīvs</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+              </>
+            )}
+            {type === 'glassPackage' && (
+              <>
+                 <FormField
+                  control={form.control}
+                  name="profileId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Profils</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isEditing}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Izvēlieties profilu, kuram pievienot paketi" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {profiles.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField name="name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Nosaukums</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField name="extraPricePerM2" control={form.control} render={({ field }) => (<FormItem><FormLabel>Papildu cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField name="ug" control={form.control} render={({ field }) => (<FormItem><FormLabel>Ug (W/m²K)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
+              </>
+            )}
+            {type === 'accessory' && (
+              <>
+                <FormField name="name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Nosaukums</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField name="pricePerUnit" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena par vienību (€)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField name="unit" control={form.control} render={({ field }) => (<FormItem><FormLabel>Mērvienība</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="m">m</SelectItem><SelectItem value="gab">gab</SelectItem><SelectItem value="job">job</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                </div>
+                <FormField name="notes" control={form.control} render={({ field }) => (<FormItem><FormLabel>Piezīmes</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField name="active" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"><div className="space-y-0.5"><FormLabel>Aktīvs</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+              </>
+            )}
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={onClose}>Atcelt</Button>
+              <Button type="submit">Saglabāt</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

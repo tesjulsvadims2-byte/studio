@@ -22,8 +22,15 @@ const formatCurrency = (amount: number) =>
     currency: "EUR",
   }).format(amount);
 
+interface ColumnProps<T> {
+  onEdit: (item: T) => void;
+  onDelete: (item: T) => void;
+  onToggleActive: (item: T, isActive: boolean) => void;
+  isAdmin: boolean;
+}
+
 // Columns for Profiles
-export const getProfileColumns = (): ColumnDef<Profile>[] => [
+export const getProfileColumns = ({ onEdit, onDelete, onToggleActive, isAdmin }: ColumnProps<Profile>): ColumnDef<Profile>[] => [
     {
         id: "select",
         header: ({ table }) => ( <Checkbox checked={ table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate") } onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" /> ),
@@ -47,20 +54,20 @@ export const getProfileColumns = (): ColumnDef<Profile>[] => [
   {
     accessorKey: "active",
     header: "Aktīvs",
-    cell: ({ row }) => <Switch checked={row.getValue("active")} aria-label="Toggle active state" />
+    cell: ({ row }) => <Switch checked={row.original.active} onCheckedChange={(checked) => onToggleActive(row.original, checked)} disabled={!isAdmin} aria-label="Toggle active state" />
   },
   {
     id: "actions",
     cell: ({ row }) => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0"> <span className="sr-only">Atvērt izvēlni</span> <MoreHorizontal className="h-4 w-4" /> </Button>
+          <Button variant="ghost" className="h-8 w-8 p-0" disabled={!isAdmin}> <span className="sr-only">Atvērt izvēlni</span> <MoreHorizontal className="h-4 w-4" /> </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Darbības</DropdownMenuLabel>
-          <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" /> Rediģēt</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onEdit(row.original)}><Pencil className="mr-2 h-4 w-4" /> Rediģēt</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-red-600"><Trash2 className="mr-2 h-4 w-4" /> Dzēst</DropdownMenuItem>
+          <DropdownMenuItem className="text-red-600" onClick={() => onDelete(row.original)}><Trash2 className="mr-2 h-4 w-4" /> Dzēst</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ),
@@ -68,7 +75,7 @@ export const getProfileColumns = (): ColumnDef<Profile>[] => [
 ];
 
 // Columns for GlassPackages
-export const getGlassPackageColumns = (): ColumnDef<GlassPackage>[] => [
+export const getGlassPackageColumns = ({ onEdit, onDelete, isAdmin }: ColumnProps<GlassPackage>): ColumnDef<GlassPackage>[] => [
     {
         id: "select",
         header: ({ table }) => ( <Checkbox checked={ table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate") } onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" /> ),
@@ -99,13 +106,13 @@ export const getGlassPackageColumns = (): ColumnDef<GlassPackage>[] => [
     cell: ({ row }) => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0"> <span className="sr-only">Atvērt izvēlni</span> <MoreHorizontal className="h-4 w-4" /> </Button>
+          <Button variant="ghost" className="h-8 w-8 p-0" disabled={!isAdmin}> <span className="sr-only">Atvērt izvēlni</span> <MoreHorizontal className="h-4 w-4" /> </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Darbības</DropdownMenuLabel>
-          <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" /> Rediģēt</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onEdit(row.original)}><Pencil className="mr-2 h-4 w-4" /> Rediģēt</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-red-600"><Trash2 className="mr-2 h-4 w-4" /> Dzēst</DropdownMenuItem>
+          <DropdownMenuItem className="text-red-600" onClick={() => onDelete(row.original)}><Trash2 className="mr-2 h-4 w-4" /> Dzēst</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ),
@@ -113,7 +120,7 @@ export const getGlassPackageColumns = (): ColumnDef<GlassPackage>[] => [
 ];
 
 // Columns for Accessories
-export const getAccessoryColumns = (): ColumnDef<Accessory>[] => [
+export const getAccessoryColumns = ({ onEdit, onDelete, onToggleActive, isAdmin }: ColumnProps<Accessory>): ColumnDef<Accessory>[] => [
     {
         id: "select",
         header: ({ table }) => ( <Checkbox checked={ table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate") } onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)} aria-label="Select all" /> ),
@@ -137,23 +144,22 @@ export const getAccessoryColumns = (): ColumnDef<Accessory>[] => [
     {
     accessorKey: "active",
     header: "Aktīvs",
-    cell: ({ row }) => <Switch checked={row.getValue("active")} aria-label="Toggle active state" />
+    cell: ({ row }) => <Switch checked={row.original.active} onCheckedChange={(checked) => onToggleActive(row.original, checked)} disabled={!isAdmin} aria-label="Toggle active state" />
   },
   {
     id: "actions",
     cell: ({ row }) => (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0"> <span className="sr-only">Atvērt izvēlni</span> <MoreHorizontal className="h-4 w-4" /> </Button>
+          <Button variant="ghost" className="h-8 w-8 p-0" disabled={!isAdmin}> <span className="sr-only">Atvērt izvēlni</span> <MoreHorizontal className="h-4 w-4" /> </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Darbības</DropdownMenuLabel>
-          <DropdownMenuItem><Pencil className="mr-2 h-4 w-4" /> Rediģēt</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onEdit(row.original)}><Pencil className="mr-2 h-4 w-4" /> Rediģēt</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-red-600"><Trash2 className="mr-2 h-4 w-4" /> Dzēst</DropdownMenuItem>
+          <DropdownMenuItem className="text-red-600" onClick={() => onDelete(row.original)}><Trash2 className="mr-2 h-4 w-4" /> Dzēst</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ),
   },
 ];
-
