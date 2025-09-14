@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import { collection, getDocs, addDoc, doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -79,13 +79,20 @@ const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'an
 type Step = { title: string; description: string; content: React.ReactNode; };
 type ConstructionTypeWithImage = typeof initialConstructionTypes[0];
 type OpeningType = { id: string; name: string; imageUrl: string; };
-type DivisionType = { id: string; name: string; imageUrl?: string; openings?: OpeningType[]; divisionCount?: number; };
+type DivisionType = { id: string; name: string; imageUrl?: string; openings?: OpeningType[]; divisionCount?: number; divisionType?: 'horizontal' | 'vertical'; };
 
 export default function CalculatorPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [currentStep, setCurrentStep] = useState(0);
-    const [selections, setSelections] = useState<Record<string, any>>({ customerId: null, width: 1200, height: 1500, windowCount: 1, accessories: {} });
+    const [selections, setSelections] = useState<Record<string, any>>({ 
+        customerId: null, 
+        width: 1200, 
+        height: 1500, 
+        windowCount: 1, 
+        accessories: {},
+        sash1Height: 500, // Default for horizontal split
+    });
     const [customers, setCustomers] = useState<Customer[]>([]);
     const [profiles, setProfiles] = useState<any[]>([]);
     const [glassPackages, setGlassPackages] = useState<any[]>([]);
@@ -97,6 +104,7 @@ export default function CalculatorPage() {
     const [divisions, setDivisions] = useState<DivisionType[]>([]);
     const [openingTypes, setOpeningTypes] = useState<OpeningType[]>([]);
 
+    const selectedDivisionInfo = divisions.find(d => d.id === selections.division);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -121,7 +129,6 @@ export default function CalculatorPage() {
                     });
                     setConstructionTypes(updatedConstructionTypes);
 
-                    // Set divisions for the first construction type by default
                     const defaultConstruction = calculatorSettings[0];
                     if (defaultConstruction && defaultConstruction.divisions) {
                         setDivisions(defaultConstruction.divisions);
@@ -168,6 +175,8 @@ export default function CalculatorPage() {
             const selectedDivision = divisions.find(d => d.id === value);
             setOpeningTypes(selectedDivision?.openings || []);
             handleSelect('openingType', null);
+            // Reset sash heights on division change
+            setSelections(prev => ({...prev, sash1Height: Math.floor(prev.height / 2), sash2Height: Math.ceil(prev.height / 2)}));
         }
     };
     const handleAccessoryToggle = (id: string, checked: boolean) => {
@@ -177,8 +186,22 @@ export default function CalculatorPage() {
     const handleDimensionChange = (key: 'width' | 'height', value: number) => {
         if (value >= 300) {
             handleSelect(key, value);
+            if (key === 'height' && selectedDivisionInfo?.divisionType === 'horizontal') {
+                // Keep sash1Height, recalculate sash2Height
+                const newSash1Height = selections.sash1Height > value ? value : selections.sash1Height;
+                setSelections(prev => ({ ...prev, height: value, sash1Height: newSash1Height, sash2Height: value - newSash1Height }));
+            }
         }
     };
+
+    const handleSashHeightChange = (sash: 'sash1Height' | 'sash2Height', value: number) => {
+        const otherSash = sash === 'sash1Height' ? 'sash2Height' : 'sash1Height';
+        const totalHeight = selections.height;
+        if (value > 0 && value < totalHeight) {
+            setSelections(prev => ({...prev, [sash]: value, [otherSash]: totalHeight - value}));
+        }
+    }
+
 
     const handleCalculatePrice = async () => {
         setIsLoading(true);
@@ -442,7 +465,6 @@ export default function CalculatorPage() {
             description: 'Ievadiet nepieciešamos izmērus milimetros (mm).', 
             content: (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                    {/* Left Column: Inputs */}
                     <div className="space-y-6">
                         <div>
                             <Label htmlFor="width" className="text-base font-semibold">Kopējais platums (mm)</Label>
@@ -461,10 +483,23 @@ export default function CalculatorPage() {
                             <Label htmlFor="windowCount" className="text-base font-semibold">Logu skaits</Label>
                             <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
                         </div>
+                         {selectedDivisionInfo?.divisionType === 'horizontal' && (
+                            <div className="border-t pt-4">
+                                <h4 className="text-base font-semibold mb-2">Sekciju augstumi</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <Label htmlFor="sash1Height" className="text-sm">Apakšējās sekcijas augstums</Label>
+                                        <Input id="sash1Height" type="number" value={selections.sash1Height} onChange={e => handleSashHeightChange('sash1Height', parseInt(e.target.value))} className="w-full mt-1" />
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="sash2Height" className="text-sm">Augšējās sekcijas augstums</Label>
+                                        <Input id="sash2Height" type="number" value={selections.height - selections.sash1Height} onChange={e => handleSashHeightChange('sash2Height', parseInt(e.target.value))} className="w-full mt-1" />
+                                    </div>
+                                </div>
+                            </div>
+                         )}
                     </div>
-                     {/* Right Column: Visualization */}
                     <div className="relative flex flex-col items-center justify-center h-full min-h-[400px]">
-                        {/* Width indicator */}
                         <div className="flex flex-col items-center mb-2 w-64">
                             <div className="flex justify-between w-full text-muted-foreground">
                                 <span>&#x25C0;</span>
@@ -477,7 +512,6 @@ export default function CalculatorPage() {
                         </div>
 
                         <div className="flex items-center">
-                            {/* Height indicator */}
                             <div className="flex flex-row items-center mr-2 h-64">
                                <div className="flex flex-col justify-between h-full text-muted-foreground">
                                      <span>&#x25B2;</span>
@@ -489,7 +523,6 @@ export default function CalculatorPage() {
                                 </div>
                             </div>
                             
-                            {/* Image */}
                             <div className="relative w-64 h-64">
                                 <Image 
                                     src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
@@ -497,13 +530,22 @@ export default function CalculatorPage() {
                                     fill
                                     className="object-contain border-2 border-slate-300 rounded-md"
                                 />
+                                {selectedDivisionInfo?.divisionType === 'horizontal' && (
+                                    <>
+                                        <div className="absolute top-0 right-[-60px] text-xs bg-white/70 p-1 rounded border">
+                                            {selections.height - selections.sash1Height}
+                                        </div>
+                                        <div className="absolute bottom-0 right-[-60px] text-xs bg-white/70 p-1 rounded border">
+                                            {selections.sash1Height}
+                                        </div>
+                                    </>
+                                )}
                             </div>
                         </div>
                         
-                        {/* Sash division widths */}
-                        {(divisions.find(d => d.id === selections.division)?.divisionCount || 0) > 1 && (
+                        {(selectedDivisionInfo?.divisionCount || 0) > 1 && (
                             <div className="flex justify-center items-center mt-2 w-64">
-                                {Array.from({ length: divisions.find(d => d.id === selections.division)!.divisionCount! }).map((_, i, arr) => (
+                                {Array.from({ length: selectedDivisionInfo!.divisionCount! }).map((_, i, arr) => (
                                     <React.Fragment key={i}>
                                         <div className="text-sm text-muted-foreground font-semibold">
                                             {Math.floor(selections.width / arr.length)}
