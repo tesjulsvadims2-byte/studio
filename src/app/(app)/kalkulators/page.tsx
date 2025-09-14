@@ -84,7 +84,7 @@ export default function CalculatorPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [currentStep, setCurrentStep] = useState(0);
-    const [selections, setSelections] = useState<Record<string, any>>({ customerId: null, width: 1200, height: 1500, accessories: {} });
+    const [selections, setSelections] = useState<Record<string, any>>({ customerId: null, width: 1200, height: 1500, windowCount: 1, accessories: {} });
     const [customers, setCustomers] = useState<Customer[]>([]);
     const [profiles, setProfiles] = useState<any[]>([]);
     const [glassPackages, setGlassPackages] = useState<any[]>([]);
@@ -174,7 +174,7 @@ export default function CalculatorPage() {
         setCalculationResult(null);
     };
     const handleDimensionChange = (key: 'width' | 'height', value: number) => {
-        if (value >= 500) {
+        if (value >= 300) {
             handleSelect(key, value);
         }
     };
@@ -224,18 +224,18 @@ export default function CalculatorPage() {
             const newQuoteData: Omit<Quote, 'id'> = {
                 customerId: selections.customerId,
                 customerName: selectedCustomer?.name || 'N/A',
-                amount: calculationResult.totalWithVat,
+                amount: calculationResult.totalWithVat * (selections.windowCount || 1),
                 status: 'Draft',
                 createdAt: new Date().toISOString(),
                 items: [
                     {
                         description: `${calculationResult.profile.name} (${calculationResult.width}x${calculationResult.height}mm)`,
-                        quantity: 1,
+                        quantity: selections.windowCount || 1,
                         price: calculationResult.basePrice
                     },
                     ...calculationResult.accessoriesBreakdown.map((item:any) => ({
                         description: item.name,
-                        quantity: item.quantity,
+                        quantity: item.quantity * (selections.windowCount || 1),
                         price: item.price
                     }))
                 ],
@@ -283,6 +283,7 @@ export default function CalculatorPage() {
                 { label: 'Dalījums', value: selectedDivision },
                 { label: 'Vēršanās', value: selectedOpening },
                 { label: 'Izmēri', value: `${selections.width} x ${selections.height} mm` },
+                { label: 'Logu skaits', value: selections.windowCount },
                 { label: 'Krāsa', value: selectedColor },
                 { label: 'Stikla pakete', value: selectedGlass },
                 { label: 'Papildaprīkojums', value: selectedAccessories.length > 0 ? selectedAccessories.join(', ') : 'Nav' },
@@ -435,11 +436,69 @@ export default function CalculatorPage() {
                 </div>;
             })() 
         },
-        { title: '5. Izmēri', description: 'Ievadiet nepieciešamos izmērus milimetros (mm).', content: <div className="flex justify-center items-center gap-8 p-8"><div className="flex flex-col gap-4 items-center"><Label htmlFor="width" className="text-lg font-semibold">Platums (mm)</Label><div className="flex items-center gap-2"><Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width - 50)}><Minus/></Button><Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} className="w-32 text-center text-xl font-bold" min={500} step={50} /><Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width + 50)}><Plus/></Button></div></div><div className="flex flex-col gap-4 items-center"><Label htmlFor="height" className="text-lg font-semibold">Augstums (mm)</Label><div className="flex items-center gap-2"><Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height - 50)}><Minus/></Button><Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} className="w-32 text-center text-xl font-bold" min={500} step={50} /><Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height + 50)}><Plus/></Button></div></div></div> },
+        { 
+            title: '5. Izmēri', 
+            description: 'Ievadiet nepieciešamos izmērus milimetros (mm).', 
+            content: (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    {/* Left Column: Inputs */}
+                    <div className="space-y-6">
+                        <div>
+                            <Label htmlFor="width" className="text-base font-semibold">Kopējais platums (mm)</Label>
+                            <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={300} max={2500} step={10} />
+                            <p className="text-sm text-muted-foreground mt-1">{selections.width}mm = {(selections.width / 10).toFixed(1)}cm = {(selections.width / 1000).toFixed(2)}m</p>
+                            <p className="text-xs text-muted-foreground mt-2">Pieejamo izmēru diapazons: 300 mm - 2500 mm</p>
+                        </div>
+                        <div>
+                             <Label htmlFor="height" className="text-base font-semibold">Kopējais augstums (mm)</Label>
+                            <Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={300} max={3000} step={10} />
+                            <p className="text-sm text-muted-foreground mt-1">{selections.height}mm = {(selections.height / 10).toFixed(1)}cm = {(selections.height / 1000).toFixed(2)}m</p>
+                            <p className="text-xs text-muted-foreground mt-2">Pieejamo izmēru diapazons: 300 mm - 3000 mm</p>
+                        </div>
+                        <p className="text-sm text-muted-foreground font-semibold">Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p>
+                        <div>
+                            <Label htmlFor="windowCount" className="text-base font-semibold">Logu skaits</Label>
+                            <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
+                        </div>
+                    </div>
+                     {/* Right Column: Visualization */}
+                    <div className="relative flex items-center justify-center h-full min-h-[300px]">
+                        <div className="relative w-auto h-full max-h-[400px] aspect-[${selections.width}/${selections.height}] flex items-center justify-center">
+                            <Image 
+                                src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
+                                alt="Window Visualization"
+                                width={selections.width / 5}
+                                height={selections.height / 5}
+                                className="object-contain border-2 border-dashed"
+                            />
+                             {/* Width indicator */}
+                            <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                                <div className="flex items-center gap-1 w-full px-2">
+                                    <div className="h-2 w-0.5 bg-muted-foreground"></div>
+                                    <div className="flex-1 h-0.5 bg-muted-foreground border-t border-dashed"></div>
+                                    <div className="h-2 w-0.5 bg-muted-foreground"></div>
+                                </div>
+                                <div className="bg-gray-700 text-white text-xs px-2 py-0.5 rounded -mt-1">{selections.width} mm</div>
+                            </div>
+
+                            {/* Height indicator */}
+                            <div className="absolute -left-4 top-1/2 -translate-y-1/2 flex items-center">
+                               <div className="flex flex-col items-center gap-1 h-full py-2">
+                                     <div className="w-2 h-0.5 bg-muted-foreground"></div>
+                                    <div className="flex-1 w-0.5 bg-muted-foreground border-l border-dashed"></div>
+                                    <div className="w-2 h-0.5 bg-muted-foreground"></div>
+                               </div>
+                                <div className="bg-gray-700 text-white text-xs px-2 py-0.5 rounded -ml-1" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ) 
+        },
         { title: '6. Krāsa', description: 'Izvēlieties krāsu savai konstrukcijai.', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('color', color.id)} className={`cursor-pointer transition-all ${selections.color === color.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="w-24 h-24 rounded-full border-4" style={{ backgroundColor: color.colorCode, borderColor: selections.color === color.id ? 'hsl(var(--primary))' : color.colorCode }}></div><p className="font-semibold text-center">{color.name}</p></CardContent></Card>))}</div> },
         { title: '7. Stikla pakete', description: 'Izvēlieties stikla paketi ar atbilstošu siltuma un skaņas izolāciju.', content: <div className="grid grid-cols-1 md:grid-cols-3 gap-6">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all flex flex-col ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardHeader><CardTitle>{pkg.name}</CardTitle><CardDescription>{pkg.description}</CardDescription></CardHeader><CardContent className="flex-grow flex items-center justify-center"><p className="text-2xl font-bold text-primary">{pkg.extraPricePerM2 > 0 ? `+${pkg.extraPricePerM2.toFixed(2)} €/m²` : 'Iekļauts'}</p></CardContent></Card>))}</div> },
         { title: '8. Aprīkojums un Pakalpojumi', description: 'Pievienojiet papildu aprīkojumu un nepieciešamos pakalpojumus.', content: <div className="space-y-4">{accessories.map(acc => (<div key={acc.id} className="flex items-center space-x-4 rounded-md border p-4"><Checkbox id={acc.id} onCheckedChange={(checked) => handleAccessoryToggle(acc.id, checked as boolean)} checked={!!selections.accessories[acc.id]} /><Label htmlFor={acc.id} className="flex-grow text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{acc.name}</Label><p className="text-sm font-semibold">+ {acc.pricePerUnit.toFixed(2)} €</p></div>))}</div> },
-        { title: '9. Kopsavilkums un Cena', description: 'Pārbaudiet savu pasūtījumu un uzziniet aptuveno cenu.', content: (() => { const summary = getSummary(); return <div className="grid grid-cols-1 md:grid-cols-2 gap-8"><div><h3 className="text-lg font-semibold mb-4">Jūsu izvēles:</h3><div className="space-y-3">{summary.items.map(item => (<div key={item.label} className="flex justify-between items-center text-sm pb-2 border-b"><span className="text-muted-foreground">{item.label}:</span><span className="font-semibold text-right">{item.value}</span></div>))}</div></div><div className="rounded-lg bg-secondary/50 p-6 flex flex-col justify-center">{!calculationResult && <div className="flex flex-col items-center justify-center gap-4 text-center"><p>Lai saņemtu cenas piedāvājumu, nospiediet pogu zemāk.</p><Button onClick={handleCalculatePrice} disabled={isLoading}>{isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Aprēķināt cenu</Button></div>}{isLoading && <div className="flex items-center justify-center h-full"><Loader2 className="h-16 w-16 animate-spin text-primary" /></div>}{calculationResult && <div><h3 className="text-lg font-semibold mb-4">Aptuvenā cena:</h3><div className="space-y-2"><div className="flex justify-between text-muted-foreground"><span>Pamatcena:</span><span>{calculationResult.basePrice.toFixed(2)} {calculationResult.currency}</span></div>{calculationResult.accessoriesBreakdown.map((item:any) => <div key={item.id} className="flex justify-between text-muted-foreground text-sm pl-4"><span>{item.name}:</span><span>+ {item.line.toFixed(2)} {calculationResult.currency}</span></div>)}<Separator className="my-2 bg-border" /><div className="flex justify-between text-muted-foreground"><span>Cena bez PVN:</span><span>{calculationResult.subtotal.toFixed(2)} {calculationResult.currency}</span></div><div className="flex justify-between text-muted-foreground"><span>PVN {calculationResult.vatPercent}%:</span><span>{calculationResult.vat.toFixed(2)} {calculationResult.currency}</span></div><Separator className="my-2 bg-border" /><div className="flex justify-between text-2xl font-bold text-primary"><span>Kopā:</span><span>{calculationResult.totalWithVat.toFixed(2)} {calculationResult.currency}</span></div></div><p className="text-xs text-muted-foreground mt-4">*Šī ir aptuvena cena. Mūsu menedžeris sazināsies ar jums, lai precizētu detaļas un gala cenu.</p></div>}</div></div>; })() }
+        { title: '9. Kopsavilkums un Cena', description: 'Pārbaudiet savu pasūtījumu un uzziniet aptuveno cenu.', content: (() => { const summary = getSummary(); return <div className="grid grid-cols-1 md:grid-cols-2 gap-8"><div><h3 className="text-lg font-semibold mb-4">Jūsu izvēles:</h3><div className="space-y-3">{summary.items.map(item => (<div key={item.label} className="flex justify-between items-center text-sm pb-2 border-b"><span className="text-muted-foreground">{item.label}:</span><span className="font-semibold text-right">{item.value}</span></div>))}</div></div><div className="rounded-lg bg-secondary/50 p-6 flex flex-col justify-center">{!calculationResult && <div className="flex flex-col items-center justify-center gap-4 text-center"><p>Lai saņemtu cenas piedāvājumu, nospiediet pogu zemāk.</p><Button onClick={handleCalculatePrice} disabled={isLoading}>{isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Aprēķināt cenu</Button></div>}{isLoading && <div className="flex items-center justify-center h-full"><Loader2 className="h-16 w-16 animate-spin text-primary" /></div>}{calculationResult && <div><h3 className="text-lg font-semibold mb-4">Aptuvenā cena:</h3><div className="space-y-2"><div className="flex justify-between text-muted-foreground"><span>Pamatcena ({selections.windowCount} logi):</span><span>{(calculationResult.basePrice * selections.windowCount).toFixed(2)} {calculationResult.currency}</span></div>{calculationResult.accessoriesBreakdown.map((item:any) => <div key={item.id} className="flex justify-between text-muted-foreground text-sm pl-4"><span>{item.name} ({item.quantity * selections.windowCount} {item.unit}):</span><span>+ {(item.line * selections.windowCount).toFixed(2)} {calculationResult.currency}</span></div>)}<Separator className="my-2 bg-border" /><div className="flex justify-between text-muted-foreground"><span>Cena bez PVN:</span><span>{(calculationResult.subtotal * selections.windowCount).toFixed(2)} {calculationResult.currency}</span></div><div className="flex justify-between text-muted-foreground"><span>PVN {calculationResult.vatPercent}%:</span><span>{(calculationResult.vat * selections.windowCount).toFixed(2)} {calculationResult.currency}</span></div><Separator className="my-2 bg-border" /><div className="flex justify-between text-2xl font-bold text-primary"><span>Kopā:</span><span>{(calculationResult.totalWithVat * selections.windowCount).toFixed(2)} {calculationResult.currency}</span></div></div><p className="text-xs text-muted-foreground mt-4">*Šī ir aptuvena cena. Mūsu menedžeris sazināsies ar jums, lai precizētu detaļas un gala cenu.</p></div>}</div></div>; })() }
     ];
 
     const steps = selections.customerId ? allSteps.slice(1) : [customerStep];
@@ -518,4 +577,5 @@ export default function CalculatorPage() {
     );
 }
 
+    
     
