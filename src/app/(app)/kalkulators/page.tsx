@@ -483,9 +483,9 @@ export default function CalculatorPage() {
                             <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
                         </div>
                          {selectedDivisionInfo?.divisionType === 'horizontal' && (
-                            <div className="border-t pt-4">
+                            <div className="border-t pt-4 mt-4">
                                 <h4 className="text-base font-semibold mb-2">Sekciju augstumi</h4>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <Label htmlFor="sash1Height" className="text-sm">Apakšējās sekcijas augstums</Label>
                                         <Input id="sash1Height" type="number" value={selections.sash1Height} onChange={e => handleSashHeightChange('sash1Height', parseInt(e.target.value))} className="w-full mt-1" />
@@ -639,4 +639,3 @@ export default function CalculatorPage() {
         </div>
     );
 }
-
