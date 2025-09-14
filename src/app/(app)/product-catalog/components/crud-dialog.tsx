@@ -87,7 +87,23 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
 
   useEffect(() => {
     if (data) {
-      form.reset(data);
+      if (type === 'profile') {
+        form.reset({
+          name: '', 
+          basePricePerM2: 0, 
+          uw: 0, 
+          depth: 0, 
+          description: '', 
+          active: true, 
+          imageUrl: '', 
+          chambers: 0, 
+          seals: 0, 
+          fittings: '',
+          ...data
+        });
+      } else {
+        form.reset(data);
+      }
     } else {
       form.reset(
         type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
@@ -96,7 +112,7 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
         {}
       );
     }
-  }, [data, type, form]);
+  }, [data, type, form, isOpen]);
   
   const onSubmit = (formData: any) => {
     onSave(type!, { ...data, ...formData });
@@ -199,4 +215,3 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
     </Dialog>
   );
 }
-

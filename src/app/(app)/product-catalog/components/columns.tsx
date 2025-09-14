@@ -39,8 +39,21 @@ export const getProfileColumns = ({ onEdit, onDelete, onToggleActive, isAdmin }:
         enableHiding: false,
     },
   {
+    accessorKey: "imageUrl",
+    header: "Attēls",
+    cell: ({ row }) => (
+      row.original.imageUrl ? 
+      <img src={row.original.imageUrl} alt={row.original.name} className="h-10 w-10 object-cover" /> :
+      <div className="h-10 w-10 bg-gray-200" />
+    ),
+  },
+  {
     accessorKey: "name",
     header: ({ column }) => ( <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}> Nosaukums <ArrowUpDown className="ml-2 h-4 w-4" /> </Button> ),
+  },
+  {
+    accessorKey: "description",
+    header: "Apraksts",
   },
   {
     accessorKey: "basePricePerM2",
@@ -50,6 +63,22 @@ export const getProfileColumns = ({ onEdit, onDelete, onToggleActive, isAdmin }:
   {
     accessorKey: "uw",
     header: "Uw (W/m²K)",
+  },
+  {
+    accessorKey: "depth",
+    header: "Iebūves dziļums",
+  },
+  {
+    accessorKey: "chambers",
+    header: "Kameru skaits",
+  },
+    {
+    accessorKey: "seals",
+    header: "Blīvējumu skaits",
+  },
+  {
+    accessorKey: "fittings",
+    header: "Furnitūra",
   },
   {
     accessorKey: "active",
@@ -163,5 +192,3 @@ export const getAccessoryColumns = ({ onEdit, onDelete, onToggleActive, isAdmin 
     ),
   },
 ];
-
-    

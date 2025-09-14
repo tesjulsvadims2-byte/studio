@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { db, app } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -69,58 +69,80 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     let itemData = { ...data };
 
     try {
-        // Handle file upload for profiles
-        if (type === 'profile' && itemData.imageFile && itemData.imageFile.length > 0) {
-            toast({ title: "Notiek attēla augšupielāde...", description: "Lūdzu, uzgaidiet." });
-            const file = itemData.imageFile[0];
-            const storageRef = ref(storage, `profile-images/${itemData.id || `new_${Date.now()}`}/${file.name}`);
-            const snapshot = await uploadBytes(storageRef, file);
-            const downloadURL = await getDownloadURL(snapshot.ref);
-            itemData.imageUrl = downloadURL;
-        }
-        delete itemData.imageFile; // Remove file object before saving to Firestore
+      // Handle file upload for profiles
+      if (type === 'profile' && itemData.imageFile && itemData.imageFile.length > 0) {
+        const file = itemData.imageFile[0];
+        const storageRef = ref(storage, `profile-images/${itemData.id || `new_${Date.now()}`}/${file.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, file);
+        
+        toast({ title: "Uzsāk attēla augšupielādi..." });
 
-
-        if (isEditing) {
-            const { id, ...dataToUpdate } = itemData;
-            if(type === 'glassPackage') {
-                const profileToUpdate = profiles.find(p => p.id === dataToUpdate.profileId);
-                if (profileToUpdate) {
-                    const updatedGlassOptions = profileToUpdate.glassOptions.map(g => g.id === id ? { ...g, ...dataToUpdate } : g);
-                    await updateDoc(doc(db, "profiles", profileToUpdate.id), { glassOptions: updatedGlassOptions });
-                    const updatedProfiles = profiles.map(p => p.id === profileToUpdate.id ? {...p, glassOptions: updatedGlassOptions} : p);
-                    setProfiles(updatedProfiles);
-                    const newGlassPackages = updatedProfiles.flatMap(p => (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id})));
-                    setGlassPackages(Array.from(new Map(newGlassPackages.map(item => [item.id, item])).values()));
-                }
-            } else {
-                await updateDoc(doc(db, collectionName, id), dataToUpdate);
-                if (type === 'profile') setProfiles(prev => prev.map(p => p.id === id ? itemData : p));
-                if (type === 'accessory') setAccessories(prev => prev.map(a => a.id === id ? itemData : a));
+        const downloadURL = await new Promise<string>((resolve, reject) => {
+          uploadTask.on('state_changed',
+            (snapshot) => {
+              // Progress logic removed to avoid hanging UI
+            },
+            (error) => {
+              console.error("Upload failed:", error);
+              toast({ variant: 'destructive', title: 'Attēla augšupielādes kļūda', description: `Neizdevās augšupielādēt attēlu: ${error.message}` });
+              reject(error);
+            },
+            () => {
+              getDownloadURL(uploadTask.snapshot.ref).then((url) => {
+                toast({ title: "Attēls veiksmīgi augšupielādēts!" });
+                resolve(url);
+              });
             }
+          );
+        });
+
+        itemData.imageUrl = downloadURL;
+      }
+      delete itemData.imageFile; // Remove file object before saving to Firestore
+
+      if (isEditing) {
+        const { id, ...dataToUpdate } = itemData;
+        if(type === 'glassPackage') {
+          const profileToUpdate = profiles.find(p => p.id === dataToUpdate.profileId);
+          if (profileToUpdate) {
+            const updatedGlassOptions = profileToUpdate.glassOptions.map(g => g.id === id ? { ...g, ...dataToUpdate } : g);
+            await updateDoc(doc(db, "profiles", profileToUpdate.id), { glassOptions: updatedGlassOptions });
+            const updatedProfiles = profiles.map(p => p.id === profileToUpdate.id ? {...p, glassOptions: updatedGlassOptions} : p);
+            setProfiles(updatedProfiles);
+            const newGlassPackages = updatedProfiles.flatMap(p => (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id})));
+            setGlassPackages(Array.from(new Map(newGlassPackages.map(item => [item.id, item])).values()));
+          }
         } else {
-             if(type === 'glassPackage') {
-                const profileToUpdate = profiles.find(p => p.id === itemData.profileId);
-                 if (profileToUpdate) {
-                    const newGlassOption = { ...itemData, id: `glass-${Date.now()}`};
-                    const updatedGlassOptions = [...(profileToUpdate.glassOptions || []), newGlassOption];
-                    await updateDoc(doc(db, "profiles", profileToUpdate.id), { glassOptions: updatedGlassOptions });
-                     const updatedProfiles = profiles.map(p => p.id === profileToUpdate.id ? {...p, glassOptions: updatedGlassOptions} : p);
-                    setProfiles(updatedProfiles);
-                    const newGlassPackages = updatedProfiles.flatMap(p => (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id})));
-                    setGlassPackages(Array.from(new Map(newGlassPackages.map(item => [item.id, item])).values()));
-                }
-            } else {
-                const docRef = await addDoc(collection(db, collectionName), itemData);
-                const newItem = { ...itemData, id: docRef.id };
-                if (type === 'profile') setProfiles(prev => [...prev, newItem]);
-                if (type === 'accessory') setAccessories(prev => [...prev, newItem]);
-            }
+          await updateDoc(doc(db, collectionName, id), dataToUpdate);
+          if (type === 'profile') setProfiles(prev => prev.map(p => p.id === id ? itemData : p));
+          if (type === 'accessory') setAccessories(prev => prev.map(a => a.id === id ? itemData : a));
         }
-        toast({ title: `Veiksmīgi saglabāts!`, description: `${itemData.name} dati ir atjaunināti.` });
+      } else {
+        if(type === 'glassPackage') {
+          const profileToUpdate = profiles.find(p => p.id === itemData.profileId);
+          if (profileToUpdate) {
+            const newGlassOption = { ...itemData, id: `glass-${Date.now()}`};
+            const updatedGlassOptions = [...(profileToUpdate.glassOptions || []), newGlassOption];
+            await updateDoc(doc(db, "profiles", profileToUpdate.id), { glassOptions: updatedGlassOptions });
+            const updatedProfiles = profiles.map(p => p.id === profileToUpdate.id ? {...p, glassOptions: updatedGlassOptions} : p);
+            setProfiles(updatedProfiles);
+            const newGlassPackages = updatedProfiles.flatMap(p => (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id})));
+            setGlassPackages(Array.from(new Map(newGlassPackages.map(item => [item.id, item])).values()));
+          }
+        } else {
+          const docRef = await addDoc(collection(db, collectionName), itemData);
+          const newItem = { ...itemData, id: docRef.id };
+          if (type === 'profile') setProfiles(prev => [...prev, newItem]);
+          if (type === 'accessory') setAccessories(prev => [...prev, newItem]);
+        }
+      }
+      toast({ title: `Veiksmīgi saglabāts!`, description: `${itemData.name} dati ir atjaunināti.` });
     } catch (error) {
-        console.error("Error saving item:", error);
-        toast({ variant: 'destructive', title: `Kļūda saglabājot!`, description: "Neizdevās saglabāt datus." });
+      console.error("Error saving item:", error);
+      // Avoid showing generic error if a specific upload error was already shown
+      if (!(error.code && error.code.startsWith('storage/'))) {
+        toast({ variant: 'destructive', title: `Kļūda saglabājot!`, description: `Neizdevās saglabāt datus. Kļūda: ${error.message}` });
+      }
     }
     setDialogState({ isOpen: false, type: null, data: null });
   };
@@ -149,7 +171,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         toast({ title: `Veiksmīgi dzēsts!`, description: `${data.name} ir noņemts.` });
     } catch (error) {
         console.error("Error deleting item:", error);
-        toast({ variant: 'destructive', title: `Kļūda dzēšot!`, description: "Neizdevās noņemt ierakstu." });
+        toast({ variant: 'destructive', title: `Kļūda dzēšot!`, description: `Neizdevās noņemt ierakstu. Kļūda: ${error.message}` });
     }
     setDeleteDialogState({ isOpen: false, type: null, data: null });
   };
@@ -166,7 +188,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         toast({ title: "Statuss atjaunināts", description: `${item.name} statuss ir nomainīts uz ${isActive ? 'aktīvs' : 'neaktīvs'}.` });
     } catch (error) {
         console.error("Error toggling active state:", error);
-        toast({ variant: 'destructive', title: "Kļūda", description: "Neizdevās atjaunināt statusu." });
+        toast({ variant: 'destructive', title: "Kļūda", description: `Neizdevās atjaunināt statusu. Kļūda: ${error.message}` });
     }
   };
 
@@ -176,7 +198,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         toast({ title: "Iestatījumi saglabāti!" });
     } catch (error) {
         console.error("Error saving settings:", error);
-        toast({ variant: 'destructive', title: "Kļūda", description: "Neizdevās saglabāt iestatījumus." });
+        toast({ variant: 'destructive', title: "Kļūda", description: `Neizdevās saglabāt iestatījumus. Kļūda: ${error.message}` });
     }
   };
   
@@ -274,5 +296,3 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
-
-    
