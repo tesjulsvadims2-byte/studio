@@ -70,10 +70,10 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
     try {
         // Handle file upload for profiles
-        if (type === 'profile' && itemData.imageFile && itemData.imageFile[0]) {
+        if (type === 'profile' && itemData.imageFile && itemData.imageFile.length > 0) {
             toast({ title: "Notiek attēla augšupielāde...", description: "Lūdzu, uzgaidiet." });
             const file = itemData.imageFile[0];
-            const storageRef = ref(storage, `profile-images/${data.id || `new_${Date.now()}`}/${file.name}`);
+            const storageRef = ref(storage, `profile-images/${itemData.id || `new_${Date.now()}`}/${file.name}`);
             const snapshot = await uploadBytes(storageRef, file);
             const downloadURL = await getDownloadURL(snapshot.ref);
             itemData.imageUrl = downloadURL;
@@ -180,7 +180,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     }
   };
   
-  const columnProps = { onEdit: (item: any) => setDialogState({ isOpen: true, type: item.profileId ? 'glassPackage' : item.basePricePerM2 ? 'profile' : 'accessory', data: item }), onDelete: (item: any) => setDeleteDialogState({ isOpen: true, type: item.profileId ? 'glassPackage' : item.basePricePerM2 ? 'profile' : 'accessory', data: item }), onToggleActive: handleToggleActive, isAdmin };
+  const columnProps = { onEdit: (item: any) => setDialogState({ isOpen: true, type: item.profileId ? 'glassPackage' : 'basePricePerM2' in item ? 'profile' : 'accessory', data: item }), onDelete: (item: any) => setDeleteDialogState({ isOpen: true, type: item.profileId ? 'glassPackage' : 'basePricePerM2' in item ? 'profile' : 'accessory', data: item }), onToggleActive: handleToggleActive, isAdmin };
 
   return (
     <>
