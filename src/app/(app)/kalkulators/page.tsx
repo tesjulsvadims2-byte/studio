@@ -23,129 +23,10 @@ import { AddCustomerDialog } from "../customers/components/add-customer-dialog";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
-const WindowIcon = () => (
-    <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#E0E0E0"/>
-          <stop offset="10%" stopColor="#F5F5F5"/>
-          <stop offset="50%" stopColor="#FFFFFF"/>
-          <stop offset="90%" stopColor="#F5F5F5"/>
-          <stop offset="100%" stopColor="#E0E0E0"/>
-        </linearGradient>
-        <linearGradient id="glassGradient" x1="0" y1="0" x2="0.5" y2="1">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.1)"/>
-            <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)"/>
-        </linearGradient>
-        <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feComponentTransfer in="SourceAlpha">
-                <feFuncA type="table" tableValues="1 0" />
-            </feComponentTransfer>
-            <feGaussianBlur stdDeviation="2"/>
-            <feOffset dx="2" dy="2" result="offsetblur"/>
-            <feFlood floodColor="rgba(0,0,0,0.2)" result="color"/>
-            <feComposite in2="offsetblur" operator="in"/>
-            <feComposite in2="SourceAlpha" operator="in" />
-            <feMerge>
-                <feMergeNode in="SourceGraphic"/>
-                <feMergeNode />
-            </feMerge>
-        </filter>
-      </defs>
-      <rect width="80" height="120" fill="#F7FAFC"/>
-      <rect x="5" y="5" width="70" height="110" rx="2" fill="url(#frameGradient)" stroke="#B0B0B0" strokeWidth="1"/>
-      <rect x="12" y="12" width="56" height="96" fill="url(#glassGradient)" style={{filter: 'url(#innerShadow)'}}/>
-    </svg>
-);
-
-const DoorIcon = () => (
-    <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-       <defs>
-        <linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#E0E0E0"/>
-          <stop offset="10%" stopColor="#F5F5F5"/>
-          <stop offset="50%" stopColor="#FFFFFF"/>
-          <stop offset="90%" stopColor="#F5F5F5"/>
-          <stop offset="100%" stopColor="#E0E0E0"/>
-        </linearGradient>
-         <linearGradient id="panelGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF"/>
-            <stop offset="100%" stopColor="#F0F0F0"/>
-        </linearGradient>
-        <linearGradient id="glassGradient" x1="0" y1="0" x2="0.5" y2="1">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.1)"/>
-            <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)"/>
-        </linearGradient>
-        <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feComponentTransfer in="SourceAlpha">
-                <feFuncA type="table" tableValues="1 0" />
-            </feComponentTransfer>
-            <feGaussianBlur stdDeviation="2"/>
-            <feOffset dx="2" dy="2" result="offsetblur"/>
-            <feFlood floodColor="rgba(0,0,0,0.2)" result="color"/>
-            <feComposite in2="offsetblur" operator="in"/>
-            <feComposite in2="SourceAlpha" operator="in" />
-            <feMerge>
-                <feMergeNode in="SourceGraphic"/>
-                <feMergeNode />
-            </feMerge>
-        </filter>
-      </defs>
-      <rect width="80" height="120" fill="#F7FAFC"/>
-      <rect x="5" y="5" width="70" height="110" rx="2" fill="url(#frameGradient)" stroke="#B0B0B0" strokeWidth="1"/>
-      <rect x="12" y="12" width="56" height="96" fill="url(#panelGradient)" style={{filter: 'url(#innerShadow)'}}/>
-      <rect x="18" y="18" width="44" height="30" fill="url(#glassGradient)" stroke="#C0C0C0" strokeWidth="0.5" />
-      <rect x="62" y="65" width="4" height="10" rx="1" fill="#A0A0A0"/>
-    </svg>
-);
-
-const SlidingDoorIcon = () => (
-    <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#E0E0E0"/>
-          <stop offset="10%" stopColor="#F5F5F5"/>
-          <stop offset="50%" stopColor="#FFFFFF"/>
-          <stop offset="90%" stopColor="#F5F5F5"/>
-          <stop offset="100%" stopColor="#E0E0E0"/>
-        </linearGradient>
-        <linearGradient id="glassGradient" x1="0" y1="0" x2="0.5" y2="1">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.1)"/>
-            <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)"/>
-        </linearGradient>
-         <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
-            <feComponentTransfer in="SourceAlpha">
-                <feFuncA type="table" tableValues="1 0" />
-            </feComponentTransfer>
-            <feGaussianBlur stdDeviation="2"/>
-            <feOffset dx="2" dy="2" result="offsetblur"/>
-            <feFlood floodColor="rgba(0,0,0,0.2)" result="color"/>
-            <feComposite in2="offsetblur" operator="in"/>
-            <feComposite in2="SourceAlpha" operator="in" />
-            <feMerge>
-                <feMergeNode in="SourceGraphic"/>
-                <feMergeNode />
-            </feMerge>
-        </filter>
-      </defs>
-      <rect width="80" height="120" fill="#F7FAFC"/>
-      {/* Main frame */}
-      <rect x="5" y="5" width="70" height="110" rx="2" fill="url(#frameGradient)" stroke="#B0B0B0" strokeWidth="1"/>
-      {/* Glass pane */}
-      <rect x="12" y="12" width="56" height="96" fill="url(#glassGradient)" style={{filter: 'url(#innerShadow)'}}/>
-      {/* Sliding indicator line */}
-      <path d="M 40 12 L 40 108" stroke="#B0B0B0" strokeWidth="1.5" strokeDasharray="3 3"/>
-       {/* Arrow */}
-      <path d="M 30 100 L 40 95 L 30 90" stroke="#808080" strokeWidth="1.5" fill="none"/>
-      <path d="M 50 100 L 40 105 L 50 110" stroke="#808080" strokeWidth="1.5" fill="none"/>
-    </svg>
-);
-
-
 const constructionTypes = [
-    { id: 'logi', name: 'Logs', icon: <WindowIcon /> },
-    { id: 'durvis', name: 'Ārdurvis', icon: <DoorIcon /> },
-    { id: 'bidamas', name: 'Bīdāmās durvis', icon: <SlidingDoorIcon /> },
+    { id: 'logi', name: 'Logs', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/09f9f584-3c66-4c38-89f5-7c9c0d16c568.png' },
+    { id: 'durvis', name: 'Ārdurvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/5b84b500-1939-45a6-9f87-008a9f6268f7.png' },
+    { id: 'bidamas', name: 'Bīdāmās durvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/a85b36f1-a1e4-464a-8f55-9a89d3815152.png' },
 ];
 
 const DivisionIcon = ({ type }: { type: string }) => {
@@ -401,7 +282,7 @@ export default function CalculatorPage() {
 
     const allSteps: Step[] = [
         customerStep,
-        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4 h-48">{type.icon}<p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
+        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4 h-48"><Image src={type.imageUrl} alt={type.name} width={80} height={120} className="object-contain" /><p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
         { title: '2. Profils', description: 'Izvēlieties profilus savai konstrukcijai!', content: <div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex flex-col items-center gap-4"><Image src={profile.imageUrl || `https://picsum.photos/seed/${profile.id}/150/150`} alt={profile.name} width={150} height={150} data-ai-hint="window profile" /><p className="text-xs text-muted-foreground">{profile.description || `Siltuma koeficients Uw=${profile.uw}, Stikla paketes biezums - ${profile.glassThickness} mm, Sistēmas dziļums - ${profile.systemDepth} mm, Kameras - ${profile.chambers}, Blīvējums - ${profile.seals}`}</p></CardContent></Card>))}</div> },
         { title: '3. Dalījuma veids', description: 'Izvēlieties dalījuma veidu savai konstrukcijai!', content: <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">{divisions.map(division => (<Card key={division.id} onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><DivisionIcon type={division.id} /></Card>))}</div> },
         { title: '4. Vēršanās veids', description: 'Izvēlieties vēršanās veidu savai konstrukcijai!', content: (() => { let openingTypes = []; let gridCols = 'grid-cols-2 md:grid-cols-4'; if (selections.division === '1') { openingTypes = singleSashOpeningTypes; } else if (selections.division === '2') { openingTypes = multiSashOpeningTypes; gridCols = 'grid-cols-2 md:grid-cols-3'; } if (openingTypes.length > 0) { return <div className={`grid ${gridCols} gap-4`}>{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="h-40 w-24 flex items-center justify-center"><OpeningIcon type={type.id} /></div><p className="font-semibold text-center text-xs">{type.name}</p></CardContent></Card>))}</div>; } return <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"><p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai noteiktiem dalījuma veidiem.</p><p>Lūdzu, izvēlieties citu dalījuma veidu, piemēram, pirmo vai otro.</p></div>; })() },
@@ -498,3 +379,4 @@ export default function CalculatorPage() {
 
     
 
+    
