@@ -69,7 +69,7 @@ export function SidebarNav() {
               <SidebarMenuButton
                 asChild
                 disabled={item.disabled}
-                isActive={pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/')}
+                isActive={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>
@@ -106,7 +106,7 @@ export function SidebarNav() {
                 <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                     asChild
-                    isActive={pathname.startsWith(item.href)}
+                    isActive={item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)}
                     tooltip={{ children: item.label, side: "right", align: "center" }}
                 >
                     <Link href={item.href}>
