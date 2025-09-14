@@ -70,15 +70,15 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
     try {
         // Handle file upload for profiles
-        if (type === 'profile' && itemData.imageFile) {
+        if (type === 'profile' && itemData.imageFile && itemData.imageFile[0]) {
             toast({ title: "Notiek attēla augšupielāde...", description: "Lūdzu, uzgaidiet." });
             const file = itemData.imageFile[0];
             const storageRef = ref(storage, `profile-images/${data.id || `new_${Date.now()}`}/${file.name}`);
             const snapshot = await uploadBytes(storageRef, file);
             const downloadURL = await getDownloadURL(snapshot.ref);
             itemData.imageUrl = downloadURL;
-            delete itemData.imageFile; // Remove file object before saving to Firestore
         }
+        delete itemData.imageFile; // Remove file object before saving to Firestore
 
 
         if (isEditing) {
