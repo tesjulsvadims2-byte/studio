@@ -359,9 +359,42 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
           <TabsTrigger value="calculator-images">Kalkulatora Bildes</TabsTrigger>
         </TabsList>
       
-        <TabsContent value="profiles"><DataTable columns={getProfileColumns(columnProps('profile'))} data={profiles} title="Profili" onAdd={() => setDialogState({ isOpen: true, type: 'profile', data: null })} isAdmin={isAdmin} rowSelection={rowSelection} setRowSelection={setRowSelection} onBulkDelete={() => handleBulkDelete('profile')}/></TabsContent>
-        <TabsContent value="glassPackages"><DataTable columns={getGlassPackageColumns(columnProps('glassPackage'))} data={glassPackages} title="Stikla Paketes" onAdd={() => setDialogState({ isOpen: true, type: 'glassPackage', data: null })} isAdmin={isAdmin} rowSelection={rowSelection} setRowSelection={setRowSelection} onBulkDelete={() => handleBulkDelete('glassPackage')}/></TabsContent>
-        <TabsContent value="accessories"><DataTable columns={getAccessoryColumns(columnProps('accessory'))} data={accessories} title="Aprīkojums" onAdd={() => setDialogState({ isOpen: true, type: 'accessory', data: null })} isAdmin={isAdmin} rowSelection={rowSelection} setRowSelection={setRowSelection} onBulkDelete={() => handleBulkDelete('accessory')}/></TabsContent>
+        <TabsContent value="profiles">
+          <DataTable 
+            columns={getProfileColumns(columnProps('profile'))} 
+            data={profiles} 
+            title="Profili" 
+            onAdd={() => setDialogState({ isOpen: true, type: 'profile', data: null })} 
+            isAdmin={isAdmin} 
+            rowSelection={rowSelection} 
+            setRowSelection={setRowSelection} 
+            onBulkDelete={() => handleBulkDelete('profile')}
+          />
+        </TabsContent>
+        <TabsContent value="glassPackages">
+          <DataTable 
+            columns={getGlassPackageColumns(columnProps('glassPackage'))} 
+            data={glassPackages} 
+            title="Stikla Paketes" 
+            onAdd={() => setDialogState({ isOpen: true, type: 'glassPackage', data: null })} 
+            isAdmin={isAdmin} 
+            rowSelection={rowSelection} 
+            setRowSelection={setRowSelection} 
+            onBulkDelete={() => handleBulkDelete('glassPackage')}
+          />
+        </TabsContent>
+        <TabsContent value="accessories">
+          <DataTable 
+            columns={getAccessoryColumns(columnProps('accessory'))} 
+            data={accessories} 
+            title="Aprīkojums" 
+            onAdd={() => setDialogState({ isOpen: true, type: 'accessory', data: null })} 
+            isAdmin={isAdmin} 
+            rowSelection={rowSelection} 
+            setRowSelection={setRowSelection} 
+            onBulkDelete={() => handleBulkDelete('accessory')}
+          />
+        </TabsContent>
 
         <TabsContent value="settings">
           <Card>
@@ -376,7 +409,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
         <TabsContent value="calculator-images">
           <Card>
-            <CardHeader><CardTitle>Kalkulatora Attēlu Konfigurācija</CardTitle><CardDescription>Pārvaldiet attēlus, kas tiek rādīti katrā kalkulatora solī.</CardDescription></Header>
+            <CardHeader><CardTitle>Kalkulatora Attēlu Konfigurācija</CardTitle><CardDescription>Pārvaldiet attēlus, kas tiek rādīti katrā kalkulatora solī.</CardDescription></CardHeader>
             <CardContent>
               <Accordion type="single" collapsible className="w-full">
                 {calculatorSettings.map((construction) => (
