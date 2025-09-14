@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -24,9 +25,9 @@ import { useToast } from "@/hooks/use-toast";
 
 // Placeholder data for UI rendering before Firestore data loads
 const constructionTypes = [
-    { id: 'logi', name: 'Logi', imageUrl: 'https://picsum.photos/seed/window/200/240', imageHint: "pvc window" },
-    { id: 'durvis', name: 'Durvis', imageUrl: 'https://picsum.photos/seed/door/200/240', imageHint: "pvc door" },
-    { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://picsum.photos/seed/balcony/200/240', imageHint: "balcony door" },
+    { id: 'logi', name: 'Logs', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/c39385d9-4de4-4066-83e9-11f8b65293d0.png', imageHint: "pvc window" },
+    { id: 'durvis', name: 'Ārdurvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/23d702d7-18f3-42e8-8b01-1e9671d4493a.png', imageHint: "pvc door" },
+    { id: 'bidamas', name: 'Bīdāmās durvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/3e255018-868c-42d4-a7cf-a393d7c301d6.png', imageHint: "sliding door" },
 ];
 
 const DivisionIcon = ({ type }: { type: string }) => {
@@ -372,6 +373,8 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
+    
 
     
 
