@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from "react";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, getDocs, addDoc, doc, setDoc } from "firebase/firestore";
+import { collection, getDocs, addDoc, doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Customer, Quote } from "@/lib/types";
 import { PageHeader } from "@/components/shared/page-header";
@@ -19,7 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AddCustomerDialog } from "../customers/components/add-customer-dialog";
+import { AddCustomerDialog } from "@/app/(app)/customers/components/add-customer-dialog";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
@@ -34,10 +34,10 @@ const BidamasDurvisIcon = () => (
     <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="90" height="90" rx="3" fill="white" stroke="#E2E8F0" strokeWidth="2"></rect><rect x="5" y="10" width="90" height="85" rx="2" fill="white" stroke="#CBD5E0" strokeWidth="2"></rect><rect x="13" y="18" width="38" height="70" fill="#D6E6F2"></rect><path d="M50 18L50 88" stroke="white" strokeWidth="2.5"></path><rect x="52" y="18" width="38" height="70" fill="#C0D5E6" fillOpacity="0.8"></rect></svg>
 );
 
-const constructionTypes = [
-    { id: 'logi', name: 'Logs', icon: <LogiIcon /> },
-    { id: 'durvis', name: 'Ārdurvis', icon: <ArdurvisIcon /> },
-    { id: 'bidamas', name: 'Bīdāmās durvis', icon: <BidamasDurvisIcon /> },
+const initialConstructionTypes = [
+    { id: 'logi', name: 'Logs', icon: <LogiIcon />, imageUrl: '' },
+    { id: 'durvis', name: 'Ārdurvis', icon: <ArdurvisIcon />, imageUrl: '' },
+    { id: 'bidamas', name: 'Bīdāmās durvis', icon: <BidamasDurvisIcon />, imageUrl: '' },
 ];
 
 
@@ -80,6 +80,7 @@ const multiSashOpeningTypes = [ { id: 'neatverams_neatverams', name: 'Augšā Fi
 const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'antracits', name: 'Antracīts', colorCode: '#383E42' }, { id: 'zelta-ozols', name: 'Zelta Ozols', colorCode: '#B8860B' }, { id: 'rieksts', name: 'Rieksts', colorCode: '#6F4E37' }, ];
 
 type Step = { title: string; description: string; content: React.ReactNode; };
+type ConstructionTypeWithImage = typeof initialConstructionTypes[0];
 
 export default function CalculatorPage() {
     const router = useRouter();
@@ -93,20 +94,32 @@ export default function CalculatorPage() {
     const [calculationResult, setCalculationResult] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
+    const [constructionTypes, setConstructionTypes] = useState<ConstructionTypeWithImage[]>(initialConstructionTypes);
+
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [profilesSnap, accessoriesSnap, customersSnap] = await Promise.all([
+                const [profilesSnap, accessoriesSnap, customersSnap, calculatorSettingsSnap] = await Promise.all([
                     getDocs(collection(db, "profiles")),
                     getDocs(collection(db, "accessories")),
                     getDocs(collection(db, "customers")),
+                    getDoc(doc(db, "calculator-settings", "main-v3")),
                 ]);
 
                 const profilesData = profilesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 const accessoriesData = accessoriesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 const customersData = customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer));
                 
+                if (calculatorSettingsSnap.exists()) {
+                    const calculatorSettings = calculatorSettingsSnap.data().settings;
+                    const updatedConstructionTypes = initialConstructionTypes.map(ct => {
+                        const setting = calculatorSettings.find((s:any) => s.id === ct.id);
+                        return setting ? { ...ct, imageUrl: setting.imageUrl } : ct;
+                    });
+                    setConstructionTypes(updatedConstructionTypes);
+                }
+
                 const allGlassOptions = profilesData.flatMap(p => p.glassOptions || []);
                 const uniqueGlassOptions = Array.from(new Map(allGlassOptions.map(item => [item.id, item])).values());
 
@@ -304,7 +317,30 @@ export default function CalculatorPage() {
 
     const allSteps: Step[] = [
         customerStep,
-        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4 h-48">{type.icon}<p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
+        { 
+            title: '1. PVC Konstrukcija', 
+            description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', 
+            content: (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {constructionTypes.map(type => (
+                        <Card 
+                            key={type.id} 
+                            onClick={() => handleSelect('constructionType', type.id)} 
+                            className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                        >
+                            <CardContent className="p-4 flex flex-col items-center justify-center gap-4 h-48">
+                                {type.imageUrl ? (
+                                    <Image src={type.imageUrl} alt={type.name} width={100} height={100} className="object-contain" />
+                                ) : (
+                                    type.icon
+                                )}
+                                <p className="font-semibold text-center">{type.name}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            ) 
+        },
         { 
             title: '2. Profils', 
             description: 'Izvēlieties profilu uz tā nospiežot.', 
