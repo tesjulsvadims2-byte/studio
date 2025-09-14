@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -55,7 +54,6 @@ const DivisionIcon = ({ type }: { type: string }) => {
         default: return null;
     }
 }
-const divisions = [ { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }, { id: '5' }, { id: '6' }, { id: '7' } ];
 
 const OpeningIcon = ({ type }: { type: string }) => {
     const frameStyle = { stroke: "#A0AEC0", strokeWidth: 4, fill: "rgba(239, 246, 255, 0.7)" };
@@ -81,6 +79,7 @@ const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'an
 
 type Step = { title: string; description: string; content: React.ReactNode; };
 type ConstructionTypeWithImage = typeof initialConstructionTypes[0];
+type DivisionType = { id: string; name: string; imageUrl?: string };
 
 export default function CalculatorPage() {
     const router = useRouter();
@@ -95,6 +94,7 @@ export default function CalculatorPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
     const [constructionTypes, setConstructionTypes] = useState<ConstructionTypeWithImage[]>(initialConstructionTypes);
+    const [divisions, setDivisions] = useState<DivisionType[]>([]);
 
 
     useEffect(() => {
@@ -113,11 +113,18 @@ export default function CalculatorPage() {
                 
                 if (calculatorSettingsSnap.exists()) {
                     const calculatorSettings = calculatorSettingsSnap.data().settings;
+                    
                     const updatedConstructionTypes = initialConstructionTypes.map(ct => {
                         const setting = calculatorSettings.find((s:any) => s.id === ct.id);
                         return setting ? { ...ct, imageUrl: setting.imageUrl } : ct;
                     });
                     setConstructionTypes(updatedConstructionTypes);
+
+                    // Set divisions for the first construction type by default
+                    const defaultConstruction = calculatorSettings[0];
+                    if (defaultConstruction && defaultConstruction.divisions) {
+                        setDivisions(defaultConstruction.divisions);
+                    }
                 }
 
                 const allGlassOptions = profilesData.flatMap(p => p.glassOptions || []);
@@ -377,7 +384,28 @@ export default function CalculatorPage() {
                 </div>
             ) 
         },
-        { title: '3. Dalījuma veids', description: 'Izvēlieties dalījuma veidu savai konstrukcijai!', content: <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">{divisions.map(division => (<Card key={division.id} onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><DivisionIcon type={division.id} /></Card>))}</div> },
+        { 
+            title: '3. Dalījuma veids', 
+            description: 'Izvēlieties dalījuma veidu savai konstrukcijai!', 
+            content: (
+                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+                    {divisions.map(division => (
+                        <Card 
+                            key={division.id} 
+                            onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} 
+                            className={`cursor-pointer transition-all flex flex-col items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                        >
+                             {division.imageUrl ? (
+                                <Image src={division.imageUrl} alt={division.name} width={100} height={100} className="object-contain" />
+                            ) : (
+                                <DivisionIcon type={division.id} />
+                            )}
+                             <p className="font-semibold text-center text-xs mt-2">{division.name}</p>
+                        </Card>
+                    ))}
+                </div>
+            ) 
+        },
         { title: '4. Vēršanās veids', description: 'Izvēlieties vēršanās veidu savai konstrukcijai!', content: (() => { let openingTypes = []; let gridCols = 'grid-cols-2 md:grid-cols-4'; if (selections.division === '1') { openingTypes = singleSashOpeningTypes; } else if (selections.division === '2') { openingTypes = multiSashOpeningTypes; gridCols = 'grid-cols-2 md:grid-cols-3'; } if (openingTypes.length > 0) { return <div className={`grid ${gridCols} gap-4`}>{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="h-40 w-24 flex items-center justify-center"><OpeningIcon type={type.id} /></div><p className="font-semibold text-center text-xs">{type.name}</p></CardContent></Card>))}</div>; } return <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"><p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai noteiktiem dalījuma veidiem.</p><p>Lūdzu, izvēlieties citu dalījuma veidu, piemēram, pirmo vai otro.</p></div>; })() },
         { title: '5. Izmēri', description: 'Ievadiet nepieciešamos izmērus milimetros (mm).', content: <div className="flex justify-center items-center gap-8 p-8"><div className="flex flex-col gap-4 items-center"><Label htmlFor="width" className="text-lg font-semibold">Platums (mm)</Label><div className="flex items-center gap-2"><Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width - 50)}><Minus/></Button><Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} className="w-32 text-center text-xl font-bold" min={500} step={50} /><Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width + 50)}><Plus/></Button></div></div><div className="flex flex-col gap-4 items-center"><Label htmlFor="height" className="text-lg font-semibold">Augstums (mm)</Label><div className="flex items-center gap-2"><Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height - 50)}><Minus/></Button><Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} className="w-32 text-center text-xl font-bold" min={500} step={50} /><Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height + 50)}><Plus/></Button></div></div></div> },
         { title: '6. Krāsa', description: 'Izvēlieties krāsu savai konstrukcijai.', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('color', color.id)} className={`cursor-pointer transition-all ${selections.color === color.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="w-24 h-24 rounded-full border-4" style={{ backgroundColor: color.colorCode, borderColor: selections.color === color.id ? 'hsl(var(--primary))' : color.colorCode }}></div><p className="font-semibold text-center">{color.name}</p></CardContent></Card>))}</div> },
@@ -465,3 +493,5 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
+    
