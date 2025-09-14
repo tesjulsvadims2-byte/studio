@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-The Window & Door Calculator is a powerful, user-facing tool designed to guide customers through a multi-step process for configuring and estimating the cost of PVC windows and doors. It allows users to make detailed selections for construction type, profiles, dimensions, colors, and accessories, and receive an instant, approximate price for their configuration.
+The Window & Door Calculator is a public-facing, user-friendly tool designed to guide potential customers through a multi-step process for configuring a custom PVC window or door and receiving an instant price estimate.
 
-The calculator is built to be dynamic, with certain steps intelligently updating based on previous selections to ensure valid configurations.
+It is deeply integrated with the CRM's backend, fetching product and pricing data directly from Firestore and using server-side functions for accurate calculations. This ensures that the prices shown to customers are always up-to-date with the data managed in the admin panel.
 
 ## 2. The Multi-Step Workflow
 
@@ -16,83 +16,73 @@ The calculator consists of a 9-step guided process. Below is a breakdown of each
     - **Logi** (Windows)
     - **Durvis** (Doors)
     - **Balkona bloks** (Balcony Block)
-- **Functionality**: The user selects one of the main product categories to begin the configuration.
+- **Functionality**: The user selects one of the main product categories. This is a static selection that kicks off the configuration.
 
 ### Step 2: Profils (Profile)
 - **Purpose**: To choose the PVC profile system.
-- **Options**:
-    - **Brillant 80**: A standard, high-quality profile.
-    - **Synego 80**: A profile with enhanced thermal insulation.
-    - **BluEnergy T**: A premium profile for maximum energy efficiency.
-- **Functionality**: Each profile has distinct characteristics (thermal coefficient, depth, etc.) and a base price that affects the final calculation.
+- **Functionality**: This step is **dynamic**. The available profiles are fetched directly from the `profiles` collection in Firestore. Each card displays the profile's name and description, giving the user key information to make a choice. The selection here determines the `basePricePerM2` for the calculation.
 
 ### Step 3: Dalījuma veids (Division Type)
 - **Purpose**: To define the physical layout and number of sashes in the window frame.
-- **Options**: A visual grid of seven different frame division styles, from a single sash to complex multi-part layouts.
-- **Functionality**: The user's choice here directly impacts the options available in the next step (Opening Type).
+- **Functionality**: A visual grid of seven different frame division styles is presented using SVG icons. The user's choice here directly impacts the options available in the next step (Opening Type).
 
 ### Step 4: Vēršanās veids (Opening Type)
 - **Purpose**: To specify how each sash in the window opens.
 - **Functionality**: This is a **dynamic step** that changes based on the "Division Type" selected previously.
-    - **If Division Type 1 (Single Sash) is chosen**: The user can select from simple opening mechanisms:
-        - `Neatverams` (Fixed/Non-opening)
-        - `Atverams` (Turn-only)
-        - `Verams no augšas` (Tilt-only)
-        - `Atverams / Verams` (Tilt-and-Turn)
-    - **If Division Type 2 (Two Sashes, Horizontal Split) is chosen**: The user sees combinations for the top and bottom sashes:
-        - `Augšā Fiksēts / Apakšā Fiksēts` (Top Fixed / Bottom Fixed)
-        - `Augšā Fiksēts / Apakšā Atv./Verams` (Top Fixed / Bottom Tilt-and-Turn)
-        - ...and other valid combinations.
+    - **If Division Type 1 (Single Sash) is chosen**: The user can select from simple opening mechanisms (Fixed, Turn-only, Tilt-only, Tilt-and-Turn).
+    - **If Division Type 2 (Two Sashes, Horizontal Split) is chosen**: The user sees combinations for the top and bottom sashes (e.g., "Top Fixed / Bottom Tilt-and-Turn").
     - **For other Division Types**: A message is currently displayed, as the logic for more complex combinations is pending implementation.
 - **Visuals**: This step uses custom SVG icons to clearly and accurately depict each opening mechanism.
 
 ### Step 5: Izmēri (Dimensions)
 - **Purpose**: To set the precise width and height of the unit.
-- **Functionality**: The user can input the width and height in millimeters. The interface includes plus/minus buttons for quick adjustments and enforces a minimum dimension of 500mm. These values are used to calculate the area for pricing.
+- **Functionality**: The user inputs the width and height in millimeters. These values are crucial for calculating the area (`m²`), which is a primary factor in the final price.
 
 ### Step 6: Krāsa (Color)
 - **Purpose**: To choose the color of the window profile.
 - **Options**:
-    - `Balta` (White)
-    - `Antracīts` (Anthracite)
-    - `Zelta Ozols` (Golden Oak)
-    - `Rieksts` (Walnut)
-- **Functionality**: For simplicity, this step currently applies the selected color to both the interior and exterior.
+    - `Balta` (White), `Antracīts` (Anthracite), `Zelta Ozols` (Golden Oak), `Rieksts` (Walnut).
+- **Functionality**: A static selection that applies the chosen color to the unit.
 
 ### Step 7: Stikla pakete (Glass Package)
 - **Purpose**: To select the type of insulated glass unit.
-- **Options**:
-    - **Standarta Pakete (2 stikli)**: Standard double-glazed unit.
-    - **Trīs Stiklu Pakete**: Triple-glazed unit for better insulation.
-    - **Saules Aizsardzības Pakete**: Solar control glass.
-- **Functionality**: Each option has a different price uplift, which is added to the total cost.
+- **Functionality**: This step is **dynamic**. The options are populated from the `glassOptions` array within the selected profile document in Firestore. Each glass package can have an `extraPricePerM2` which is used in the final calculation.
 
 ### Step 8: Aprīkojums un Pakalpojumi (Equipment and Services)
 - **Purpose**: To add optional accessories and related services.
-- **Options**: A checklist of items including:
-    - Interior and exterior sills (`Palodze`)
-    - Mosquito nets (`Moskītu tīkls`)
-    - Blinds (`Žalūzijas`)
-    - Installation (`Montāža`)
-    - Finishing (`Apdare`)
-    - Debris removal (`Būvgružu izvešana`)
-- **Functionality**: The user can select multiple items. Each selected item adds its fixed price to the total cost.
+- **Functionality**: This step is **dynamic**. The checklist of items is fetched from the `accessories` collection in Firestore. Each selected item adds its fixed `pricePerUnit` to the total cost.
 
 ### Step 9: Kopsavilkums un Cena (Summary and Price)
-- **Purpose**: To review the complete configuration and see the estimated price.
+- **Purpose**: To review the complete configuration and get the final price.
 - **Functionality**: This final screen provides:
     - **A summary table**: Lists all the user's selections from the previous steps.
-    - **Price calculation**:
-        - A base price is calculated using the area and selected profile.
-        - Prices for the selected glass package and accessories are added.
-        - VAT (21%) is calculated.
-        - A final total price is displayed.
-    - **Call to Action**: A "Sūtīt pieteikumu" (Send Request) button allows the user to submit their configuration (note: the submission logic is not yet implemented).
+    - **Price Calculation**:
+        1. When the user clicks "Aprēķināt cenu" (Calculate Price), the component calls the `calculatePrice` **Firebase Cloud Function**.
+        2. The function is sent all the user's selections (profile ID, dimensions, glass ID, accessory IDs).
+        3. The Cloud Function securely fetches the latest prices from Firestore, performs the calculation on the server, and returns a detailed price breakdown (base price, accessory costs, subtotal, VAT, and total).
+        4. The returned result is displayed to the user.
+    - **Call to Action**: A "Sūtīt pieteikumu" (Send Request) button becomes active once the price is calculated.
 
-## 3. Technical Implementation
+## 3. Submission and Invoice Generation
 
-- **Frontend**: The calculator is built as a single, stateful React component within the Next.js application.
-- **State Management**: The `useState` hook manages the user's selections across all steps.
-- **UI Components**: The interface is built using ShadCN UI components (`Card`, `Button`, `Progress`, etc.).
-- **Visuals**: Custom SVG icons are used for opening and division types to provide clear, scalable diagrams. Placeholder images from `picsum.photos` are used for other visual elements.
-- **Pricing Logic**: A basic pricing formula is implemented directly in the component for instant estimation. In the future, this will be moved to a backend service for greater accuracy and manageability.
+- **Customer Information**: When the user clicks "Send Request", a dialog appears asking for their name and email.
+- **Invoice Generation**:
+    1.  Upon submitting their details, the component calls the `generateInvoice` **Firebase Cloud Function**.
+    2.  This function receives the full calculation result and the customer's information.
+    3.  It uses a Handlebars HTML template (`invoice-template.html`) to create a professional invoice.
+    4.  The function then uses **Puppeteer** on the server to convert this HTML into a PDF file.
+    5.  The generated PDF is saved to Firebase Storage in the `invoices/` directory.
+    6.  A public URL for the new PDF is returned to the user.
+- **Confirmation**: The dialog updates to show a success message, the new Invoice ID, and a "Download PDF" button that links directly to the file in Firebase Storage.
+
+## 4. Technical Implementation & Data Flow
+
+- **Frontend**: The calculator is a single, complex, stateful React component located at `/app/(app)/kalkulators/page.tsx`.
+- **State Management**: The component uses the `useState` hook extensively to manage the user's selections across all 9 steps, the loading state, and the final calculation/invoice results.
+- **Data Fetching**: On initial load, the component uses `useEffect` to fetch all necessary data (profiles, accessories) from Firestore and stores it in state. This data is then used to dynamically render the options in each step.
+- **UI Components**: The interface is built using ShadCN UI components (`Card`, `Button`, `Progress`, `Dialog`, etc.).
+- **Pricing Logic**: All price calculation logic is centralized in the `calculatePrice` Firebase Cloud Function (`functions/src/index.ts`). This is the **single source of truth for pricing**, ensuring consistency and security.
+- **PDF Generation**: PDF creation is handled entirely on the server by the `generateInvoice` Firebase Cloud Function, which uses Puppeteer for reliable, high-quality output.
+- **Related Pages**:
+    - **`/admin/calculator`**: The admin panel where all data for profiles, glass packages, accessories, and global settings (like VAT) is managed (CRUD operations).
+    - **`/product-catalog`**: A read-only view of all the products that power the calculator.
