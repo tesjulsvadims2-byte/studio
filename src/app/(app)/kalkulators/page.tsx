@@ -24,7 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 
 // Placeholder data for UI rendering before Firestore data loads
 const constructionTypes = [
-    { id: 'logi', name: 'Logi', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/e1069632-153b-4c28-9844-3151403e0dd4.png', imageHint: "pvc window" },
+    { id: 'logi', name: 'Logi', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/8070953a-c8b5-4a6c-9a48-18e390c58e77.png', imageHint: "pvc window" },
     { id: 'durvis', name: 'Durvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/0d757d5e-2329-43c9-a5e2-2a5491eb394f.png', imageHint: "pvc door" },
     { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged    /03450953-f027-4c4f-9556-9818816f1b1c.png', imageHint: "balcony door" },
 ];
