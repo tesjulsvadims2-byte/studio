@@ -6,9 +6,11 @@ export interface Profile {
     basePricePerM2: number;
     uw: number;
     depth: number;
+    chambers: number;
+    seals: number;
+    fittings: string;
+    imageUrl?: string;
     active?: boolean;
-    availableExteriorColors: string[];
-    availableInteriorColors: string[];
     glassOptions: GlassPackage[];
     createdAt: string;
 }
@@ -31,3 +33,5 @@ export interface Accessory {
     notes: string;
     active?: boolean;
 }
+
+    

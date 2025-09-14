@@ -27,6 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import type { Profile } from "../types";
+import Image from "next/image";
 
 const profileSchema = z.object({
     name: z.string().min(3, "Nosaukumam jābūt vismaz 3 simbolus garam."),
@@ -35,6 +36,11 @@ const profileSchema = z.object({
     depth: z.coerce.number(),
     description: z.string().optional(),
     active: z.boolean().default(true),
+    imageFile: z.any().optional(),
+    chambers: z.coerce.number().optional(),
+    seals: z.coerce.number().optional(),
+    fittings: z.string().optional(),
+    imageUrl: z.string().optional(),
 });
 
 const glassPackageSchema = z.object({
@@ -77,12 +83,14 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
     defaultValues: data || {},
   });
 
+  const imageFile = form.watch('imageFile');
+
   useEffect(() => {
     if (data) {
       form.reset(data);
     } else {
       form.reset(
-        type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true } :
+        type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
         type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
         type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true } :
         {}
@@ -110,12 +118,34 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
             {type === 'profile' && (
               <>
                 <FormField name="name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Nosaukums</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                <div className="grid grid-cols-3 gap-4">
-                    <FormField name="basePricePerM2" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField name="uw" control={form.control} render={({ field }) => (<FormItem><FormLabel>Uw (W/m²K)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField name="depth" control={form.control} render={({ field }) => (<FormItem><FormLabel>Dziļums (mm)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField name="basePricePerM2" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField name="uw" control={form.control} render={({ field }) => (<FormItem><FormLabel>Uw (W/m²K)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField name="depth" control={form.control} render={({ field }) => (<FormItem><FormLabel>Dziļums (mm)</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                   <FormField name="chambers" control={form.control} render={({ field }) => (<FormItem><FormLabel>Kameru skaits</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField name="seals" control={form.control} render={({ field }) => (<FormItem><FormLabel>Blīvējumu skaits</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField name="fittings" control={form.control} render={({ field }) => (<FormItem><FormLabel>Furnitūra</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
                 <FormField name="description" control={form.control} render={({ field }) => (<FormItem><FormLabel>Apraksts</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                
+                 <FormItem>
+                  <FormLabel>Attēls</FormLabel>
+                   {(data?.imageUrl || (imageFile && imageFile[0])) && (
+                        <div className="my-2">
+                           <Image 
+                            src={imageFile && imageFile[0] ? URL.createObjectURL(imageFile[0]) : data.imageUrl} 
+                            alt="Profile preview" 
+                            width={100} height={100} 
+                            className="object-contain rounded-md border" />
+                        </div>
+                    )}
+                  <FormControl>
+                     <Input type="file" accept="image/*" {...form.register('imageFile')} />
+                  </FormControl>
+                  <FormMessage>{form.formState.errors.imageFile?.message as React.ReactNode}</FormMessage>
+                </FormItem>
+
                 <FormField name="active" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"><div className="space-y-0.5"><FormLabel>Aktīvs</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
               </>
             )}
@@ -169,3 +199,5 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
     </Dialog>
   );
 }
+
+    

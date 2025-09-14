@@ -3,7 +3,8 @@
 
 import { useState, useMemo } from "react";
 import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db, app } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import {
   Tabs,
@@ -44,6 +45,8 @@ type DeleteDialogState = {
     data: any | null;
 }
 
+const storage = getStorage(app);
+
 export const CatalogClient: React.FC<CatalogClientProps> = ({
   profiles: initialProfiles,
   glassPackages: initialGlassPackages,
@@ -63,33 +66,43 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const handleSave = async (type: string, data: any) => {
     const isEditing = !!data.id;
     const collectionName = `${type}s`;
-    
+    let itemData = { ...data };
+
     try {
+        // Handle file upload for profiles
+        if (type === 'profile' && itemData.imageFile) {
+            toast({ title: "Notiek attēla augšupielāde...", description: "Lūdzu, uzgaidiet." });
+            const file = itemData.imageFile[0];
+            const storageRef = ref(storage, `profile-images/${data.id || `new_${Date.now()}`}/${file.name}`);
+            const snapshot = await uploadBytes(storageRef, file);
+            const downloadURL = await getDownloadURL(snapshot.ref);
+            itemData.imageUrl = downloadURL;
+            delete itemData.imageFile; // Remove file object before saving to Firestore
+        }
+
+
         if (isEditing) {
-            const { id, ...itemData } = data;
+            const { id, ...dataToUpdate } = itemData;
             if(type === 'glassPackage') {
-                // This is complex. We need to find the profile and update the glass option within its array.
-                const profileToUpdate = profiles.find(p => p.id === itemData.profileId);
+                const profileToUpdate = profiles.find(p => p.id === dataToUpdate.profileId);
                 if (profileToUpdate) {
-                    const updatedGlassOptions = profileToUpdate.glassOptions.map(g => g.id === id ? { ...g, ...itemData } : g);
+                    const updatedGlassOptions = profileToUpdate.glassOptions.map(g => g.id === id ? { ...g, ...dataToUpdate } : g);
                     await updateDoc(doc(db, "profiles", profileToUpdate.id), { glassOptions: updatedGlassOptions });
-                    // Refresh local state
                     const updatedProfiles = profiles.map(p => p.id === profileToUpdate.id ? {...p, glassOptions: updatedGlassOptions} : p);
                     setProfiles(updatedProfiles);
                     const newGlassPackages = updatedProfiles.flatMap(p => (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id})));
                     setGlassPackages(Array.from(new Map(newGlassPackages.map(item => [item.id, item])).values()));
                 }
             } else {
-                await updateDoc(doc(db, collectionName, id), itemData);
-                // @ts-ignore
-                const setter = `set${type.charAt(0).toUpperCase() + type.slice(1)}s`;
-                eval(setter)((prev: any[]) => prev.map((item: any) => item.id === id ? data : item));
+                await updateDoc(doc(db, collectionName, id), dataToUpdate);
+                if (type === 'profile') setProfiles(prev => prev.map(p => p.id === id ? itemData : p));
+                if (type === 'accessory') setAccessories(prev => prev.map(a => a.id === id ? itemData : a));
             }
         } else {
              if(type === 'glassPackage') {
-                const profileToUpdate = profiles.find(p => p.id === data.profileId);
+                const profileToUpdate = profiles.find(p => p.id === itemData.profileId);
                  if (profileToUpdate) {
-                    const newGlassOption = { ...data, id: `glass-${Date.now()}`};
+                    const newGlassOption = { ...itemData, id: `glass-${Date.now()}`};
                     const updatedGlassOptions = [...(profileToUpdate.glassOptions || []), newGlassOption];
                     await updateDoc(doc(db, "profiles", profileToUpdate.id), { glassOptions: updatedGlassOptions });
                      const updatedProfiles = profiles.map(p => p.id === profileToUpdate.id ? {...p, glassOptions: updatedGlassOptions} : p);
@@ -98,13 +111,13 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
                     setGlassPackages(Array.from(new Map(newGlassPackages.map(item => [item.id, item])).values()));
                 }
             } else {
-                const docRef = await addDoc(collection(db, collectionName), data);
-                // @ts-ignore
-                const setter = `set${type.charAt(0).toUpperCase() + type.slice(1)}s`;
-                eval(setter)((prev: any[]) => [...prev, { ...data, id: docRef.id }]);
+                const docRef = await addDoc(collection(db, collectionName), itemData);
+                const newItem = { ...itemData, id: docRef.id };
+                if (type === 'profile') setProfiles(prev => [...prev, newItem]);
+                if (type === 'accessory') setAccessories(prev => [...prev, newItem]);
             }
         }
-        toast({ title: `Veiksmīgi saglabāts!`, description: `${data.name} dati ir atjaunināti.` });
+        toast({ title: `Veiksmīgi saglabāts!`, description: `${itemData.name} dati ir atjaunināti.` });
     } catch (error) {
         console.error("Error saving item:", error);
         toast({ variant: 'destructive', title: `Kļūda saglabājot!`, description: "Neizdevās saglabāt datus." });
@@ -130,9 +143,8 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
             }
         } else {
             await deleteDoc(doc(db, collectionName, data.id));
-            // @ts-ignore
-            const setter = `set${type.charAt(0).toUpperCase() + type.slice(1)}s`;
-            eval(setter)((prev: any[]) => prev.filter((item: any) => item.id !== data.id));
+            if (type === 'profile') setProfiles(prev => prev.filter(p => p.id !== data.id));
+            if (type === 'accessory') setAccessories(prev => prev.filter(a => a.id !== data.id));
         }
         toast({ title: `Veiksmīgi dzēsts!`, description: `${data.name} ir noņemts.` });
     } catch (error) {
@@ -262,3 +274,5 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
+
+    
