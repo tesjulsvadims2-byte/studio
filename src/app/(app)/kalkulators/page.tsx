@@ -176,7 +176,7 @@ export default function CalculatorPage() {
             setOpeningTypes(selectedDivision?.openings || []);
             handleSelect('openingType', null);
             // Reset sash heights on division change
-            setSelections(prev => ({...prev, sash1Height: Math.floor(prev.height / 2), sash2Height: Math.ceil(prev.height / 2)}));
+            setSelections(prev => ({...prev, sash1Height: Math.floor(prev.height / 2)}));
         }
     };
     const handleAccessoryToggle = (id: string, checked: boolean) => {
@@ -189,16 +189,15 @@ export default function CalculatorPage() {
             if (key === 'height' && selectedDivisionInfo?.divisionType === 'horizontal') {
                 // Keep sash1Height, recalculate sash2Height
                 const newSash1Height = selections.sash1Height > value ? value : selections.sash1Height;
-                setSelections(prev => ({ ...prev, height: value, sash1Height: newSash1Height, sash2Height: value - newSash1Height }));
+                setSelections(prev => ({ ...prev, height: value, sash1Height: newSash1Height }));
             }
         }
     };
 
-    const handleSashHeightChange = (sash: 'sash1Height' | 'sash2Height', value: number) => {
-        const otherSash = sash === 'sash1Height' ? 'sash2Height' : 'sash1Height';
+    const handleSashHeightChange = (sash: 'sash1Height', value: number) => {
         const totalHeight = selections.height;
         if (value > 0 && value < totalHeight) {
-            setSelections(prev => ({...prev, [sash]: value, [otherSash]: totalHeight - value}));
+            setSelections(prev => ({...prev, [sash]: value}));
         }
     }
 
@@ -493,7 +492,7 @@ export default function CalculatorPage() {
                                     </div>
                                     <div>
                                         <Label htmlFor="sash2Height" className="text-sm">Augšējās sekcijas augstums</Label>
-                                        <Input id="sash2Height" type="number" value={selections.height - selections.sash1Height} onChange={e => handleSashHeightChange('sash2Height', parseInt(e.target.value))} className="w-full mt-1" />
+                                        <Input id="sash2Height" type="number" value={selections.height - selections.sash1Height} readOnly className="w-full mt-1 bg-secondary" />
                                     </div>
                                 </div>
                             </div>
@@ -640,3 +639,4 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
