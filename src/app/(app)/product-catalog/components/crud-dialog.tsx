@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import type { Profile } from "../../../product-catalog/types";
+import type { Profile } from "../types";
 
 const profileSchema = z.object({
     name: z.string().min(3, "Nosaukumam jābūt vismaz 3 simbolus garam."),
@@ -61,14 +61,14 @@ const getValidationSchema = (type: string | null) => {
     }
 };
 
-interface AdminCrudDialogProps {
+interface CrudDialogProps {
   dialogState: { isOpen: boolean; type: 'profile' | 'glassPackage' | 'accessory' | null; data: any | null; };
   onClose: () => void;
   onSave: (type: string, data: any) => void;
   profiles: Profile[];
 }
 
-export function AdminCrudDialog({ dialogState, onClose, onSave, profiles }: AdminCrudDialogProps) {
+export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialogProps) {
   const { isOpen, type, data } = dialogState;
   const isEditing = !!data;
 
