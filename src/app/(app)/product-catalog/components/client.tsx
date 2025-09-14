@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, writeBatch } from "firebase/firestore";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 import { db, app } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
@@ -56,6 +56,8 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   
   const [dialogState, setDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
   const [deleteDialogState, setDeleteDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
+
+  const [rowSelection, setRowSelection] = useState({});
 
   const [calculatorSettings, setCalculatorSettings] = useState<ConstructionType[]>([]);
   const [newItemName, setNewItemName] = useState('');
@@ -169,56 +171,86 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
   const handleSave = async (type: string, formData: any) => {
     if (!isAdmin) return;
+    toast({ title: 'Notiek saglabāšana...', description: 'Lūdzu uzgaidiet.' });
+  
     const { imageFile, ...data } = formData;
     const isNew = !data.id;
-
+    const docId = isNew ? doc(collection(db, `${type}s`)).id : data.id;
+    const isEditing = !!data.id;
+  
     const processSave = async (imageUrl = data.imageUrl) => {
-        const collectionName = `${type}s`;
-        const docData = { ...data, imageUrl };
-        
-        try {
-            if (isNew) {
-                const docRef = await addDoc(collection(db, collectionName), docData);
-                docData.id = docRef.id;
-            } else {
-                await setDoc(doc(db, collectionName, docData.id), docData, { merge: true });
-            }
-            toast({ title: 'Veiksmīgi saglabāts!', description: `${type} ir saglabāts.` });
+      const collectionName = `${type}s`;
+      let docData: any = { ...data, imageUrl, id: docId };
+      
+      try {
+        if (type === 'glassPackage') {
+          const { profileId, ...glassPackageData } = docData;
+          const profileRef = doc(db, 'profiles', profileId);
+          const profileSnap = await getDoc(profileRef);
+          if (profileSnap.exists()) {
+            const profileData = profileSnap.data();
+            const existingOptions = profileData.glassOptions || [];
+            const newOptions = isNew
+              ? [...existingOptions, glassPackageData]
+              : existingOptions.map((opt: any) => opt.id === glassPackageData.id ? glassPackageData : opt);
             
-            const updateState = (setter: any, items: any[]) => [ ...items.filter(i => i.id !== docData.id), docData].sort((a,b) => a.name.localeCompare(b.name));
+            await updateDoc(profileRef, { glassOptions: newOptions });
 
-            if (type === 'profile') setProfiles(prev => isNew ? [...prev, docData] : prev.map(p => p.id === docData.id ? docData : p));
-            else if (type === 'glassPackage') setGlassPackages(prev => isNew ? [...prev, docData] : prev.map(g => g.id === docData.id ? docData : g));
-            else if (type === 'accessory') setAccessories(prev => isNew ? [...prev, docData] : prev.map(a => a.id === docData.id ? docData : a));
-
-        } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
+            setProfiles(prev => prev.map(p => p.id === profileId ? {...p, glassOptions: newOptions} : p));
+            setGlassPackages(prev => {
+                const newGlassPackages = newOptions.map((g: any) => ({...g, profileName: profileData.name, profileId}));
+                return prev.filter(p => p.profileId !== profileId).concat(newGlassPackages);
+            });
+            
+          }
+        } else {
+          await setDoc(doc(db, collectionName, docId), docData, { merge: true });
+          const updateState = (setter: any, items: any[]) => {
+            const newItems = isNew ? [...items, docData] : items.map(i => i.id === docData.id ? docData : i);
+            return newItems.sort((a,b) => a.name.localeCompare(b.name));
+          }
+          if (type === 'profile') setProfiles(prev => updateState(setProfiles, prev));
+          else if (type === 'accessory') setAccessories(prev => updateState(setAccessories, prev));
         }
-    };
-
-    if (imageFile && imageFile[0]) {
-        const file = imageFile[0];
-        const storagePath = `catalog/${type}s/${data.id || Date.now()}/${file.name}`;
-        const storageRef = ref(storage, storagePath);
-        const uploadTask = uploadBytesResumable(storageRef, file);
+  
+        toast({ title: 'Veiksmīgi saglabāts!', description: `${type} ir saglabāts.` });
         
-        uploadTask.on('state_changed',
-            () => toast({ title: 'Notiek augšupielāde...' }),
-            (error) => toast({ variant: 'destructive', title: 'Augšupielāde neizdevās', description: error.message }),
-            async () => {
-                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-                if (data.imageUrl) { // Delete old image if it exists
-                    try { const oldImageRef = ref(storage, data.imageUrl); await deleteObject(oldImageRef); } catch (e) { console.warn("Old image deletion failed, it might not exist", e);}
-                }
-                await processSave(downloadURL);
-            }
-        );
+      } catch (error: any) {
+        toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
+      }
+    };
+  
+    if (imageFile && imageFile[0]) {
+      const file = imageFile[0];
+      const storagePath = `catalog/${type}s/${docId}/${file.name}`;
+      const storageRef = ref(storage, storagePath);
+  
+      if (data.imageUrl && isEditing) {
+        try { 
+          const oldImageRef = ref(storage, data.imageUrl); 
+          await deleteObject(oldImageRef); 
+        } catch (e) { 
+          console.warn("Old image deletion failed, it might not exist", e);
+        }
+      }
+      
+      const uploadTask = uploadBytesResumable(storageRef, file);
+      
+      uploadTask.on('state_changed',
+        () => {},
+        (error) => toast({ variant: 'destructive', title: 'Augšupielāde neizdevās', description: error.message }),
+        async () => {
+          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+          await processSave(downloadURL);
+        }
+      );
     } else {
-        await processSave();
+      await processSave();
     }
-
+  
     setDialogState({ isOpen: false, type: null, data: null });
   };
+  
 
   const handleDelete = async () => {
     if (!isAdmin || !deleteDialogState.type || !deleteDialogState.data) return;
@@ -240,6 +272,46 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās dzēst ${type}: ${error.message}` });
     }
     setDeleteDialogState({ isOpen: false, type: null, data: null });
+  };
+
+  const handleBulkDelete = async (type: 'profile' | 'glassPackage' | 'accessory') => {
+    const selectedIds = Object.keys(rowSelection);
+    if (!isAdmin || selectedIds.length === 0) return;
+
+    if (!confirm(`Vai tiešām vēlaties dzēst ${selectedIds.length} atlasītos vienumus?`)) return;
+
+    const collectionName = `${type}s`;
+    const batch = writeBatch(db);
+    const imageDeletePromises: Promise<void>[] = [];
+
+    const stateSetter = 
+        type === 'profile' ? setProfiles : 
+        type === 'glassPackage' ? setGlassPackages : setAccessories;
+    
+    const items = 
+        type === 'profile' ? profiles : 
+        type === 'glassPackage' ? glassPackages : accessories;
+
+    selectedIds.forEach(id => {
+        const itemToDelete = items.find(p => p.id === id);
+        if (itemToDelete?.imageUrl) {
+            const imageRef = ref(storage, itemToDelete.imageUrl);
+            imageDeletePromises.push(deleteObject(imageRef).catch(e => console.warn(`Image deletion failed for ${id}`, e)));
+        }
+        batch.delete(doc(db, collectionName, id));
+    });
+
+    try {
+        await Promise.all(imageDeletePromises);
+        await batch.commit();
+        
+        toast({ title: 'Veiksmīgi dzēsts!', description: `${selectedIds.length} vienumi ir dzēsti.` });
+        
+        stateSetter((prev: any[]) => prev.filter(p => !selectedIds.includes(p.id)));
+        setRowSelection({});
+    } catch (error: any) {
+        toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās dzēst vienumus: ${error.message}` });
+    }
   };
   
   const handleToggleActive = async (item: Profile | Accessory, isActive: boolean) => {
@@ -275,71 +347,70 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
   return (
     <>
-    <CrudDialog dialogState={dialogState} onClose={() => setDialogState({ isOpen: false, type: null, data: null })} onSave={handleSave} profiles={profiles}/>
-    <ConfirmDeleteDialog dialogState={deleteDialogState} onClose={() => setDeleteDialogState({ isOpen: false, type: null, data: null })} onConfirm={handleDelete}/>
-    
-    <Tabs defaultValue="profiles" className="mt-4">
-      <TabsList className="grid w-full grid-cols-5">
-        <TabsTrigger value="profiles">Profili</TabsTrigger>
-        <TabsTrigger value="glassPackages">Stikla Paketes</TabsTrigger>
-        <TabsTrigger value="accessories">Aprīkojums</TabsTrigger>
-        <TabsTrigger value="settings">Iestatījumi</TabsTrigger>
-        <TabsTrigger value="calculator-images">Kalkulatora Bildes</TabsTrigger>
-      </TabsList>
+      <CrudDialog dialogState={dialogState} onClose={() => setDialogState({ isOpen: false, type: null, data: null })} onSave={handleSave} profiles={profiles}/>
+      <ConfirmDeleteDialog dialogState={deleteDialogState} onClose={() => setDeleteDialogState({ isOpen: false, type: null, data: null })} onConfirm={handleDelete}/>
       
-       <TabsContent value="profiles"><DataTable columns={getProfileColumns(columnProps('profile'))} data={profiles} title="Profili" onAdd={() => setDialogState({ isOpen: true, type: 'profile', data: null })} isAdmin={isAdmin}/></TabsContent>
-       <TabsContent value="glassPackages"><DataTable columns={getGlassPackageColumns(columnProps('glassPackage'))} data={glassPackages} title="Stikla Paketes" onAdd={() => setDialogState({ isOpen: true, type: 'glassPackage', data: null })} isAdmin={isAdmin}/></TabsContent>
-       <TabsContent value="accessories"><DataTable columns={getAccessoryColumns(columnProps('accessory'))} data={accessories} title="Aprīkojums" onAdd={() => setDialogState({ isOpen: true, type: 'accessory', data: null })} isAdmin={isAdmin}/></TabsContent>
+      <Tabs defaultValue="profiles" className="mt-4">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="profiles">Profili</TabsTrigger>
+          <TabsTrigger value="glassPackages">Stikla Paketes</TabsTrigger>
+          <TabsTrigger value="accessories">Aprīkojums</TabsTrigger>
+          <TabsTrigger value="settings">Iestatījumi</TabsTrigger>
+          <TabsTrigger value="calculator-images">Kalkulatora Bildes</TabsTrigger>
+        </TabsList>
+      
+        <TabsContent value="profiles"><DataTable columns={getProfileColumns(columnProps('profile'))} data={profiles} title="Profili" onAdd={() => setDialogState({ isOpen: true, type: 'profile', data: null })} isAdmin={isAdmin} rowSelection={rowSelection} setRowSelection={setRowSelection} onBulkDelete={() => handleBulkDelete('profile')}/></TabsContent>
+        <TabsContent value="glassPackages"><DataTable columns={getGlassPackageColumns(columnProps('glassPackage'))} data={glassPackages} title="Stikla Paketes" onAdd={() => setDialogState({ isOpen: true, type: 'glassPackage', data: null })} isAdmin={isAdmin} rowSelection={rowSelection} setRowSelection={setRowSelection} onBulkDelete={() => handleBulkDelete('glassPackage')}/></TabsContent>
+        <TabsContent value="accessories"><DataTable columns={getAccessoryColumns(columnProps('accessory'))} data={accessories} title="Aprīkojums" onAdd={() => setDialogState({ isOpen: true, type: 'accessory', data: null })} isAdmin={isAdmin} rowSelection={rowSelection} setRowSelection={setRowSelection} onBulkDelete={() => handleBulkDelete('accessory')}/></TabsContent>
 
-      <TabsContent value="settings">
-        <Card>
-          <CardHeader><CardTitle>Globālie iestatījumi</CardTitle><CardDescription>Pārvaldiet PVN procentu un valūtu globāli visā lietotnē.</CardDescription></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2"><Label htmlFor="vatPercent">PVN Procents (%)</Label><Input id="vatPercent" type="number" value={settings.vatPercent} onChange={(e) => setSettings({...settings, vatPercent: Number(e.target.value)})} disabled={!isAdmin} className="max-w-xs"/></div>
-            <div className="space-y-2"><Label htmlFor="currency">Valūta</Label><Input id="currency" value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})} disabled={!isAdmin} className="max-w-xs"/></div>
-            <Button onClick={handleSettingsSave} disabled={!isAdmin}>Saglabāt Iestatījumus</Button>
-          </CardContent>
-        </Card>
-      </TabsContent>
+        <TabsContent value="settings">
+          <Card>
+            <CardHeader><CardTitle>Globālie iestatījumi</CardTitle><CardDescription>Pārvaldiet PVN procentu un valūtu globāli visā lietotnē.</CardDescription></CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2"><Label htmlFor="vatPercent">PVN Procents (%)</Label><Input id="vatPercent" type="number" value={settings.vatPercent} onChange={(e) => setSettings({...settings, vatPercent: Number(e.target.value)})} disabled={!isAdmin} className="max-w-xs"/></div>
+              <div className="space-y-2"><Label htmlFor="currency">Valūta</Label><Input id="currency" value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})} disabled={!isAdmin} className="max-w-xs"/></div>
+              <Button onClick={handleSettingsSave} disabled={!isAdmin}>Saglabāt Iestatījumus</Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-      <TabsContent value="calculator-images">
-        <Card>
-          <CardHeader><CardTitle>Kalkulatora Attēlu Konfigurācija</CardTitle><CardDescription>Pārvaldiet attēlus, kas tiek rādīti katrā kalkulatora solī.</CardDescription></CardHeader>
-          <CardContent>
-            <Accordion type="single" collapsible className="w-full">
-              {calculatorSettings.map((construction) => (
-                <AccordionItem value={`construction-${construction.id}`} key={construction.id}>
-                  <AccordionTrigger>{construction.name}</AccordionTrigger>
-                  <AccordionContent className="pl-4 space-y-6">
-                    <div className="border p-4 rounded-md space-y-2 bg-slate-50/50"><Label className="font-semibold">Konstrukcijas Attēls</Label>{construction.imageUrl && <Image src={construction.imageUrl} alt={construction.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
-                    <div className="pl-4 space-y-4"><h3 className="text-lg font-semibold">Sadalījumi</h3>
-                        {construction.divisions?.map(division => (
-                            <div key={division.id} className="border p-4 rounded-lg bg-white shadow-sm space-y-4">
-                                <div className="flex justify-between items-center"><p className="font-semibold text-md">{division.name}</p><Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, division.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button></div>
-                                <div className="space-y-2"><Label>Sadalījuma Attēls</Label>{division.imageUrl && <Image src={division.imageUrl} alt={division.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
-                                <div className="pl-4 space-y-3"><h4 className="font-semibold">Vēršanās Tipi</h4>
-                                    {division.openings?.map(opening => (
-                                        <div key={opening.id} className="flex items-center gap-4 border-b pb-2">
-                                            <p className="flex-grow">{opening.name}</p>{opening.imageUrl && <Image src={opening.imageUrl} alt={opening.name} width={80} height={80} className="object-contain rounded-md border" />}
-                                            <Input type="file" className="w-48" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id, 'openings', opening.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id, 'openings', opening.id], url))} disabled={!isAdmin}/>
-                                            <Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, 'divisions', division.id, opening.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button>
-                                        </div>
-                                    ))}
-                                    {editingPath?.toString() === [construction.id, 'divisions', division.id].toString() ? renderInlineForm([construction.id, 'divisions', division.id]) : <Button variant="outline" size="sm" className="mt-4" onClick={() => setEditingPath([construction.id, 'divisions', division.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Vēršanās Tipu</Button>}
-                                </div>
-                            </div>
-                        ))}
-                        {editingPath?.toString() === [construction.id].toString() ? renderInlineForm([construction.id]) : <Button variant="outline" className="mt-4" onClick={() => setEditingPath([construction.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Sadalījumu</Button>}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </CardContent>
-        </Card>
-      </TabsContent>
-
-    </Tabs>
+        <TabsContent value="calculator-images">
+          <Card>
+            <CardHeader><CardTitle>Kalkulatora Attēlu Konfigurācija</CardTitle><CardDescription>Pārvaldiet attēlus, kas tiek rādīti katrā kalkulatora solī.</CardDescription></Header>
+            <CardContent>
+              <Accordion type="single" collapsible className="w-full">
+                {calculatorSettings.map((construction) => (
+                  <AccordionItem value={`construction-${construction.id}`} key={construction.id}>
+                    <AccordionTrigger>{construction.name}</AccordionTrigger>
+                    <AccordionContent className="pl-4 space-y-6">
+                      <div className="border p-4 rounded-md space-y-2 bg-slate-50/50"><Label className="font-semibold">Konstrukcijas Attēls</Label>{construction.imageUrl && <Image src={construction.imageUrl} alt={construction.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
+                      <div className="pl-4 space-y-4"><h3 className="text-lg font-semibold">Sadalījumi</h3>
+                          {construction.divisions?.map(division => (
+                              <div key={division.id} className="border p-4 rounded-lg bg-white shadow-sm space-y-4">
+                                  <div className="flex justify-between items-center"><p className="font-semibold text-md">{division.name}</p><Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, division.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button></div>
+                                  <div className="space-y-2"><Label>Sadalījuma Attēls</Label>{division.imageUrl && <Image src={division.imageUrl} alt={division.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
+                                  <div className="pl-4 space-y-3"><h4 className="font-semibold">Vēršanās Tipi</h4>
+                                      {division.openings?.map(opening => (
+                                          <div key={opening.id} className="flex items-center gap-4 border-b pb-2">
+                                              <p className="flex-grow">{opening.name}</p>{opening.imageUrl && <Image src={opening.imageUrl} alt={opening.name} width={80} height={80} className="object-contain rounded-md border" />}
+                                              <Input type="file" className="w-48" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id, 'openings', opening.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id, 'openings', opening.id], url))} disabled={!isAdmin}/>
+                                              <Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, 'divisions', division.id, opening.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button>
+                                          </div>
+                                      ))}
+                                      {editingPath?.toString() === [construction.id, 'divisions', division.id].toString() ? renderInlineForm([construction.id, 'divisions', division.id]) : <Button variant="outline" size="sm" className="mt-4" onClick={() => setEditingPath([construction.id, 'divisions', division.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Vēršanās Tipu</Button>}
+                                  </div>
+                              </div>
+                          ))}
+                          {editingPath?.toString() === [construction.id].toString() ? renderInlineForm([construction.id]) : <Button variant="outline" className="mt-4" onClick={() => setEditingPath([construction.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Sadalījumu</Button>}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </>
   );
 };

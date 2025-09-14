@@ -10,7 +10,6 @@
     "chambers": 6,
     "seals": 2,
     "fittings": "ROTO NX",
-    "imageUrl": "https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/c7d3d527-2c93-4a37-a169-9533f01c8a14.png",
     "glassOptions": [
       { "id": "glass-4-16Ar-4Sel", "name": "4-16Ar-4Sel", "extraPricePerM2": 0, "ug": 1.1 },
       { "id": "glass-triple", "name": "Triple Glass", "extraPricePerM2": 20, "ug": 0.8 }
@@ -27,7 +26,6 @@
     "chambers": 6,
     "seals": 3,
     "fittings": "ROTO NX",
-    "imageUrl": "https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/f5509a25-c956-42cd-92e1-15582f059f51.png",
     "glassOptions": [
       { "id": "glass-4-16Ar-4Sel", "name": "4-16Ar-4Sel", "extraPricePerM2": 0, "ug": 1.1 },
       { "id": "glass-triple", "name": "Triple Glass", "extraPricePerM2": 20, "ug": 0.8 }
@@ -44,7 +42,6 @@
     "chambers": 7,
     "seals": 3,
     "fittings": "ROTO NX",
-    "imageUrl": "https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/23c72e29-7964-444c-9f87-63a5a7f29f0e.png",
     "glassOptions": [
       { "id": "glass-triple", "name": "Triple Glass", "extraPricePerM2": 0, "ug": 0.8 }
     ],

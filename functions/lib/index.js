@@ -19,7 +19,7 @@ exports.helloWorld = functions.runWith({ memory: "1GB" }).https.onRequest(async 
     response.send(screenshot);
 });
 exports.calculatePrice = functions.https.onCall(async (data, context) => {
-    const { profileId, glassId, width, height, accessories /* [{id, quantity}] */ } = data;
+    const { profileId, glassId, width, height, accessories, customerId /* [{id, quantity}] */ } = data;
     if (!profileId || !width || !height) {
         throw new functions.https.HttpsError('invalid-argument', 'Missing required fields');
     }
@@ -51,7 +51,7 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
             const qty = a.quantity || 1;
             const line = (acc.pricePerUnit || 0) * qty;
             accessoriesTotal += line;
-            accessoriesBreakdown.push({ id: a.id, name: acc.name, unit: acc.unit, qty, pricePerUnit: acc.pricePerUnit, line });
+            accessoriesBreakdown.push({ id: a.id, name: acc.name, unit: acc.unit, quantity: qty, price: acc.pricePerUnit, line });
         }
     }
     // VAT
@@ -61,6 +61,10 @@ exports.calculatePrice = functions.https.onCall(async (data, context) => {
     const subtotal = basePrice + accessoriesTotal;
     const vat = +(subtotal * (vatPercent / 100));
     const totalWithVat = subtotal + vat;
+    // Log the calculation with customerId if available
+    if (customerId) {
+        console.log(`Price calculated for customer: ${customerId}`);
+    }
     // return breakdown
     return {
         width,
@@ -82,15 +86,21 @@ exports.generateInvoice = functions
     .runWith({ memory: "1GB", timeoutSeconds: 120 })
     .https.onCall(async (data, context) => {
     const { calculation, customerName, customerEmail } = data;
-    if (!calculation || !customerName || !customerEmail) {
-        throw new functions.https.HttpsError('invalid-argument', 'Missing required fields');
+    if (!calculation || !customerName) {
+        throw new functions.https.HttpsError('invalid-argument', 'Missing required fields: calculation and customerName');
     }
-    const invoiceId = admin.firestore().collection('invoices').doc().id;
-    const createdAt = new Date().toLocaleDateString('en-US');
-    const invoiceData = Object.assign(Object.assign({}, calculation), { customerName,
-        customerEmail,
-        invoiceId,
-        createdAt });
+    const invoiceId = `INV-${new Date().getFullYear()}-${Math.floor(Math.random() * 90000) + 10000}`;
+    const createdAt = new Date().toLocaleDateString('en-GB');
+    // Make sure accessoriesBreakdown is an array
+    const accessoriesBreakdown = calculation.accessoriesBreakdown || [];
+    const invoiceData = Object.assign(Object.assign({}, calculation), { customerName, customerEmail: customerEmail || '', invoiceId,
+        createdAt,
+        accessoriesBreakdown });
+    // For manual quotes, items are in `calculation.items`.
+    // For calculator quotes, they are already in `calculation.accessoriesBreakdown`.
+    if (calculation.items && !calculation.accessoriesBreakdown) {
+        invoiceData.accessoriesBreakdown = calculation.items.map((item) => (Object.assign(Object.assign({}, item), { line: item.price * item.quantity, unit: 'gab' })));
+    }
     const templateHtml = fs.readFileSync(path.resolve(__dirname, '../invoice-template.html'), 'utf8');
     const template = handlebars.compile(templateHtml);
     const html = template(invoiceData);
