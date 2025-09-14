@@ -55,6 +55,7 @@ const accessorySchema = z.object({
     pricePerUnit: z.coerce.number().positive("Cenai jābūt pozitīvam skaitlim."),
     unit: z.enum(['m', 'gab', 'job']),
     notes: z.string().optional(),
+    vatExempt: z.boolean().default(false),
     active: z.boolean().default(true),
 });
 
@@ -86,31 +87,17 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
   const imageFile = form.watch('imageFile');
 
   useEffect(() => {
-    if (data) {
-      if (type === 'profile') {
-        form.reset({
-          name: '', 
-          basePricePerM2: 0, 
-          uw: 0, 
-          depth: 0, 
-          description: '', 
-          active: true, 
-          imageUrl: '', 
-          chambers: 0, 
-          seals: 0, 
-          fittings: '',
-          ...data
-        });
-      } else {
-        form.reset(data);
-      }
-    } else {
-      form.reset(
-        type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
-        type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
-        type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true } :
-        {}
-      );
+    if (isOpen) {
+        if (data) {
+             form.reset(data);
+        } else {
+            form.reset(
+                type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
+                type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
+                type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true, vatExempt: false } :
+                {}
+            );
+        }
     }
   }, [data, type, form, isOpen]);
   
@@ -202,7 +189,10 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
                     <FormField name="unit" control={form.control} render={({ field }) => (<FormItem><FormLabel>Mērvienība</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="m">m</SelectItem><SelectItem value="gab">gab</SelectItem><SelectItem value="job">job</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
                 </div>
                 <FormField name="notes" control={form.control} render={({ field }) => (<FormItem><FormLabel>Piezīmes</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
-                <FormField name="active" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"><div className="space-y-0.5"><FormLabel>Aktīvs</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+                <div className="flex gap-4">
+                    <FormField name="active" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm flex-1"><div className="space-y-0.5"><FormLabel>Aktīvs</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+                    <FormField name="vatExempt" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm flex-1"><div className="space-y-0.5"><FormLabel>Atbrīvots no PVN</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
+                </div>
               </>
             )}
             <DialogFooter>
