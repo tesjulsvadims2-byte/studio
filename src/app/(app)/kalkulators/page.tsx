@@ -462,30 +462,30 @@ export default function CalculatorPage() {
                         </div>
                     </div>
                      {/* Right Column: Visualization */}
-                    <div className="relative flex items-center justify-center h-full min-h-[300px]">
-                        <div className="relative w-auto h-full max-h-[400px] aspect-[${selections.width}/${selections.height}] flex items-center justify-center">
-                            <Image 
-                                src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
-                                alt="Window Visualization"
-                                width={selections.width / 5}
-                                height={selections.height / 5}
-                                className="object-contain border-2 border-dashed"
-                            />
+                    <div className="relative flex items-center justify-center h-full min-h-[400px]">
+                        <div className="relative" style={{ width: `${(selections.width / 10)}px`, height: `${(selections.height / 10)}px`, maxWidth: '100%', maxHeight: '400px' }}>
                              {/* Width indicator */}
-                            <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                                <div className="flex items-center gap-1 w-full px-2">
+                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                                <div className="flex items-center gap-1 w-full">
                                     <div className="h-2 w-0.5 bg-muted-foreground"></div>
-                                    <div className="flex-1 h-0.5 bg-muted-foreground border-t border-dashed"></div>
+                                    <div className="flex-1 h-px bg-muted-foreground border-t border-dashed"></div>
                                     <div className="h-2 w-0.5 bg-muted-foreground"></div>
                                 </div>
                                 <div className="bg-gray-700 text-white text-xs px-2 py-0.5 rounded -mt-1">{selections.width} mm</div>
                             </div>
-
+                            
+                            <Image 
+                                src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
+                                alt="Window Visualization"
+                                fill
+                                className="object-contain border-2 border-dashed"
+                            />
+                            
                             {/* Height indicator */}
-                            <div className="absolute -left-4 top-1/2 -translate-y-1/2 flex items-center">
-                               <div className="flex flex-col items-center gap-1 h-full py-2">
+                            <div className="absolute -left-12 top-1/2 -translate-y-1/2 flex items-center">
+                               <div className="flex flex-col items-center gap-1 h-full">
                                      <div className="w-2 h-0.5 bg-muted-foreground"></div>
-                                    <div className="flex-1 w-0.5 bg-muted-foreground border-l border-dashed"></div>
+                                    <div className="flex-1 w-px bg-muted-foreground border-l border-dashed"></div>
                                     <div className="w-2 h-0.5 bg-muted-foreground"></div>
                                </div>
                                 <div className="bg-gray-700 text-white text-xs px-2 py-0.5 rounded -ml-1" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
@@ -577,5 +577,4 @@ export default function CalculatorPage() {
     );
 }
 
-    
     
