@@ -24,32 +24,124 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
 const WindowIcon = () => (
-    <svg width="80" height="100" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="72" height="92" rx="2" stroke="currentColor" strokeWidth="4" fill="rgba(100, 150, 255, 0.05)"/>
-        <line x1="40" y1="4" x2="40" y2="96" stroke="currentColor" strokeWidth="2"/>
-        <line x1="4" y1="50" x2="76" y2="50" stroke="currentColor" strokeWidth="2"/>
+    <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#E0E0E0"/>
+          <stop offset="10%" stopColor="#F5F5F5"/>
+          <stop offset="50%" stopColor="#FFFFFF"/>
+          <stop offset="90%" stopColor="#F5F5F5"/>
+          <stop offset="100%" stopColor="#E0E0E0"/>
+        </linearGradient>
+        <linearGradient id="glassGradient" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.1)"/>
+            <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)"/>
+        </linearGradient>
+        <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feComponentTransfer in="SourceAlpha">
+                <feFuncA type="table" tableValues="1 0" />
+            </feComponentTransfer>
+            <feGaussianBlur stdDeviation="2"/>
+            <feOffset dx="2" dy="2" result="offsetblur"/>
+            <feFlood floodColor="rgba(0,0,0,0.2)" result="color"/>
+            <feComposite in2="offsetblur" operator="in"/>
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feMerge>
+                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode />
+            </feMerge>
+        </filter>
+      </defs>
+      <rect width="80" height="120" fill="#F7FAFC"/>
+      <rect x="5" y="5" width="70" height="110" rx="2" fill="url(#frameGradient)" stroke="#B0B0B0" strokeWidth="1"/>
+      <rect x="12" y="12" width="56" height="96" fill="url(#glassGradient)" style={{filter: 'url(#innerShadow)'}}/>
     </svg>
 );
 
 const DoorIcon = () => (
-    <svg width="80" height="100" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="72" height="92" rx="2" stroke="currentColor" strokeWidth="4" fill="rgba(100, 150, 255, 0.05)"/>
-        <rect x="15" y="15" width="50" height="30" rx="1" stroke="currentColor" strokeWidth="2"/>
-        <circle cx="62" cy="55" r="3" fill="currentColor"/>
+    <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+       <defs>
+        <linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#E0E0E0"/>
+          <stop offset="10%" stopColor="#F5F5F5"/>
+          <stop offset="50%" stopColor="#FFFFFF"/>
+          <stop offset="90%" stopColor="#F5F5F5"/>
+          <stop offset="100%" stopColor="#E0E0E0"/>
+        </linearGradient>
+         <linearGradient id="panelGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF"/>
+            <stop offset="100%" stopColor="#F0F0F0"/>
+        </linearGradient>
+        <linearGradient id="glassGradient" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.1)"/>
+            <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)"/>
+        </linearGradient>
+        <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feComponentTransfer in="SourceAlpha">
+                <feFuncA type="table" tableValues="1 0" />
+            </feComponentTransfer>
+            <feGaussianBlur stdDeviation="2"/>
+            <feOffset dx="2" dy="2" result="offsetblur"/>
+            <feFlood floodColor="rgba(0,0,0,0.2)" result="color"/>
+            <feComposite in2="offsetblur" operator="in"/>
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feMerge>
+                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode />
+            </feMerge>
+        </filter>
+      </defs>
+      <rect width="80" height="120" fill="#F7FAFC"/>
+      <rect x="5" y="5" width="70" height="110" rx="2" fill="url(#frameGradient)" stroke="#B0B0B0" strokeWidth="1"/>
+      <rect x="12" y="12" width="56" height="96" fill="url(#panelGradient)" style={{filter: 'url(#innerShadow)'}}/>
+      <rect x="18" y="18" width="44" height="30" fill="url(#glassGradient)" stroke="#C0C0C0" strokeWidth="0.5" />
+      <rect x="62" y="65" width="4" height="10" rx="1" fill="#A0A0A0"/>
     </svg>
 );
 
 const SlidingDoorIcon = () => (
-    <svg width="80" height="100" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="72" height="92" rx="2" stroke="currentColor" strokeWidth="4" fill="rgba(100, 150, 255, 0.05)"/>
-        <path d="M40 4V96" stroke="currentColor" strokeWidth="2"/>
-        <path d="M20 85L35 80L35 90L20 85Z" fill="currentColor"/>
-        <path d="M60 85L45 80L45 90L60 85Z" fill="currentColor"/>
+    <svg width="80" height="120" viewBox="0 0 80 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="frameGradient" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#E0E0E0"/>
+          <stop offset="10%" stopColor="#F5F5F5"/>
+          <stop offset="50%" stopColor="#FFFFFF"/>
+          <stop offset="90%" stopColor="#F5F5F5"/>
+          <stop offset="100%" stopColor="#E0E0E0"/>
+        </linearGradient>
+        <linearGradient id="glassGradient" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.1)"/>
+            <stop offset="100%" stopColor="rgba(173, 216, 230, 0.3)"/>
+        </linearGradient>
+         <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feComponentTransfer in="SourceAlpha">
+                <feFuncA type="table" tableValues="1 0" />
+            </feComponentTransfer>
+            <feGaussianBlur stdDeviation="2"/>
+            <feOffset dx="2" dy="2" result="offsetblur"/>
+            <feFlood floodColor="rgba(0,0,0,0.2)" result="color"/>
+            <feComposite in2="offsetblur" operator="in"/>
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feMerge>
+                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode />
+            </feMerge>
+        </filter>
+      </defs>
+      <rect width="80" height="120" fill="#F7FAFC"/>
+      {/* Main frame */}
+      <rect x="5" y="5" width="70" height="110" rx="2" fill="url(#frameGradient)" stroke="#B0B0B0" strokeWidth="1"/>
+      {/* Glass pane */}
+      <rect x="12" y="12" width="56" height="96" fill="url(#glassGradient)" style={{filter: 'url(#innerShadow)'}}/>
+      {/* Sliding indicator line */}
+      <path d="M 40 12 L 40 108" stroke="#B0B0B0" strokeWidth="1.5" strokeDasharray="3 3"/>
+       {/* Arrow */}
+      <path d="M 30 100 L 40 95 L 30 90" stroke="#808080" strokeWidth="1.5" fill="none"/>
+      <path d="M 50 100 L 40 105 L 50 110" stroke="#808080" strokeWidth="1.5" fill="none"/>
     </svg>
 );
 
 
-// Placeholder data for UI rendering before Firestore data loads
 const constructionTypes = [
     { id: 'logi', name: 'Logs', icon: <WindowIcon /> },
     { id: 'durvis', name: 'Ārdurvis', icon: <DoorIcon /> },
