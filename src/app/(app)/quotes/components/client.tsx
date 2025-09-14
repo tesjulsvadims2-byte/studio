@@ -12,6 +12,7 @@ import { getColumns } from "./columns";
 import { addDoc, collection } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { PageHeader } from '@/components/shared/page-header';
 
 interface QuoteClientProps {
   data: Quote[];
@@ -59,23 +60,25 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
 
 
   return (
-    <>
+    <div className="space-y-6">
     <GenerateQuoteDialog open={isGenerateDialogOpen} onOpenChange={setGenerateDialogOpen} />
     <CreateQuoteDialog 
         open={isCreateDialogOpen} 
         onOpenChange={setCreateDialogOpen} 
         onQuoteAdded={handleAddQuote}
     />
-    <div className="flex justify-end gap-2 mb-4">
-        <Button onClick={() => setCreateDialogOpen(true)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Создать предложение
-        </Button>
-        <Button variant="secondary" onClick={() => setGenerateDialogOpen(true)}>
-            <Wand2 className="mr-2 h-4 w-4" />
-            Создать с AI
-        </Button>
-    </div>
+     <PageHeader title="Предложения" description="Создавайте и управляйте предложениями для ваших клиентов.">
+        <div className="flex justify-end gap-2">
+            <Button onClick={() => setCreateDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Создать предложение
+            </Button>
+            <Button variant="secondary" onClick={() => setGenerateDialogOpen(true)}>
+                <Wand2 className="mr-2 h-4 w-4" />
+                Создать с AI
+            </Button>
+        </div>
+    </PageHeader>
     <DataTable 
       columns={columns} 
       data={quotes} 
@@ -83,8 +86,6 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
       searchKey="customerName"
       placeholder="Поиск по имени клиента..."
     />
-    </>
+    </div>
   )
 };
-
-    

@@ -2,7 +2,6 @@
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query } from "firebase/firestore";
 import type { Accessory } from "../product-catalog/types";
-import { PageHeader } from "@/components/shared/page-header";
 import { InventoryClient } from "./components/client";
 
 // This is a placeholder type. In the future, this would come from a dedicated 'inventory' collection.
@@ -33,9 +32,6 @@ export default async function InventoryPage() {
   const data = await getInventoryData();
 
   return (
-    <div className="space-y-6">
-       <PageHeader title="Inventārs" description="Pārvaldiet savu produktu krājumu līmeni." />
-       <InventoryClient data={data} />
-    </div>
+    <InventoryClient data={data} />
   );
 }

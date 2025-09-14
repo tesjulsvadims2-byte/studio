@@ -49,7 +49,7 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
   const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), [handleUpdateCustomer]);
 
   return (
-    <div className="space-y-6">
+    <>
        <PageHeader title="Управление клиентами" description="Управляйте отношениями с клиентами и отслеживайте доходы.">
         <div className="flex items-center gap-2">
             <Button variant="outline" onClick={() => setAddDialogOpen(true)}>
@@ -70,6 +70,6 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
       />
       
       <DataTable columns={columns} data={customers} title="Клиенты" searchKey="name" placeholder="Поиск клиентов по имени, телефону или email..."/>
-    </div>
+    </>
   );
 };

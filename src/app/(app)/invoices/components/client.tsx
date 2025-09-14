@@ -9,6 +9,10 @@ import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { getFunctions, httpsCallable } from "firebase/functions";
+import { PageHeader } from "@/components/shared/page-header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FileWarning, Banknote } from 'lucide-react';
+
 
 interface InvoicesClientProps {
   data: Quote[];
@@ -70,9 +74,41 @@ export const InvoicesClient: React.FC<InvoicesClientProps> = ({ data }) => {
         }
     };
 
-    const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate, onPdfGenerate: handlePdfGeneration }), []);
+    const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate, onPdfGeneration: handlePdfGeneration }), []);
+
+    const unpaidInvoices = invoices.filter(invoice => !invoice.paid);
+    const totalUnpaidAmount = unpaidInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
 
     return (
-        <DataTable columns={columns} data={invoices} title="Счета" searchKey="customerName" placeholder="Поиск по имени клиента..." />
+        <div className="space-y-6">
+            <PageHeader title="Счета" description="Отслеживайте и управляйте счетами, сгенерированными из принятых предложений." />
+            
+            <div className="grid gap-4 md:grid-cols-2">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Неоплаченные счета</CardTitle>
+                            <FileWarning className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{unpaidInvoices.length}</div>
+                            <p className="text-xs text-muted-foreground">ожидают оплаты</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Общая неоплаченная сумма</CardTitle>
+                            <Banknote className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">
+                                {new Intl.NumberFormat("ru-RU", { style: "currency", currency: "EUR" }).format(totalUnpaidAmount)}
+                            </div>
+                            <p className="text-xs text-muted-foreground">по всем неоплаченным счетам</p>
+                        </CardContent>
+                    </Card>
+                </div>
+
+            <DataTable columns={columns} data={invoices} title="Счета" searchKey="customerName" placeholder="Поиск по имени клиента..." />
+        </div>
     );
 };
