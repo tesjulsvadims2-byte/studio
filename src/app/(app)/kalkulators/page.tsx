@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -78,7 +79,7 @@ const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'an
 type Step = { title: string; description: string; content: React.ReactNode; };
 type ConstructionTypeWithImage = typeof initialConstructionTypes[0];
 type OpeningType = { id: string; name: string; imageUrl: string; };
-type DivisionType = { id: string; name: string; imageUrl?: string; openings?: OpeningType[] };
+type DivisionType = { id: string; name: string; imageUrl?: string; openings?: OpeningType[]; divisionCount?: number; };
 
 export default function CalculatorPage() {
     const router = useRouter();
@@ -462,35 +463,56 @@ export default function CalculatorPage() {
                         </div>
                     </div>
                      {/* Right Column: Visualization */}
-                    <div className="relative flex items-center justify-center h-full min-h-[400px]">
-                        <div className="relative" style={{ width: `${(selections.width / 10)}px`, height: `${(selections.height / 10)}px`, maxWidth: '100%', maxHeight: '400px' }}>
-                             {/* Width indicator */}
-                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
-                                <div className="flex items-center gap-1 w-full">
-                                    <div className="h-2 w-0.5 bg-muted-foreground"></div>
-                                    <div className="flex-1 h-px bg-muted-foreground border-t border-dashed"></div>
-                                    <div className="h-2 w-0.5 bg-muted-foreground"></div>
-                                </div>
-                                <div className="bg-gray-700 text-white text-xs px-2 py-0.5 rounded -mt-1">{selections.width} mm</div>
+                    <div className="relative flex flex-col items-center justify-center h-full min-h-[400px]">
+                        {/* Width indicator */}
+                        <div className="flex flex-col items-center mb-2 w-64">
+                            <div className="flex justify-between w-full text-muted-foreground">
+                                <span>&#x25C0;</span>
+                                <div className="flex-grow border-b border-dashed border-muted-foreground self-center mx-1"></div>
+                                <span>&#x25B6;</span>
                             </div>
-                            
-                            <Image 
-                                src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
-                                alt="Window Visualization"
-                                fill
-                                className="object-contain border-2 border-dashed"
-                            />
-                            
-                            {/* Height indicator */}
-                            <div className="absolute -left-12 top-1/2 -translate-y-1/2 flex items-center">
-                               <div className="flex flex-col items-center gap-1 h-full">
-                                     <div className="w-2 h-0.5 bg-muted-foreground"></div>
-                                    <div className="flex-1 w-px bg-muted-foreground border-l border-dashed"></div>
-                                    <div className="w-2 h-0.5 bg-muted-foreground"></div>
-                               </div>
-                                <div className="bg-gray-700 text-white text-xs px-2 py-0.5 rounded -ml-1" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
+                            <div className="bg-slate-700 text-white text-xs font-semibold px-3 py-1 rounded -mt-3.5">
+                                {selections.width} mm
                             </div>
                         </div>
+
+                        <div className="flex items-center">
+                            {/* Height indicator */}
+                            <div className="flex flex-row items-center mr-2 h-64">
+                               <div className="flex flex-col justify-between h-full text-muted-foreground">
+                                     <span>&#x25B2;</span>
+                                     <div className="flex-grow border-r border-dashed border-muted-foreground self-center my-1"></div>
+                                     <span>&#x25BC;</span>
+                               </div>
+                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-1 rounded -ml-3.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+                                    {selections.height} mm
+                                </div>
+                            </div>
+                            
+                            {/* Image */}
+                            <div className="relative w-64 h-64">
+                                <Image 
+                                    src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
+                                    alt="Window Visualization"
+                                    fill
+                                    className="object-contain border-2 border-slate-300 rounded-md"
+                                />
+                            </div>
+                        </div>
+                        
+                        {/* Sash division widths */}
+                        {(divisions.find(d => d.id === selections.division)?.divisionCount || 0) > 1 && (
+                            <div className="flex justify-center items-center mt-2 w-64">
+                                {Array.from({ length: divisions.find(d => d.id === selections.division)!.divisionCount! }).map((_, i, arr) => (
+                                    <React.Fragment key={i}>
+                                        <div className="text-sm text-muted-foreground font-semibold">
+                                            {Math.floor(selections.width / arr.length)}
+                                        </div>
+                                        {i < arr.length - 1 && <div className="border-l h-4 mx-2"></div>}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             ) 
@@ -576,5 +598,3 @@ export default function CalculatorPage() {
         </div>
     );
 }
-
-    
