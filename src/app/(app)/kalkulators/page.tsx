@@ -1,20 +1,24 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import type { Customer, Quote } from "@/lib/types";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, ArrowRight, Minus, Plus, Send, Loader2, CheckCircle, Download } from "lucide-react";
+import { ArrowLeft, ArrowRight, Minus, Plus, Send, Loader2, CheckCircle, Download, UserPlus, Users } from "lucide-react";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AddCustomerDialog } from "../customers/components/add-customer-dialog";
 
 // Placeholder data for UI rendering before Firestore data loads
 const constructionTypes = [
@@ -65,40 +69,62 @@ type Step = { title: string; description: string; content: React.ReactNode; };
 
 export default function CalculatorPage() {
     const [currentStep, setCurrentStep] = useState(0);
-    const [selections, setSelections] = useState<Record<string, any>>({ width: 1200, height: 1500, accessories: {} });
+    const [selections, setSelections] = useState<Record<string, any>>({ customerId: null, width: 1200, height: 1500, accessories: {} });
+    const [customers, setCustomers] = useState<Customer[]>([]);
     const [profiles, setProfiles] = useState<any[]>([]);
     const [glassPackages, setGlassPackages] = useState<any[]>([]);
     const [accessories, setAccessories] = useState<any[]>([]);
     const [calculationResult, setCalculationResult] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [customerInfo, setCustomerInfo] = useState({ name: '', email: '' });
+    const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
+    const [isQuoteDialogOpen, setQuoteDialogOpen] = useState(false);
     const [invoiceInfo, setInvoiceInfo] = useState<{url: string, id: string} | null>(null);
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [profilesSnap, accessoriesSnap] = await Promise.all([
+                const [profilesSnap, accessoriesSnap, customersSnap] = await Promise.all([
                     getDocs(collection(db, "profiles")),
                     getDocs(collection(db, "accessories")),
+                    getDocs(collection(db, "customers")),
                 ]);
 
                 const profilesData = profilesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 const accessoriesData = accessoriesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                const customersData = customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer));
                 
-                // Extract unique glass options from all profiles
                 const allGlassOptions = profilesData.flatMap(p => p.glassOptions || []);
                 const uniqueGlassOptions = Array.from(new Map(allGlassOptions.map(item => [item.id, item])).values());
 
                 setProfiles(profilesData);
                 setGlassPackages(uniqueGlassOptions);
                 setAccessories(accessoriesData);
+                setCustomers(customersData);
             } catch (error) {
                 console.error("Error fetching data: ", error);
             }
         };
         fetchData();
     }, []);
+
+    const handleAddCustomer = async (newCustomer: Omit<Customer, 'id' | 'avatar' | 'interactionHistory' | 'revenue' | 'status'>) => {
+        const newCustomerData = {
+          ...newCustomer,
+          interactionHistory: [{
+              date: new Date().toISOString().split('T')[0],
+              type: 'Other' as const,
+              notes: 'Клиент создан через калькулятор.'
+          }],
+          revenue: 0,
+          status: 'Lead' as const,
+          avatar: String(customers.length + 1),
+        };
+        
+        const docRef = await addDoc(collection(db, "customers"), newCustomerData);
+        const newCustomerWithId = { ...newCustomerData, id: docRef.id };
+        setCustomers(prevCustomers => [...prevCustomers, newCustomerWithId]);
+        handleSelect('customerId', newCustomerWithId.id);
+      };
 
     const handleSelect = (key: string, value: any) => {
         setSelections(prev => ({ ...prev, [key]: value }));
@@ -134,26 +160,47 @@ export default function CalculatorPage() {
             setCalculationResult(result.data);
         } catch (error) {
             console.error("Error calculating price: ", error);
-            // Optionally: show an error message to the user
         } finally {
             setIsLoading(false);
         }
     };
 
-    const handleGenerateInvoice = async () => {
-        if (!calculationResult || !customerInfo.name || !customerInfo.email) return;
+    const handleGenerateQuote = async () => {
+        if (!calculationResult || !selections.customerId) return;
         setIsLoading(true);
         try {
             const functions = getFunctions();
-            const generateInvoice = httpsCallable(functions, 'generateInvoice');
+            const generateInvoice = httpsCallable(functions, 'generateInvoice'); // This function name might be confusing, but it generates the PDF
             const result: any = await generateInvoice({
                 calculation: calculationResult,
-                customerName: customerInfo.name,
-                customerEmail: customerInfo.email,
+                customerName: customers.find(c => c.id === selections.customerId)?.name,
+                customerEmail: customers.find(c => c.id === selections.customerId)?.email,
             });
-            setInvoiceInfo({ url: result.data.invoiceUrl, id: result.data.invoiceId });
+
+            const newQuoteData: Omit<Quote, 'id'> = {
+                customerId: selections.customerId,
+                customerName: customers.find(c => c.id === selections.customerId)?.name || 'N/A',
+                amount: calculationResult.totalWithVat,
+                status: 'Draft',
+                createdAt: new Date().toISOString(),
+                items: [
+                    {
+                        description: `${calculationResult.profile.name} (${selections.width}x${selections.height}mm)`,
+                        quantity: 1,
+                        price: calculationResult.basePrice
+                    },
+                    ...calculationResult.accessoriesBreakdown.map((item:any) => ({
+                        description: item.name,
+                        quantity: item.qty,
+                        price: item.pricePerUnit
+                    }))
+                ]
+            };
+            
+            const quoteRef = await addDoc(collection(db, "quotes"), newQuoteData);
+            setInvoiceInfo({ url: result.data.invoiceUrl, id: quoteRef.id });
         } catch (error) {
-            console.error("Error generating invoice: ", error);
+            console.error("Error generating quote/invoice: ", error);
         } finally {
             setIsLoading(false);
         }
@@ -188,7 +235,41 @@ export default function CalculatorPage() {
         };
     };
 
-    const steps: Step[] = [
+    const customerStep = {
+        title: '0. Izvēlieties klientu', description: 'Izvēlieties klientu no saraksta vai izveidojiet jaunu.',
+        content: (
+            <div className="max-w-md mx-auto flex flex-col items-center justify-center h-full gap-6">
+                <Card className="w-full">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Users /> Esošais klients</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <Label htmlFor="customer-select">Atlasiet klientu</Label>
+                        <Select onValueChange={(value) => handleSelect('customerId', value)}>
+                            <SelectTrigger id="customer-select">
+                                <SelectValue placeholder="Izvēlieties klientu..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {customers.map(customer => (
+                                    <SelectItem key={customer.id} value={customer.id}>
+                                        {customer.name} ({customer.email})
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </CardContent>
+                </Card>
+                <Separator orientation="horizontal" />
+                <Button variant="outline" onClick={() => setAddCustomerOpen(true)}>
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Izveidot jaunu klientu
+                </Button>
+            </div>
+        )
+    };
+
+    const allSteps: Step[] = [
+        customerStep,
         { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><Image src={type.imageUrl} alt={type.name} width={100} height={120} data-ai-hint={type.imageHint} /><p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
         { title: '2. Profils', description: 'Izvēlieties profilus savai konstrukcijai!', content: <div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex flex-col items-center gap-4"><Image src={profile.imageUrl || `https://picsum.photos/seed/${profile.id}/150/150`} alt={profile.name} width={150} height={150} data-ai-hint="window profile" /><p className="text-xs text-muted-foreground">{profile.description || `Siltuma koeficients Uw=${profile.uw}, Stikla paketes biezums - ${profile.glassThickness} mm, Sistēmas dziļums - ${profile.systemDepth} mm, Kameras - ${profile.chambers}, Blīvējums - ${profile.seals}`}</p></CardContent></Card>))}</div> },
         { title: '3. Dalījuma veids', description: 'Izvēlieties dalījuma veidu savai konstrukcijai!', content: <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">{divisions.map(division => (<Card key={division.id} onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><DivisionIcon type={division.id} /></Card>))}</div> },
@@ -200,63 +281,105 @@ export default function CalculatorPage() {
         { title: '9. Kopsavilkums un Cena', description: 'Pārbaudiet savu pasūtījumu un uzziniet aptuveno cenu.', content: (() => { const summary = getSummary(); return <div className="grid grid-cols-1 md:grid-cols-2 gap-8"><div><h3 className="text-lg font-semibold mb-4">Jūsu izvēles:</h3><div className="space-y-3">{summary.items.map(item => (<div key={item.label} className="flex justify-between items-center text-sm pb-2 border-b"><span className="text-muted-foreground">{item.label}:</span><span className="font-semibold text-right">{item.value}</span></div>))}</div></div><div className="rounded-lg bg-secondary/50 p-6 flex flex-col justify-center">{!calculationResult && <div className="flex flex-col items-center justify-center gap-4 text-center"><p>Lai saņemtu cenas piedāvājumu, nospiediet pogu zemāk.</p><Button onClick={handleCalculatePrice} disabled={isLoading}>{isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Aprēķināt cenu</Button></div>}{isLoading && <div className="flex items-center justify-center h-full"><Loader2 className="h-16 w-16 animate-spin text-primary" /></div>}{calculationResult && <div><h3 className="text-lg font-semibold mb-4">Aptuvenā cena:</h3><div className="space-y-2"><div className="flex justify-between text-muted-foreground"><span>Pamatcena:</span><span>{calculationResult.basePrice.toFixed(2)} {calculationResult.currency}</span></div>{calculationResult.accessoriesBreakdown.map((item:any) => <div key={item.id} className="flex justify-between text-muted-foreground text-sm pl-4"><span>{item.name}:</span><span>+ {item.line.toFixed(2)} {calculationResult.currency}</span></div>)}<Separator className="my-2 bg-border" /><div className="flex justify-between text-muted-foreground"><span>Cena bez PVN:</span><span>{calculationResult.subtotal.toFixed(2)} {calculationResult.currency}</span></div><div className="flex justify-between text-muted-foreground"><span>PVN {calculationResult.vatPercent}%:</span><span>{calculationResult.vat.toFixed(2)} {calculationResult.currency}</span></div><Separator className="my-2 bg-border" /><div className="flex justify-between text-2xl font-bold text-primary"><span>Kopā:</span><span>{calculationResult.totalWithVat.toFixed(2)} {calculationResult.currency}</span></div></div><p className="text-xs text-muted-foreground mt-4">*Šī ir aptuvena cena. Mūsu menedžeris sazināsies ar jums, lai precizētu detaļas un gala cenu.</p></div>}</div></div>; })() }
     ];
 
-    const progress = ((currentStep + 1) / steps.length) * 100;
-    const nextStep = () => { if (currentStep === 2 && selections.division !== '1' && selections.division !== '2') { setCurrentStep(currentStep + 2); } else if (currentStep < steps.length - 1) { setCurrentStep(currentStep + 1); } };
-    const prevStep = () => { if (currentStep === 4 && selections.division !== '1' && selections.division !== '2') { setCurrentStep(currentStep - 2); } else if (currentStep > 0) { setCurrentStep(currentStep - 1); } };
-    const isFinalStep = currentStep === steps.length - 1;
+    const steps = selections.customerId ? allSteps.slice(1) : [customerStep];
+    const activeStep = selections.customerId ? currentStep : 0;
+    const totalSteps = selections.customerId ? allSteps.length -1 : 1;
+    const progress = ((activeStep + 1) / totalSteps) * 100;
+
+    const nextStep = () => {
+        if (!selections.customerId) return;
+        if (currentStep === 2 && selections.division !== '1' && selections.division !== '2') {
+             setCurrentStep(currentStep + 2);
+        } else if (currentStep < steps.length - 1) {
+            setCurrentStep(currentStep + 1);
+        }
+    };
+    const prevStep = () => {
+        if (currentStep === 4 && selections.division !== '1' && selections.division !== '2') {
+            setCurrentStep(currentStep - 2);
+        } else if (currentStep > 0) {
+            setCurrentStep(currentStep - 1);
+        }
+    };
+
+    const isFinalStep = selections.customerId && currentStep === steps.length - 1;
+    const selectedCustomer = customers.find(c => c.id === selections.customerId);
 
     return (
         <div className="space-y-6">
-            <PageHeader title="Logu Kalkulators" description="Izveidojiet savu logu un durvju pasūtījumu, veicot tikai dažus soļus." />
+            <PageHeader title="Ātrais Kalkulators" description="Izveidojiet piedāvājumu iekšējai lietošanai." />
+
+             <AddCustomerDialog
+                open={isAddCustomerOpen}
+                onOpenChange={setAddCustomerOpen}
+                onCustomerAdded={handleAddCustomer}
+            />
+
             <Card>
                 <CardHeader>
                    <div className="flex justify-between items-start">
-                        <div><CardTitle>{steps[currentStep].title}</CardTitle><CardDescription>{steps[currentStep].description}</CardDescription></div>
-                        <div className="text-right"><p className="text-sm font-medium">Solis {currentStep + 1} no {steps.length}</p><Progress value={progress} className="w-48 mt-1" /></div>
+                        <div>
+                            <CardTitle>{steps[activeStep].title}</CardTitle>
+                            <CardDescription>{steps[activeStep].description}</CardDescription>
+                            {selectedCustomer && (
+                                <p className="text-sm font-semibold text-primary mt-2">
+                                    Piedāvājums priekš: {selectedCustomer.name}
+                                </p>
+                            )}
+                        </div>
+                        {selections.customerId && (
+                            <div className="text-right">
+                                <p className="text-sm font-medium">Solis {activeStep + 1} no {totalSteps}</p>
+                                <Progress value={progress} className="w-48 mt-1" />
+                            </div>
+                        )}
                    </div>
                 </CardHeader>
-                <CardContent className="min-h-[400px]">{steps[currentStep].content}</CardContent>
+                <CardContent className="min-h-[400px]">
+                    {steps[activeStep].content}
+                </CardContent>
                 <CardFooter className="flex justify-between">
-                    <Button variant="outline" onClick={prevStep} disabled={currentStep === 0}><ArrowLeft className="mr-2 h-4 w-4" /> Atpakaļ</Button>
-                    {isFinalStep ? <Button onClick={() => setIsDialogOpen(true)} disabled={!calculationResult}><Send className="ml-2 h-4 w-4" /> Sūtīt pieteikumu</Button> : <Button onClick={nextStep}>Tālāk <ArrowRight className="ml-2 h-4 w-4" /></Button>}
+                    {selections.customerId ? (
+                        <>
+                            <Button variant="outline" onClick={prevStep} disabled={activeStep === 0}><ArrowLeft className="mr-2 h-4 w-4" /> Atpakaļ</Button>
+                            {isFinalStep ? (
+                                <Button onClick={handleGenerateQuote} disabled={!calculationResult || isLoading}>
+                                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    <Send className="mr-2 h-4 w-4" /> Izveidot Piedāvājumu
+                                </Button>
+                            ) : (
+                                <Button onClick={nextStep}>Tālāk <ArrowRight className="ml-2 h-4 w-4" /></Button>
+                            )}
+                        </>
+                    ) : (
+                        <div /> // Placeholder for layout
+                    )}
                 </CardFooter>
             </Card>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogContent>
-                    {!invoiceInfo ? (
+            <Dialog open={isQuoteDialogOpen} onOpenChange={setQuoteDialogOpen}>
+                 <DialogContent>
+                    {invoiceInfo ? (
                         <>
                             <DialogHeader>
-                                <DialogTitle>Nosūtīt pieteikumu</DialogTitle>
-                                <DialogDescription>Lūdzu, ievadiet savu vārdu un e-pastu, lai mēs varētu jums nosūtīt rēķinu.</DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4 py-4">
-                                <div className="space-y-2"><Label htmlFor="name">Vārds</Label><Input id="name" value={customerInfo.name} onChange={(e) => setCustomerInfo({...customerInfo, name: e.target.value})} /></div>
-                                <div className="space-y-2"><Label htmlFor="email">E-pasts</Label><Input id="email" type="email" value={customerInfo.email} onChange={(e) => setCustomerInfo({...customerInfo, email: e.target.value})} /></div>
-                            </div>
-                            <DialogFooter>
-                                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Atcelt</Button>
-                                <Button onClick={handleGenerateInvoice} disabled={isLoading || !customerInfo.name || !customerInfo.email}>
-                                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />} Nosūtīt
-                                </Button>
-                            </DialogFooter>
-                        </>
-                    ) : (
-                        <>
-                            <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2"><CheckCircle className="text-green-500"/>Pieteikums nosūtīts!</DialogTitle>
-                                <DialogDescription>Jūsu rēķins ir sagatavots un pieejams lejupielādei.</DialogDescription>
+                                <DialogTitle className="flex items-center gap-2"><CheckCircle className="text-green-500"/>Piedāvājums izveidots!</DialogTitle>
+                                <DialogDescription>Piedāvājums {invoiceInfo.id} ir sagatavots un pieejams PDF formātā.</DialogDescription>
                             </DialogHeader>
                             <div className="py-4 text-center">
-                                <p className="mb-4">Rēķina ID: {invoiceInfo.id}</p>
+                                <p className="mb-4">Piedāvājuma ID: {invoiceInfo.id}</p>
                                 <Button asChild>
                                     <a href={invoiceInfo.url} target="_blank" rel="noopener noreferrer"><Download className="mr-2 h-4 w-4"/> Lejupielādēt PDF</a>
                                 </Button>
                             </div>
                              <DialogFooter>
-                                <Button onClick={() => { setIsDialogOpen(false); setInvoiceInfo(null); }}>Aizvērt</Button>
+                                <Button onClick={() => { setQuoteDialogOpen(false); setInvoiceInfo(null); }}>Aizvērt</Button>
                             </DialogFooter>
                         </>
+                    ) : (
+                        <div className="flex flex-col items-center justify-center p-8">
+                             <Loader2 className="w-12 h-12 mb-4 animate-spin text-primary" />
+                             <p>Notiek piedāvājuma izveide...</p>
+                        </div>
                     )}
                 </DialogContent>
             </Dialog>

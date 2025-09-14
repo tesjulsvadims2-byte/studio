@@ -34,7 +34,7 @@ const menuItems = [
   { href: "/customers", label: "Клиенты", icon: Users },
   { href: "/quotes", label: "Предложения", icon: FileText },
   { href: "/projects", label: "Проекты", icon: Briefcase },
-  { href: "/kalkulators", label: "Калькулятор", icon: Calculator },
+  { href: "/kalkulators", label: "Ātrais Kalkulators", icon: Calculator },
   { href: "/team", label: "Команды", icon: UsersRound },
   { href: "/inventory", label: "Склад", icon: Package, disabled: false },
   { href: "/invoices", label: "Счета", icon: FileCheck, disabled: false },
