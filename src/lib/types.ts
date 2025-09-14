@@ -28,6 +28,7 @@ export type Quote = {
   }[];
   paid?: boolean;
   paidAt?: string;
+  invoiceUrl?: string;
 };
 
 export type Project = {
@@ -56,3 +57,5 @@ export type Team = {
   name: string;
   members: TeamMember[];
 }
+
+    

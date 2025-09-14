@@ -19,6 +19,8 @@ import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AddCustomerDialog } from "../customers/components/add-customer-dialog";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 // Placeholder data for UI rendering before Firestore data loads
 const constructionTypes = [
@@ -68,6 +70,8 @@ const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'an
 type Step = { title: string; description: string; content: React.ReactNode; };
 
 export default function CalculatorPage() {
+    const router = useRouter();
+    const { toast } = useToast();
     const [currentStep, setCurrentStep] = useState(0);
     const [selections, setSelections] = useState<Record<string, any>>({ customerId: null, width: 1200, height: 1500, accessories: {} });
     const [customers, setCustomers] = useState<Customer[]>([]);
@@ -77,8 +81,6 @@ export default function CalculatorPage() {
     const [calculationResult, setCalculationResult] = useState<any>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
-    const [isQuoteDialogOpen, setQuoteDialogOpen] = useState(false);
-    const [invoiceInfo, setInvoiceInfo] = useState<{url: string, id: string} | null>(null);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -156,6 +158,7 @@ export default function CalculatorPage() {
                 width: selections.width,
                 height: selections.height,
                 accessories: selectedAccessories,
+                customerId: selections.customerId, // Pass customer ID
             });
             setCalculationResult(result.data);
         } catch (error) {
@@ -165,42 +168,51 @@ export default function CalculatorPage() {
         }
     };
 
-    const handleGenerateQuote = async () => {
+    const handleCreateQuote = async () => {
         if (!calculationResult || !selections.customerId) return;
         setIsLoading(true);
         try {
+            const selectedCustomer = customers.find(c => c.id === selections.customerId);
+            
             const functions = getFunctions();
-            const generateInvoice = httpsCallable(functions, 'generateInvoice'); // This function name might be confusing, but it generates the PDF
-            const result: any = await generateInvoice({
+            const generateInvoice = httpsCallable(functions, 'generateInvoice');
+            const invoiceResult: any = await generateInvoice({
                 calculation: calculationResult,
-                customerName: customers.find(c => c.id === selections.customerId)?.name,
-                customerEmail: customers.find(c => c.id === selections.customerId)?.email,
+                customerName: selectedCustomer?.name,
+                customerEmail: selectedCustomer?.email,
             });
+
+            const quoteId = invoiceResult.data.invoiceId;
 
             const newQuoteData: Omit<Quote, 'id'> = {
                 customerId: selections.customerId,
-                customerName: customers.find(c => c.id === selections.customerId)?.name || 'N/A',
+                customerName: selectedCustomer?.name || 'N/A',
                 amount: calculationResult.totalWithVat,
                 status: 'Draft',
                 createdAt: new Date().toISOString(),
-                items: [
-                    {
-                        description: `${calculationResult.profile.name} (${selections.width}x${selections.height}mm)`,
-                        quantity: 1,
-                        price: calculationResult.basePrice
-                    },
-                    ...calculationResult.accessoriesBreakdown.map((item:any) => ({
-                        description: item.name,
-                        quantity: item.qty,
-                        price: item.pricePerUnit
-                    }))
-                ]
+                items: calculationResult.accessoriesBreakdown.map((item:any) => ({
+                    description: item.name,
+                    quantity: item.qty,
+                    price: item.pricePerUnit
+                })),
+                invoiceUrl: invoiceResult.data.invoiceUrl, // Add PDF URL
             };
+
+            await addDoc(collection(db, "quotes"), newQuoteData);
             
-            const quoteRef = await addDoc(collection(db, "quotes"), newQuoteData);
-            setInvoiceInfo({ url: result.data.invoiceUrl, id: quoteRef.id });
+            toast({
+                title: "Piedāvājums izveidots!",
+                description: `Piedāvājums ${quoteId} ir veiksmīgi izveidots.`,
+            });
+            router.push('/quotes');
+
         } catch (error) {
-            console.error("Error generating quote/invoice: ", error);
+            console.error("Error creating quote: ", error);
+            toast({
+                variant: "destructive",
+                title: "Kļūda",
+                description: "Neizdevās izveidot piedāvājumu. Lūdzu, mēģiniet vēlreiz.",
+            });
         } finally {
             setIsLoading(false);
         }
@@ -343,7 +355,7 @@ export default function CalculatorPage() {
                         <>
                             <Button variant="outline" onClick={prevStep} disabled={activeStep === 0}><ArrowLeft className="mr-2 h-4 w-4" /> Atpakaļ</Button>
                             {isFinalStep ? (
-                                <Button onClick={handleGenerateQuote} disabled={!calculationResult || isLoading}>
+                                <Button onClick={handleCreateQuote} disabled={!calculationResult || isLoading}>
                                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                     <Send className="mr-2 h-4 w-4" /> Izveidot Piedāvājumu
                                 </Button>
@@ -357,32 +369,8 @@ export default function CalculatorPage() {
                 </CardFooter>
             </Card>
 
-            <Dialog open={isQuoteDialogOpen} onOpenChange={setQuoteDialogOpen}>
-                 <DialogContent>
-                    {invoiceInfo ? (
-                        <>
-                            <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2"><CheckCircle className="text-green-500"/>Piedāvājums izveidots!</DialogTitle>
-                                <DialogDescription>Piedāvājums {invoiceInfo.id} ir sagatavots un pieejams PDF formātā.</DialogDescription>
-                            </DialogHeader>
-                            <div className="py-4 text-center">
-                                <p className="mb-4">Piedāvājuma ID: {invoiceInfo.id}</p>
-                                <Button asChild>
-                                    <a href={invoiceInfo.url} target="_blank" rel="noopener noreferrer"><Download className="mr-2 h-4 w-4"/> Lejupielādēt PDF</a>
-                                </Button>
-                            </div>
-                             <DialogFooter>
-                                <Button onClick={() => { setQuoteDialogOpen(false); setInvoiceInfo(null); }}>Aizvērt</Button>
-                            </DialogFooter>
-                        </>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center p-8">
-                             <Loader2 className="w-12 h-12 mb-4 animate-spin text-primary" />
-                             <p>Notiek piedāvājuma izveide...</p>
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }
+
+    

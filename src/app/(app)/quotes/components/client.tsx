@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -8,7 +9,7 @@ import { CreateQuoteDialog } from './create-quote-dialog';
 import { PlusCircle, Wand2 } from 'lucide-react';
 import type { Quote } from "@/lib/types";
 import { getColumns } from "./columns";
-import { setDoc, doc } from 'firebase/firestore';
+import { addDoc, collection } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
@@ -23,20 +24,18 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     const { toast } = useToast();
 
     const handleAddQuote = async (newQuoteData: Omit<Quote, 'id' | 'status' | 'createdAt'>) => {
-        const quoteId = `Q-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
-        const newQuote: Quote = {
+        const newQuote: Omit<Quote, 'id'> = {
             ...newQuoteData,
-            id: quoteId,
             status: 'Draft',
             createdAt: new Date().toISOString(),
         };
 
         try {
-            await setDoc(doc(db, "quotes", quoteId), newQuote);
-            setQuotes(prevQuotes => [...prevQuotes, newQuote]);
+            const docRef = await addDoc(collection(db, "quotes"), newQuote);
+            setQuotes(prevQuotes => [...prevQuotes, { ...newQuote, id: docRef.id }]);
             toast({
                 title: "Предложение создано",
-                description: `Предложение ${quoteId} было успешно создано.`,
+                description: `Предложение было успешно создано.`,
             });
         } catch (error) {
             console.error("Ошибка создания предложения:", error);
@@ -87,3 +86,5 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     </>
   )
 };
+
+    
