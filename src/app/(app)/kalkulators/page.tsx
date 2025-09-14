@@ -23,11 +23,44 @@ import { AddCustomerDialog } from "../customers/components/add-customer-dialog";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
+
+const LogiIcon = () => (
+    <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="90" height="90" rx="3" fill="#F0F4F8"/>
+        <rect x="10" y="10" width="80" height="80" rx="2" fill="white" stroke="#E2E8F0" strokeWidth="2"/>
+        <rect x="18" y="18" width="64" height="64" fill="#D6E6F2"/>
+        <path d="M50 18L50 82" stroke="white" strokeWidth="2.5"/>
+        <path d="M18 50L82 50" stroke="white" strokeWidth="2.5"/>
+    </svg>
+);
+
+const ArdurvisIcon = () => (
+    <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="90" height="90" rx="3" fill="#F0F4F8"/>
+        <rect x="15" y="10" width="70" height="85" rx="2" fill="white" stroke="#E2E8F0" strokeWidth="2"/>
+        <rect x="23" y="18" width="54" height="20" rx="1.5" fill="#D6E6F2"/>
+        <rect x="23" y="42" width="54" height="20" rx="1.5" fill="#D6E6F2"/>
+        <rect x="23" y="66" width="54" height="20" rx="1.5" fill="#D6E6F2"/>
+        <rect x="75" y="52" width="4" height="10" rx="1.5" fill="#CBD5E0"/>
+    </svg>
+);
+
+const BidamasDurvisIcon = () => (
+    <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="90" height="90" rx="3" fill="#F0F4F8"/>
+        <rect x="5" y="10" width="90" height="85" rx="2" fill="white" stroke="#E2E8F0" strokeWidth="2"/>
+        <rect x="13" y="18" width="38" height="70" fill="#D6E6F2"/>
+        <path d="M50 18L50 88" stroke="white" strokeWidth="2.5"/>
+        <rect x="52" y="18" width="38" height="70" fill="#C0D5E6" fillOpacity="0.8"/>
+    </svg>
+);
+
 const constructionTypes = [
-    { id: 'logi', name: 'Logs', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/09f9f584-3c66-4c38-89f5-7c9c0d16c568.png' },
-    { id: 'durvis', name: 'Ārdurvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/5b84b500-1939-45a6-9f87-008a9f6268f7.png' },
-    { id: 'bidamas', name: 'Bīdāmās durvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/a85b36f1-a1e4-464a-8f55-9a89d3815152.png' },
+    { id: 'logi', name: 'Logs', icon: <LogiIcon /> },
+    { id: 'durvis', name: 'Ārdurvis', icon: <ArdurvisIcon /> },
+    { id: 'bidamas', name: 'Bīdāmās durvis', icon: <BidamasDurvisIcon /> },
 ];
+
 
 const DivisionIcon = ({ type }: { type: string }) => {
     const baseStyle = { stroke: "#9ca3af", strokeWidth: 4, fill: 'none' };
@@ -282,7 +315,7 @@ export default function CalculatorPage() {
 
     const allSteps: Step[] = [
         customerStep,
-        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4 h-48"><Image src={type.imageUrl} alt={type.name} width={80} height={120} className="object-contain" /><p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
+        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4 h-48">{type.icon}<p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
         { title: '2. Profils', description: 'Izvēlieties profilus savai konstrukcijai!', content: <div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex flex-col items-center gap-4"><Image src={profile.imageUrl || `https://picsum.photos/seed/${profile.id}/150/150`} alt={profile.name} width={150} height={150} data-ai-hint="window profile" /><p className="text-xs text-muted-foreground">{profile.description || `Siltuma koeficients Uw=${profile.uw}, Stikla paketes biezums - ${profile.glassThickness} mm, Sistēmas dziļums - ${profile.systemDepth} mm, Kameras - ${profile.chambers}, Blīvējums - ${profile.seals}`}</p></CardContent></Card>))}</div> },
         { title: '3. Dalījuma veids', description: 'Izvēlieties dalījuma veidu savai konstrukcijai!', content: <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">{divisions.map(division => (<Card key={division.id} onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><DivisionIcon type={division.id} /></Card>))}</div> },
         { title: '4. Vēršanās veids', description: 'Izvēlieties vēršanās veidu savai konstrukcijai!', content: (() => { let openingTypes = []; let gridCols = 'grid-cols-2 md:grid-cols-4'; if (selections.division === '1') { openingTypes = singleSashOpeningTypes; } else if (selections.division === '2') { openingTypes = multiSashOpeningTypes; gridCols = 'grid-cols-2 md:grid-cols-3'; } if (openingTypes.length > 0) { return <div className={`grid ${gridCols} gap-4`}>{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="h-40 w-24 flex items-center justify-center"><OpeningIcon type={type.id} /></div><p className="font-semibold text-center text-xs">{type.name}</p></CardContent></Card>))}</div>; } return <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"><p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai noteiktiem dalījuma veidiem.</p><p>Lūdzu, izvēlieties citu dalījuma veidu, piemēram, pirmo vai otro.</p></div>; })() },
@@ -372,11 +405,3 @@ export default function CalculatorPage() {
         </div>
     );
 }
-
-    
-
-    
-
-    
-
-    
