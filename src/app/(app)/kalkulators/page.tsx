@@ -24,9 +24,9 @@ import { useToast } from "@/hooks/use-toast";
 
 // Placeholder data for UI rendering before Firestore data loads
 const constructionTypes = [
-    { id: 'logi', name: 'Logi', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/8070953a-c8b5-4a6c-9a48-18e390c58e77.png', imageHint: "pvc window" },
-    { id: 'durvis', name: 'Durvis', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/0d757d5e-2329-43c9-a5e2-2a5491eb394f.png', imageHint: "pvc door" },
-    { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://storage.googleapis.com/studio-3164842573-e0386.appspot.com/merged/03450953-f027-4c4f-9556-9818816f1b1c.png', imageHint: "balcony door" },
+    { id: 'logi', name: 'Logi', imageUrl: 'https://picsum.photos/seed/window/200/240', imageHint: "pvc window" },
+    { id: 'durvis', name: 'Durvis', imageUrl: 'https://picsum.photos/seed/door/200/240', imageHint: "pvc door" },
+    { id: 'balkona', name: 'Balkona bloks', imageUrl: 'https://picsum.photos/seed/balcony/200/240', imageHint: "balcony door" },
 ];
 
 const DivisionIcon = ({ type }: { type: string }) => {
@@ -282,7 +282,7 @@ export default function CalculatorPage() {
 
     const allSteps: Step[] = [
         customerStep,
-        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><Image src={type.imageUrl} alt={type.name} width={100} height={120} data-ai-hint={type.imageHint} /><p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
+        { title: '1. PVC Konstrukcija', description: 'Izvēlies nepieciešamās PVC konstrukcijas veidu un sāc montēt!', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><Image src={type.imageUrl} alt={type.name} width={200} height={240} data-ai-hint={type.imageHint} /><p className="font-semibold text-center">{type.name}</p></CardContent></Card>))}</div> },
         { title: '2. Profils', description: 'Izvēlieties profilus savai konstrukcijai!', content: <div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex flex-col items-center gap-4"><Image src={profile.imageUrl || `https://picsum.photos/seed/${profile.id}/150/150`} alt={profile.name} width={150} height={150} data-ai-hint="window profile" /><p className="text-xs text-muted-foreground">{profile.description || `Siltuma koeficients Uw=${profile.uw}, Stikla paketes biezums - ${profile.glassThickness} mm, Sistēmas dziļums - ${profile.systemDepth} mm, Kameras - ${profile.chambers}, Blīvējums - ${profile.seals}`}</p></CardContent></Card>))}</div> },
         { title: '3. Dalījuma veids', description: 'Izvēlieties dalījuma veidu savai konstrukcijai!', content: <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">{divisions.map(division => (<Card key={division.id} onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} className={`cursor-pointer transition-all flex items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><DivisionIcon type={division.id} /></Card>))}</div> },
         { title: '4. Vēršanās veids', description: 'Izvēlieties vēršanās veidu savai konstrukcijai!', content: (() => { let openingTypes = []; let gridCols = 'grid-cols-2 md:grid-cols-4'; if (selections.division === '1') { openingTypes = singleSashOpeningTypes; } else if (selections.division === '2') { openingTypes = multiSashOpeningTypes; gridCols = 'grid-cols-2 md:grid-cols-3'; } if (openingTypes.length > 0) { return <div className={`grid ${gridCols} gap-4`}>{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="h-40 w-24 flex items-center justify-center"><OpeningIcon type={type.id} /></div><p className="font-semibold text-center text-xs">{type.name}</p></CardContent></Card>))}</div>; } return <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"><p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai noteiktiem dalījuma veidiem.</p><p>Lūdzu, izvēlieties citu dalījuma veidu, piemēram, pirmo vai otro.</p></div>; })() },
@@ -372,5 +372,7 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
+    
 
     
