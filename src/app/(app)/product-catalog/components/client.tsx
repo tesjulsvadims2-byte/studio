@@ -1,7 +1,20 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  SortingState,
+  ColumnFiltersState,
+  getFilteredRowModel,
+  RowSelectionState
+} from "@tanstack/react-table";
+
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, writeBatch } from "firebase/firestore";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
 import { db, app } from "@/lib/firebase";
@@ -11,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DataTable } from "@/components/shared/data-table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle, Trash2 } from "lucide-react";
 import { getProfileColumns, getGlassPackageColumns, getAccessoryColumns } from "./columns";
 import type { Profile, GlassPackage, Accessory } from "../types";
@@ -19,8 +32,8 @@ import { CrudDialog } from "./crud-dialog";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import Image from "next/image";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { DataTablePagination } from "@/components/shared/data-table-pagination";
 
-// Define types for calculator settings
 type OpeningType = { id: string; name: string; imageUrl: string; };
 type DivisionType = { id: string; name: string; imageUrl: string; openings: OpeningType[]; };
 type ConstructionType = { id: string; name: string; imageUrl: string; divisions: DivisionType[]; };
@@ -41,6 +54,141 @@ const initialCalculatorSettings: ConstructionType[] = [
   { id: 'bidamas', name: 'Bīdāmās durvis', imageUrl: '', divisions: [] }
 ];
 
+
+interface DataTableTabProps<TData, TValue> {
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+  title: string;
+  onAdd: () => void;
+  isAdmin: boolean;
+  onBulkDelete: (selectedIds: string[]) => void;
+  searchKey?: string;
+}
+
+function DataTableComponent<TData, TValue>({
+  columns,
+  data,
+  title,
+  onAdd,
+  isAdmin,
+  onBulkDelete,
+  searchKey = "name",
+}: DataTableTabProps<TData, TValue>) {
+    const [sorting, setSorting] = React.useState<SortingState>([]);
+    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+    const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
+
+    const table = useReactTable({
+        data,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        onSortingChange: setSorting,
+        getSortedRowModel: getSortedRowModel(),
+        onColumnFiltersChange: setColumnFilters,
+        getFilteredRowModel: getFilteredRowModel(),
+        onRowSelectionChange: setRowSelection,
+        state: {
+            sorting,
+            columnFilters,
+            rowSelection,
+        },
+        getRowId: (row: any) => row.id,
+    });
+    
+    const selectedIds = Object.keys(rowSelection);
+    const isDeleteButtonVisible = selectedIds.length > 0;
+
+    return (
+        <div className="space-y-4">
+            <div className="flex items-center justify-between">
+                 <div className="flex items-center gap-4">
+                    <h3 className="text-xl font-bold">{title}</h3>
+                    <Input
+                        placeholder="Meklēt pēc nosaukuma..."
+                        value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ""}
+                        onChange={(event) =>
+                        table.getColumn(searchKey)?.setFilterValue(event.target.value)
+                        }
+                        className="h-9 w-full lg:w-64"
+                    />
+                </div>
+                <div className="flex items-center gap-2">
+                    {isDeleteButtonVisible && isAdmin && (
+                        <Button
+                        variant="destructive"
+                        onClick={() => {
+                            onBulkDelete(selectedIds);
+                            setRowSelection({});
+                        }}
+                        >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Dzēst Atlasītos ({selectedIds.length})
+                        </Button>
+                    )}
+                    {isAdmin && (
+                    <Button onClick={onAdd}>
+                        <PlusCircle className="mr-2 h-4 w-4" /> Pievienot
+                    </Button>
+                    )}
+                </div>
+            </div>
+             <div className="rounded-md border">
+                <Table>
+                <TableHeader>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => {
+                        return (
+                            <TableHead key={header.id}>
+                            {header.isPlaceholder
+                                ? null
+                                : flexRender(
+                                    header.column.columnDef.header,
+                                    header.getContext()
+                                )}
+                            </TableHead>
+                        );
+                        })}
+                    </TableRow>
+                    ))}
+                </TableHeader>
+                <TableBody>
+                    {table.getRowModel().rows?.length ? (
+                    table.getRowModel().rows.map((row) => (
+                        <TableRow
+                        key={row.id}
+                        data-state={row.getIsSelected() && "selected"}
+                        >
+                        {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>
+                            {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                            )}
+                            </TableCell>
+                        ))}
+                        </TableRow>
+                    ))
+                    ) : (
+                    <TableRow>
+                        <TableCell
+                        colSpan={columns.length}
+                        className="h-24 text-center"
+                        >
+                        Nav rezultātu.
+                        </TableCell>
+                    </TableRow>
+                    )}
+                </TableBody>
+                </Table>
+            </div>
+            <DataTablePagination table={table} />
+        </div>
+    )
+}
+
+
 export const CatalogClient: React.FC<CatalogClientProps> = ({
   profiles: initialProfiles,
   glassPackages: initialGlassPackages,
@@ -56,9 +204,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   
   const [dialogState, setDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
   const [deleteDialogState, setDeleteDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
-
-  const [rowSelection, setRowSelection] = useState({});
-
+  
   const [calculatorSettings, setCalculatorSettings] = useState<ConstructionType[]>([]);
   const [newItemName, setNewItemName] = useState('');
   const [editingPath, setEditingPath] = useState<string[] | null>(null);
@@ -274,8 +420,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     setDeleteDialogState({ isOpen: false, type: null, data: null });
   };
 
-  const handleBulkDelete = async (type: 'profile' | 'glassPackage' | 'accessory') => {
-    const selectedIds = Object.keys(rowSelection);
+  const handleBulkDelete = async (type: 'profile' | 'glassPackage' | 'accessory', selectedIds: string[]) => {
     if (!isAdmin || selectedIds.length === 0) return;
 
     if (!confirm(`Vai tiešām vēlaties dzēst ${selectedIds.length} atlasītos vienumus?`)) return;
@@ -308,7 +453,6 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         toast({ title: 'Veiksmīgi dzēsts!', description: `${selectedIds.length} vienumi ir dzēsti.` });
         
         stateSetter((prev: any[]) => prev.filter(p => !selectedIds.includes(p.id)));
-        setRowSelection({});
     } catch (error: any) {
         toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās dzēst vienumus: ${error.message}` });
     }
@@ -338,12 +482,17 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     }
   };
 
- const columnProps = (type: 'profile' | 'glassPackage' | 'accessory') => ({ 
+  const columnProps = (type: 'profile' | 'glassPackage' | 'accessory') => ({ 
     onEdit: (item: any) => setDialogState({ isOpen: true, type, data: item }),
     onDelete: (item: any) => setDeleteDialogState({ isOpen: true, type, data: item }),
     onToggleActive: handleToggleActive, 
     isAdmin 
   });
+  
+  const profileColumns = useMemo(() => getProfileColumns(columnProps('profile')), [profiles, isAdmin]);
+  const glassPackageColumns = useMemo(() => getGlassPackageColumns(columnProps('glassPackage')), [glassPackages, isAdmin]);
+  const accessoryColumns = useMemo(() => getAccessoryColumns(columnProps('accessory')), [accessories, isAdmin]);
+
 
   return (
     <>
@@ -360,39 +509,33 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         </TabsList>
       
         <TabsContent value="profiles">
-          <DataTable 
-            columns={getProfileColumns(columnProps('profile'))} 
+          <DataTableComponent
+            columns={profileColumns} 
             data={profiles} 
             title="Profili" 
             onAdd={() => setDialogState({ isOpen: true, type: 'profile', data: null })} 
             isAdmin={isAdmin} 
-            rowSelection={rowSelection} 
-            setRowSelection={setRowSelection} 
-            onBulkDelete={() => handleBulkDelete('profile')}
+            onBulkDelete={(ids) => handleBulkDelete('profile', ids)}
           />
         </TabsContent>
         <TabsContent value="glassPackages">
-          <DataTable 
-            columns={getGlassPackageColumns(columnProps('glassPackage'))} 
+          <DataTableComponent
+            columns={glassPackageColumns} 
             data={glassPackages} 
             title="Stikla Paketes" 
             onAdd={() => setDialogState({ isOpen: true, type: 'glassPackage', data: null })} 
             isAdmin={isAdmin} 
-            rowSelection={rowSelection} 
-            setRowSelection={setRowSelection} 
-            onBulkDelete={() => handleBulkDelete('glassPackage')}
+            onBulkDelete={(ids) => handleBulkDelete('glassPackage', ids)}
           />
         </TabsContent>
         <TabsContent value="accessories">
-          <DataTable 
-            columns={getAccessoryColumns(columnProps('accessory'))} 
+          <DataTableComponent 
+            columns={accessoryColumns} 
             data={accessories} 
             title="Aprīkojums" 
             onAdd={() => setDialogState({ isOpen: true, type: 'accessory', data: null })} 
             isAdmin={isAdmin} 
-            rowSelection={rowSelection} 
-            setRowSelection={setRowSelection} 
-            onBulkDelete={() => handleBulkDelete('accessory')}
+            onBulkDelete={(ids) => handleBulkDelete('accessory', ids)}
           />
         </TabsContent>
 
