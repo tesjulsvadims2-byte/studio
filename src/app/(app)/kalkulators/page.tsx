@@ -73,13 +73,12 @@ const OpeningIcon = ({ type }: { type: string }) => {
     return null;
 }
 
-const singleSashOpeningTypes = [ { id: 'neatverams', name: 'Neatverams' }, { id: 'atverams', name: 'Atverams' }, { id: 'verams', name: 'Verams no augšas' }, { id: 'atverams-verams', name: 'Atverams / Verams' }, ];
-const multiSashOpeningTypes = [ { id: 'neatverams_neatverams', name: 'Augšā Fiksēts / Apakšā Fiksēts' }, { id: 'neatverams_atverams-verams', name: 'Augšā Fiksēts / Apakšā Atv./Verams' }, { id: 'verams_neatverams', name: 'Augšā Verams / Apakšā Fiksēts' }, { id: 'verams_atverams-verams', name: 'Augšā Verams / Apakšā Atv./Verams' }, { id: 'atverams-verams_neatverams', name: 'Augšā Atv./Verams / Apakšā Fiksēts' }, { id: 'atverams-verams_atverams-verams', name: 'Augšā Atv./Verams / Apakšā Atv./Verams' }, ];
 const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'antracits', name: 'Antracīts', colorCode: '#383E42' }, { id: 'zelta-ozols', name: 'Zelta Ozols', colorCode: '#B8860B' }, { id: 'rieksts', name: 'Rieksts', colorCode: '#6F4E37' }, ];
 
 type Step = { title: string; description: string; content: React.ReactNode; };
 type ConstructionTypeWithImage = typeof initialConstructionTypes[0];
-type DivisionType = { id: string; name: string; imageUrl?: string };
+type OpeningType = { id: string; name: string; imageUrl: string; };
+type DivisionType = { id: string; name: string; imageUrl?: string; openings?: OpeningType[] };
 
 export default function CalculatorPage() {
     const router = useRouter();
@@ -95,6 +94,7 @@ export default function CalculatorPage() {
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
     const [constructionTypes, setConstructionTypes] = useState<ConstructionTypeWithImage[]>(initialConstructionTypes);
     const [divisions, setDivisions] = useState<DivisionType[]>([]);
+    const [openingTypes, setOpeningTypes] = useState<OpeningType[]>([]);
 
 
     useEffect(() => {
@@ -163,6 +163,11 @@ export default function CalculatorPage() {
     const handleSelect = (key: string, value: any) => {
         setSelections(prev => ({ ...prev, [key]: value }));
         setCalculationResult(null); // Reset calculation on selection change
+        if (key === 'division') {
+            const selectedDivision = divisions.find(d => d.id === value);
+            setOpeningTypes(selectedDivision?.openings || []);
+            handleSelect('openingType', null);
+        }
     };
     const handleAccessoryToggle = (id: string, checked: boolean) => {
         setSelections(prev => ({ ...prev, accessories: { ...prev.accessories, [id]: checked } }));
@@ -263,12 +268,8 @@ export default function CalculatorPage() {
     const getSummary = () => {
         const selectedConstruction = constructionTypes.find(c => c.id === selections.constructionType)?.name || 'N/A';
         const selectedProfile = profiles.find(p => p.id === selections.profile)?.name || 'N/A';
-        const selectedDivision = selections.division ? `Tips ${selections.division}` : 'N/A';
-        let selectedOpening = 'N/A';
-        if (selections.openingType) {
-            const openingTypes = [...singleSashOpeningTypes, ...multiSashOpeningTypes];
-            selectedOpening = openingTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
-        }
+        const selectedDivision = divisions.find(d => d.id === selections.division)?.name || 'N/A';
+        const selectedOpening = openingTypes.find(o => o.id === selections.openingType)?.name || 'N/A';
         const selectedColor = colors.find(c => c.id === selections.color)?.name || 'N/A';
         const selectedGlass = glassPackages.find(g => g.id === selections.glassPackage)?.name || 'N/A';
         const selectedAccessories = accessories
@@ -392,7 +393,7 @@ export default function CalculatorPage() {
                     {divisions.map(division => (
                         <Card 
                             key={division.id} 
-                            onClick={() => { handleSelect('division', division.id); handleSelect('openingType', null); }} 
+                            onClick={() => { handleSelect('division', division.id); }} 
                             className={`cursor-pointer transition-all flex flex-col items-center justify-center p-2 min-h-[120px] ${selections.division === division.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
                         >
                              {division.imageUrl ? (
@@ -406,7 +407,34 @@ export default function CalculatorPage() {
                 </div>
             ) 
         },
-        { title: '4. Vēršanās veids', description: 'Izvēlieties vēršanās veidu savai konstrukcijai!', content: (() => { let openingTypes = []; let gridCols = 'grid-cols-2 md:grid-cols-4'; if (selections.division === '1') { openingTypes = singleSashOpeningTypes; } else if (selections.division === '2') { openingTypes = multiSashOpeningTypes; gridCols = 'grid-cols-2 md:grid-cols-3'; } if (openingTypes.length > 0) { return <div className={`grid ${gridCols} gap-4`}>{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="h-40 w-24 flex items-center justify-center"><OpeningIcon type={type.id} /></div><p className="font-semibold text-center text-xs">{type.name}</p></CardContent></Card>))}</div>; } return <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"><p className="text-lg font-semibold">Vēršanās veida izvēle šobrīd ir pieejama tikai noteiktiem dalījuma veidiem.</p><p>Lūdzu, izvēlieties citu dalījuma veidu, piemēram, pirmo vai otro.</p></div>; })() },
+        { 
+            title: '4. Vēršanās veids', 
+            description: 'Izvēlieties vēršanās veidu savai konstrukcijai!', 
+            content: (() => { 
+                if (openingTypes.length > 0) { 
+                    return <div className={`grid grid-cols-2 md:grid-cols-4 gap-4`}>
+                        {openingTypes.map(type => (
+                            <Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}>
+                                <CardContent className="p-4 flex flex-col items-center justify-center gap-4">
+                                    <div className="h-40 w-full flex items-center justify-center">
+                                        {type.imageUrl ? (
+                                             <Image src={type.imageUrl} alt={type.name} width={150} height={150} className="object-contain" />
+                                        ) : (
+                                            <OpeningIcon type={type.id} />
+                                        )}
+                                    </div>
+                                    <p className="font-semibold text-center text-xs">{type.name}</p>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>;
+                } 
+                return <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center">
+                    <p className="text-lg font-semibold">Vēršanās veida izvēle šim dalījumam nav nokonfigurēta.</p>
+                    <p>Lūdzu, dodieties uz Produktu katalogu, lai pievienotu vēršanās veidus.</p>
+                </div>;
+            })() 
+        },
         { title: '5. Izmēri', description: 'Ievadiet nepieciešamos izmērus milimetros (mm).', content: <div className="flex justify-center items-center gap-8 p-8"><div className="flex flex-col gap-4 items-center"><Label htmlFor="width" className="text-lg font-semibold">Platums (mm)</Label><div className="flex items-center gap-2"><Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width - 50)}><Minus/></Button><Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} className="w-32 text-center text-xl font-bold" min={500} step={50} /><Button variant="outline" size="icon" onClick={() => handleDimensionChange('width', selections.width + 50)}><Plus/></Button></div></div><div className="flex flex-col gap-4 items-center"><Label htmlFor="height" className="text-lg font-semibold">Augstums (mm)</Label><div className="flex items-center gap-2"><Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height - 50)}><Minus/></Button><Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} className="w-32 text-center text-xl font-bold" min={500} step={50} /><Button variant="outline" size="icon" onClick={() => handleDimensionChange('height', selections.height + 50)}><Plus/></Button></div></div></div> },
         { title: '6. Krāsa', description: 'Izvēlieties krāsu savai konstrukcijai.', content: <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('color', color.id)} className={`cursor-pointer transition-all ${selections.color === color.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-4"><div className="w-24 h-24 rounded-full border-4" style={{ backgroundColor: color.colorCode, borderColor: selections.color === color.id ? 'hsl(var(--primary))' : color.colorCode }}></div><p className="font-semibold text-center">{color.name}</p></CardContent></Card>))}</div> },
         { title: '7. Stikla pakete', description: 'Izvēlieties stikla paketi ar atbilstošu siltuma un skaņas izolāciju.', content: <div className="grid grid-cols-1 md:grid-cols-3 gap-6">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all flex flex-col ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'border-border'}`}><CardHeader><CardTitle>{pkg.name}</CardTitle><CardDescription>{pkg.description}</CardDescription></CardHeader><CardContent className="flex-grow flex items-center justify-center"><p className="text-2xl font-bold text-primary">{pkg.extraPricePerM2 > 0 ? `+${pkg.extraPricePerM2.toFixed(2)} €/m²` : 'Iekļauts'}</p></CardContent></Card>))}</div> },
@@ -421,16 +449,12 @@ export default function CalculatorPage() {
 
     const nextStep = () => {
         if (!selections.customerId) return;
-        if (currentStep === 2 && selections.division !== '1' && selections.division !== '2') {
-             setCurrentStep(currentStep + 2);
-        } else if (currentStep < steps.length - 1) {
+        if (currentStep < steps.length - 1) {
             setCurrentStep(currentStep + 1);
         }
     };
     const prevStep = () => {
-        if (currentStep === 4 && selections.division !== '1' && selections.division !== '2') {
-            setCurrentStep(currentStep - 2);
-        } else if (currentStep > 0) {
+        if (currentStep > 0) {
             setCurrentStep(currentStep - 1);
         }
     };
