@@ -9,10 +9,10 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  SortingState,
-  ColumnFiltersState,
+  type SortingState,
+  type ColumnFiltersState,
   getFilteredRowModel,
-  RowSelectionState
+  type RowSelectionState
 } from "@tanstack/react-table";
 
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, writeBatch } from "firebase/firestore";
@@ -74,9 +74,9 @@ function DataTableComponent<TData, TValue>({
   onBulkDelete,
   searchKey = "name",
 }: DataTableTabProps<TData, TValue>) {
-    const [sorting, setSorting] = React.useState<SortingState>([]);
-    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-    const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
+    const [sorting, setSorting] = useState<SortingState>([]);
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+    const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
     const table = useReactTable({
         data,
