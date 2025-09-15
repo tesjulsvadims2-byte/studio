@@ -501,7 +501,7 @@ export default function CalculatorPage() {
                         </div>
                     </div>
                     <div className="relative flex items-center justify-center h-full min-h-[400px] p-8">
-                        <div className="absolute top-0 w-64 h-auto text-center">
+                        <div style={{width: '256px', top: 0, position: 'absolute' }} className="text-center">
                             <div className="flex justify-center items-center gap-2">
                                 <span>&#x25C0;</span>
                                 <div className="flex-grow border-b border-dashed border-muted-foreground"></div>
@@ -512,7 +512,7 @@ export default function CalculatorPage() {
                             </div>
                         </div>
 
-                        <div className="absolute left-0 h-96 w-auto text-center -translate-x-full top-1/2 -translate-y-1/2">
+                        <div style={{height: '384px', left: 0, position: 'absolute'}} className="text-center -translate-x-full top-1/2 -translate-y-1/2">
                             <div className="flex flex-col justify-center items-center h-full gap-2">
                                 <span>&#x25B2;</span>
                                 <div className="flex-grow border-l border-dashed border-muted-foreground"></div>
