@@ -237,7 +237,10 @@ export default function Calculator2Page() {
                                         <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} />
                                     </div>
                                 </div>
-                                <div className="relative flex items-center justify-center w-full h-full pr-24">
+                                <div className="relative flex items-center justify-center w-full h-full pr-32">
+                                    <div className="absolute top-0 right-0 bg-red-100 p-2 text-xs">
+                                      Division: {selectedDivision?.name} | Type: {selectedDivision?.type}
+                                    </div>
                                     <div className="relative" style={{ width: 150, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
@@ -263,32 +266,39 @@ export default function Calculator2Page() {
                                         <div className="w-full h-full">
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
-                                        
+
                                         {/* Sash Height Inputs */}
-                                        {selectedDivision?.type === 'horizontal' && (
-                                          <div className="absolute left-[110%] top-0 h-full flex flex-col justify-around">
-                                            <div className="space-y-1">
-                                              <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
-                                              <Input
-                                                id="sash2-height"
-                                                type="number"
-                                                value={sash2Height}
-                                                readOnly
-                                                className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
-                                              />
-                                            </div>
-                                            <div className="space-y-1">
-                                              <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
-                                              <Input
-                                                id="sash1-height"
-                                                type="number"
-                                                value={selections.sash1Height}
-                                                onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
-                                                min={300}
-                                                max={selections.height - 300}
-                                                className="w-20 text-center h-8 bg-green-100/50"
-                                              />
-                                            </div>
+                                        {selectedDivision && (
+                                          <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
+                                            <div className="text-xs text-center mb-2">Sash Controls</div>
+                                            {selectedDivision.name.includes('Horizontāli') ? (
+                                              <>
+                                                <div className="space-y-1">
+                                                  <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
+                                                  <Input
+                                                    id="sash2-height"
+                                                    type="number"
+                                                    value={sash2Height}
+                                                    readOnly
+                                                    className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
+                                                  />
+                                                </div>
+                                                <div className="space-y-1">
+                                                  <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
+                                                  <Input
+                                                    id="sash1-height"
+                                                    type="number"
+                                                    value={selections.sash1Height}
+                                                    onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
+                                                    min={300}
+                                                    max={selections.height - 300}
+                                                    className="w-20 text-center h-8 bg-green-100/50"
+                                                  />
+                                                </div>
+                                              </>
+                                            ) : (
+                                              <div className="text-xs text-gray-500">No sash controls for this type</div>
+                                            )}
                                           </div>
                                         )}
                                         
@@ -336,3 +346,5 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
