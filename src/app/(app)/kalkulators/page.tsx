@@ -186,7 +186,7 @@ export default function CalculatorPage() {
     const handleDimensionChange = (key: 'width' | 'height', value: number) => {
         if (value >= 300) {
             handleSelect(key, value);
-            if (key === 'height' && selectedDivisionInfo?.id === '2') {
+            if (key === 'height' && selectedDivisionInfo?.id === '2.1') {
                 // Keep sash1Height, recalculate sash2Height
                 const newSash1Height = selections.sash1Height > value ? value : selections.sash1Height;
                 setSelections(prev => ({ ...prev, height: value, sash1Height: newSash1Height }));
@@ -482,7 +482,7 @@ export default function CalculatorPage() {
                             <Label htmlFor="windowCount" className="text-base font-semibold">Logu skaits</Label>
                             <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
                         </div>
-                         {selectedDivisionInfo?.id === '2' && (
+                         {selectedDivisionInfo?.id === '2.1' && (
                             <div className="border-t pt-4 mt-4">
                                 <h4 className="text-base font-semibold mb-2">Sekciju augstumi</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -499,47 +499,35 @@ export default function CalculatorPage() {
                          )}
                     </div>
                     <div className="relative flex items-center justify-center h-full min-h-[400px] p-8">
-                        <div className="relative w-64 h-96">
-                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center w-full">
-                                <div className="flex justify-between w-full text-muted-foreground px-1">
-                                    <span>&#x25C0;</span>
-                                    <span>&#x25B6;</span>
-                                </div>
-                                <div className="flex-grow border-b border-dashed border-muted-foreground w-full -mt-2"></div>
-                                <div className="bg-slate-700 text-white text-xs font-semibold px-3 py-1 rounded -mt-2.5">
-                                    {selections.width} mm
-                                </div>
+                        <div className="absolute top-0 w-64 h-auto text-center">
+                            <div className="flex justify-center items-center gap-2">
+                                <span>&#x25C0;</span>
+                                <div className="flex-grow border-b border-dashed border-muted-foreground"></div>
+                                <span>&#x25B6;</span>
                             </div>
+                            <div className="bg-slate-700 text-white text-xs font-semibold px-3 py-1 rounded inline-block -mt-3">
+                                {selections.width} mm
+                            </div>
+                        </div>
 
-                            <div className="absolute -left-8 top-1/2 -translate-y-1/2 flex items-center h-full">
-                                <div className="flex flex-col justify-between h-full text-muted-foreground py-1">
-                                    <span>&#x25B2;</span>
-                                    <span>&#x25BC;</span>
-                                </div>
-                                <div className="flex-grow border-r border-dashed border-muted-foreground h-full -ml-2"></div>
-                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-1 rounded -ml-2.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
-                                    {selections.height} mm
-                                </div>
+                        <div className="absolute left-0 h-96 w-auto text-center -translate-x-full top-1/2 -translate-y-1/2">
+                            <div className="flex flex-col justify-center items-center h-full gap-2">
+                                <span>&#x25B2;</span>
+                                <div className="flex-grow border-l border-dashed border-muted-foreground"></div>
+                                <span>&#x25BC;</span>
                             </div>
-                            
-                            <div className="relative w-full h-full">
-                                <Image 
-                                    src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
-                                    alt="Window Visualization"
-                                    fill
-                                    className="object-contain border-2 border-slate-300 rounded-md"
-                                />
-                                {selectedDivisionInfo?.id === '2' && (
-                                    <>
-                                        <div className="absolute top-0 right-[-60px] text-xs bg-white/70 p-1 rounded border">
-                                            {selections.height - selections.sash1Height}
-                                        </div>
-                                        <div className="absolute bottom-0 right-[-60px] text-xs bg-white/70 p-1 rounded border">
-                                            {selections.sash1Height}
-                                        </div>
-                                    </>
-                                )}
+                            <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-1 rounded inline-block -ml-3" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+                                {selections.height} mm
                             </div>
+                        </div>
+                        
+                        <div className="relative w-64 h-96">
+                            <Image 
+                                src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
+                                alt="Window Visualization"
+                                fill
+                                className="object-contain border-2 border-slate-300 rounded-md"
+                            />
                         </div>
                         
                         {(selectedDivisionInfo?.divisionCount || 0) > 1 && (
@@ -639,4 +627,3 @@ export default function CalculatorPage() {
         </div>
     );
 }
-
