@@ -477,11 +477,7 @@ export default function CalculatorPage() {
                             <p className="text-sm text-muted-foreground mt-1">{selections.height}mm = {(selections.height / 10).toFixed(1)}cm = {(selections.height / 1000).toFixed(2)}m</p>
                             <p className="text-xs text-muted-foreground mt-2">Pieejamo izmēru diapazons: 300 mm - 3000 mm</p>
                         </div>
-                        <p className="text-sm text-muted-foreground font-semibold">Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p>
-                        <div>
-                            <Label htmlFor="windowCount" className="text-base font-semibold">Logu skaits</Label>
-                            <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
-                        </div>
+                        
                          {selections.division === '2.1' && (
                             <div className="border-t pt-4 mt-4">
                                 <h4 className="text-base font-semibold mb-2">Sekciju augstumi</h4>
@@ -497,6 +493,12 @@ export default function CalculatorPage() {
                                 </div>
                             </div>
                          )}
+
+                        <p className="text-sm text-muted-foreground font-semibold">Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p>
+                        <div>
+                            <Label htmlFor="windowCount" className="text-base font-semibold">Logu skaits</Label>
+                            <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
+                        </div>
                     </div>
                     <div className="relative flex items-center justify-center h-full min-h-[400px] p-8">
                         <div className="absolute top-0 w-64 h-auto text-center">
