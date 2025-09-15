@@ -167,7 +167,7 @@ export default function Calculator2Page() {
         if (value >= 300) {
             newSelections[key] = value;
             if (key === 'height' && selectedDivision?.name.includes('Horizontāli')) {
-                const sash1Ratio = newSelections.sash1Height / selections.height;
+                const sash1Ratio = selections.sash1Height / selections.height;
                 newSelections.sash1Height = Math.round(value * sash1Ratio);
             }
             setSelections(newSelections);
@@ -217,9 +217,9 @@ export default function Calculator2Page() {
                         <Card id="step-4"><AccordionItem value="step-4" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>4. Vēršanās veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 min-h-[220px]"><div className="relative w-full h-40 flex-shrink-0">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} layout="fill" className="object-contain" />}</div><p className="font-semibold text-center text-sm">{type.name}</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         
                         <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[400px]">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[450px]">
                                 <div className="space-y-6">
-                                    <div className="font-mono text-xs text-red-500">DEBUG: Selected Division ID: {selections.division || 'None'}</div>
+                                    <div className="font-mono text-xs text-red-500">DEBUG: Selected Division Name: {selectedDivision?.name || 'None'}</div>
                                     <div>
                                         <Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label>
                                         <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={1600} step={10} className="bg-green-100/50" />
@@ -322,5 +322,4 @@ export default function Calculator2Page() {
     );
 }
 
-    
     
