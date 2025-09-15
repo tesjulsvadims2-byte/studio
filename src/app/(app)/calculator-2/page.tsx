@@ -176,12 +176,12 @@ export default function Calculator2Page() {
     const sash2Height = selections.height - selections.sash1Height;
 
     const handleSashHeightChange = (value: number) => {
-        const minSashHeight = 300; // Minimum sash height
-        const totalHeight = selections.height;
-        
-        if (value >= minSashHeight && value <= totalHeight - minSashHeight) {
-            setSelections(prev => ({...prev, sash1Height: value}));
-        }
+      const minSashHeight = 300; // Minimum sash height
+      const totalHeight = selections.height;
+      
+      if (value >= minSashHeight && value <= totalHeight - minSashHeight) {
+        setSelections(prev => ({...prev, sash1Height: value}));
+      }
     }
 
     const steps = [
@@ -237,6 +237,10 @@ export default function Calculator2Page() {
                                     </div>
                                 </div>
                                 <div className="relative flex items-center justify-center w-full h-full pr-32">
+                                    <div className="absolute top-0 right-0 bg-red-100 p-2 text-xs font-mono rounded-md">
+                                        <p>Selected Division ID: {JSON.stringify(selections.division)}</p>
+                                        <p>Selected Division Name: {selectedDivision?.name || 'None'}</p>
+                                    </div>
                                     <div className="relative" style={{ width: 150, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
@@ -263,33 +267,29 @@ export default function Calculator2Page() {
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
 
-                                        {/* Sash Height Inputs */}
-                                        {selections.division === '2.1' && (
-                                          <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
-                                                <div className="space-y-1">
-                                                  <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
-                                                  <Input
+                                        {/* Sash Height Inputs - UNCONDITIONAL FOR DEBUGGING */}
+                                        <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
+                                            <div className="space-y-1">
+                                                <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
+                                                <Input
                                                     id="sash2-height"
                                                     type="number"
                                                     value={sash2Height}
                                                     readOnly
                                                     className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
-                                                  />
-                                                </div>
-                                                <div className="space-y-1">
-                                                  <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
-                                                  <Input
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
+                                                <Input
                                                     id="sash1-height"
                                                     type="number"
                                                     value={selections.sash1Height}
                                                     onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
-                                                    min={300}
-                                                    max={selections.height - 300}
                                                     className="w-20 text-center h-8 bg-green-100/50"
-                                                  />
-                                                </div>
-                                          </div>
-                                        )}
+                                                />
+                                            </div>
+                                        </div>
                                         
                                         {/* Width Input */}
                                         <div className="absolute bottom-[-50px] left-1/2 -translate-x-1/2">
