@@ -24,7 +24,7 @@ export default function Calculator2Page() {
     const { toast } = useToast();
     const [activeStep, setActiveStep] = useState("step-1");
     const [selections, setSelections] = useState<Record<string, any>>({ 
-        customerId: null, width: 1200, height: 1500, windowCount: 1, sash1Height: 750,
+        customerId: null, width: 300, height: 300, windowCount: 1, sash1Height: 100,
     });
     
     const [customers, setCustomers] = useState<Customer[]>([]);
@@ -135,7 +135,7 @@ export default function Calculator2Page() {
                 totalAmount: totalPrice,
                 status: "Draft",
                 createdAt: serverTimestamp(),
-                quoteNumber: `Q-${Date.now()}` // simplified quote number
+                quoteNumber: `Q-${Date.now()}`
             };
 
             await addDoc(collection(db, "quotes"), quoteData);
@@ -158,12 +158,26 @@ export default function Calculator2Page() {
         setCustomers(prev => [...prev, newCustomerWithId]);
         handleSelect('customerId', newCustomerWithId.id);
     };
+
     const handleDimensionChange = (key: 'width' | 'height', value: number) => {
-        if (value >= 300) setSelections(prev => ({...prev, [key]: value}));
+        const newSelections = { ...selections };
+        if (value >= 300) {
+            newSelections[key] = value;
+            if (key === 'height' && newSelections.division === '2.1') {
+                const sash1Ratio = newSelections.sash1Height / selections.height;
+                newSelections.sash1Height = Math.round(value * sash1Ratio);
+            }
+            setSelections(newSelections);
+        }
     };
+    
     const sash2Height = selections.height - selections.sash1Height;
+
     const handleSashHeightChange = (value: number) => {
-        if (value > 0 && value < selections.height) setSelections(prev => ({...prev, sash1Height: value}));
+        const totalHeight = selections.height;
+        if (value > 0 && value < totalHeight) {
+            setSelections(prev => ({...prev, sash1Height: value}));
+        }
     }
 
     const steps = [
@@ -194,14 +208,60 @@ export default function Calculator2Page() {
                     </Card>
                 ) : (
                     <Accordion type="multiple" className="w-full space-y-4" defaultValue={steps.map(s => s.id)}>
-                        <Card id="step-1"><AccordionItem value="step-1" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>1. PVC Konstrukcija</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-40">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={80} height={80} className="object-contain" />}{type.name}</CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-1"><AccordionItem value="step-1" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>1. PVC Konstrukcija</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 min-h-[220px]"><div className="relative w-full h-36 flex-shrink-0">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} layout="fill" className="object-contain" />}</div><p className="font-semibold text-center text-sm mt-2">{type.name}</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         <Card id="step-2"><AccordionItem value="step-2" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>2. Profils</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all flex flex-col ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex-grow flex flex-col items-center gap-4">{profile.imageUrl && <Image src={profile.imageUrl} alt={profile.name} width={150} height={150} className="object-contain"/>}<div className="text-xs text-muted-foreground space-y-1 text-center mt-2 w-full"><p>Iebūves dziļums - {profile.depth} mm</p><p>Kameru skaits - {profile.chambers}</p><p>Blīvgumijas - {profile.seals}</p><p>Furnitūra - {profile.fittings}</p></div></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
-                        <Card id="step-3"><AccordionItem value="step-3" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>3. Dalījuma veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{divisionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('division', type.id)} className={`cursor-pointer transition-all ${selections.division === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={60} height={80} className="object-contain" />}{type.name}</CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
-                        <Card id="step-4"><AccordionItem value="step-4" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>4. Vēršanās veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-40">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={80} height={100} className="object-contain" />}{type.name}</CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
-                        <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"><div className="space-y-6"><div><Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label><Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} step={10} className="bg-green-50" /><p className="text-xs text-muted-foreground mt-1">300mm - 1600 mm</p></div><div><Label htmlFor="height" className="font-semibold">Kopējais augstums (mm)</Label><Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} step={10} className="bg-green-50" /><p className="text-xs text-muted-foreground mt-1">300mm - 2500 mm</p></div><p className="text-sm text-muted-foreground">* Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p><div><Label htmlFor="windowCount" className="font-semibold">Logu skaits</Label><Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} /></div></div><div className="relative flex items-center justify-center h-96 w-full pr-20"><div className="relative border-8 border-gray-400 bg-blue-100/50" style={{ width: '100%', height: '100%', aspectRatio: `${selections.width}/${selections.height}` }}><Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" /></div><div className="absolute -top-4 flex flex-col items-center w-full"><div className="flex justify-between w-full items-center"><div className="border-l border-t border-gray-500 h-2 w-px"></div><div className="flex-grow border-t border-dashed border-gray-500 mx-1"></div><div className="border-r border-t border-gray-500 h-2 w-px"></div></div><div className="bg-gray-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-2.5">{selections.width} mm</div></div><div className="absolute -left-10 flex items-center h-full"><div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l border-gray-500 w-2 h-px"></div><div className="flex-grow border-l border-dashed border-gray-500 my-1"></div><div className="border-b border-l border-gray-500 w-2 h-px"></div></div><div className="bg-gray-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-2.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div></div>{selections.division?.startsWith('2') && (<div className="absolute right-0 h-full flex flex-col justify-around" style={{ aspectRatio: `1/${selections.height}` }}><Input type="number" value={sash2Height} readOnly className="w-16 text-center h-8 bg-gray-200" /><Input type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-16 text-center h-8" /></div>)}</div></div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-3"><AccordionItem value="step-3" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>3. Dalījuma veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{divisionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('division', type.id)} className={`cursor-pointer transition-all ${selections.division === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 min-h-[170px]"><div className="relative w-full h-28 flex-shrink-0">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} layout="fill" className="object-contain" />}</div><p className="font-semibold text-center text-xs mt-1">{type.name}</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-4"><AccordionItem value="step-4" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>4. Vēršanās veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 min-h-[220px]"><div className="relative w-full h-40 flex-shrink-0">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} layout="fill" className="object-contain" />}</div><p className="font-semibold text-center text-sm">{type.name}</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        
+                        <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center min-h-[400px]">
+                                <div className="space-y-6">
+                                    <div>
+                                        <Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label>
+                                        <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={1600} step={10} className="bg-green-100/50" />
+                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 1600 mm</p>
+                                    </div>
+                                    <div>
+                                        <Label htmlFor="height" className="font-semibold">Kopējais augstums (mm)</Label>
+                                        <Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} max={2500} step={10} className="bg-green-100/50" />
+                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 2500 mm</p>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground">Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p>
+                                    <div>
+                                        <Label htmlFor="windowCount" className="font-semibold">Logu skaits</Label>
+                                        <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} />
+                                    </div>
+                                </div>
+                                <div className="relative flex items-center justify-center w-full h-full">
+                                    <div className="relative" style={{width: 150, height: 250}}>
+                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
+                                            <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                            <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
+                                        </div>
+                                        <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
+                                            <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                            <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
+                                        </div>
+                                        <div className="w-full h-full">
+                                            <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
+                                        </div>
+                                        {selections.division === '2.1' && (
+                                            <div className="absolute left-[110%] top-0 h-full flex flex-col justify-between py-10">
+                                                <Input type="number" value={sash2Height} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
+                                                <Input type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
+                                            </div>
+                                        )}
+                                         <div className="absolute bottom-[-35px] left-1/2 -translate-x-1/2">
+                                            <Input type="number" value={selections.width} onChange={(e) => handleDimensionChange('width', parseInt(e.target.value))} className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </AccordionContent></AccordionItem></Card>
+
                         <Card id="step-6"><AccordionItem value="step-6" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>6. Krāsa no ārpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('colorExterior', color.id)} className={`cursor-pointer transition-all ${selections.colorExterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32"><div className="w-12 h-12 rounded-full border-2" style={{ backgroundColor: color.colorCode }}></div><p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         <Card id="step-7"><AccordionItem value="step-7" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>7. Krāsa no iekšpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('colorInterior', color.id)} className={`cursor-pointer transition-all ${selections.colorInterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32"><div className="w-12 h-12 rounded-full border-2" style={{ backgroundColor: color.colorCode }}></div><p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
-                        <Card id="step-8"><AccordionItem value="step-8" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>8. Stiklojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 h-48">{pkg.imageUrl && <Image src={pkg.imageUrl} alt={pkg.name} width={80} height={100} className="object-contain" />}{pkg.name}<p className="text-xs text-muted-foreground text-center">{pkg.description}</p><p className="font-semibold text-sm mt-1">+ {pkg.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-8"><AccordionItem value="step-8" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>8. Stiklojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 h-48">{pkg.imageUrl && <Image src={pkg.imageUrl} alt={pkg.name} width={80} height={100} className="object-contain" />}<p className="font-semibold text-center text-sm mt-2">{pkg.name}</p><p className="text-xs text-muted-foreground text-center">{pkg.description}</p><p className="font-semibold text-sm mt-1">+ {pkg.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         
                         <div className="mt-8 space-y-4">
                             <Button size="lg" onClick={handleCalculatePrice} disabled={isCalculating} className="w-full md:w-auto">
