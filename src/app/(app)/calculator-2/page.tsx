@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -238,9 +237,6 @@ export default function Calculator2Page() {
                                     </div>
                                 </div>
                                 <div className="relative flex items-center justify-center w-full h-full pr-32">
-                                    <div className="absolute top-0 right-0 bg-red-100 p-2 text-xs">
-                                      Division: {selectedDivision?.name} | Type: {selectedDivision?.type}
-                                    </div>
                                     <div className="relative" style={{ width: 150, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
@@ -268,11 +264,8 @@ export default function Calculator2Page() {
                                         </div>
 
                                         {/* Sash Height Inputs */}
-                                        {selectedDivision && (
+                                        {selections.division === '2.1' && (
                                           <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
-                                            <div className="text-xs text-center mb-2">Sash Controls</div>
-                                            {selectedDivision.name.includes('Horizontāli') ? (
-                                              <>
                                                 <div className="space-y-1">
                                                   <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
                                                   <Input
@@ -295,10 +288,6 @@ export default function Calculator2Page() {
                                                     className="w-20 text-center h-8 bg-green-100/50"
                                                   />
                                                 </div>
-                                              </>
-                                            ) : (
-                                              <div className="text-xs text-gray-500">No sash controls for this type</div>
-                                            )}
                                           </div>
                                         )}
                                         
@@ -346,5 +335,3 @@ export default function Calculator2Page() {
         </div>
     );
 }
-
-    
