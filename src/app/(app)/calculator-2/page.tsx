@@ -1,0 +1,235 @@
+
+"use client";
+
+import React, { useState, useEffect, useMemo } from "react";
+import { collection, getDocs, addDoc, doc, getDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import type { Customer } from "@/lib/types";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Send, Loader2, UserPlus, Users, AlertCircle, Save } from "lucide-react";
+import Image from "next/image";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AddCustomerDialog } from "@/app/(app)/customers/components/add-customer-dialog";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+export default function Calculator2Page() {
+    const router = useRouter();
+    const { toast } = useToast();
+    const [activeStep, setActiveStep] = useState("step-1");
+    const [selections, setSelections] = useState<Record<string, any>>({ 
+        customerId: null, width: 1200, height: 1500, windowCount: 1, sash1Height: 750,
+    });
+    
+    const [customers, setCustomers] = useState<Customer[]>([]);
+    const [profiles, setProfiles] = useState<any[]>([]);
+    const [calculatorSettings, setCalculatorSettings] = useState<any[]>([]);
+    const [colors, setColors] = useState<any[]>([]);
+    const [glassPackages, setGlassPackages] = useState<any[]>([]);
+    
+    const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
+    const [isCalculating, setIsCalculating] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [totalPrice, setTotalPrice] = useState<number | null>(null);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [profilesSnap, customersSnap, calculatorSettingsSnap, colorsSnap, glassPackagesSnap] = await Promise.all([
+                    getDocs(collection(db, "profiles")),
+                    getDocs(collection(db, "customers")),
+                    getDoc(doc(db, "calculator-settings", "main-v3")),
+                    getDocs(collection(db, "colors")),
+                    getDocs(collection(db, "glass-packages")),
+                ]);
+
+                setProfiles(profilesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setCustomers(customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer)));
+                setColors(colorsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setGlassPackages(glassPackagesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+
+                if (calculatorSettingsSnap.exists()) {
+                    setCalculatorSettings(calculatorSettingsSnap.data().settings);
+                }
+
+            } catch (error) {
+                console.error("Error fetching data: ", error);
+                toast({ variant: "destructive", title: "Kļūda ielādējot datus", description: "Datu ielāde no datubāzes neizdevās." });
+            }
+        };
+        fetchData();
+    }, [toast]);
+
+    const constructionTypes = useMemo(() => calculatorSettings, [calculatorSettings]);
+    const divisionTypes = useMemo(() => selections.constructionType ? calculatorSettings.find(c => c.id === selections.constructionType)?.divisions || [] : [], [selections.constructionType, calculatorSettings]);
+    const openingTypes = useMemo(() => selections.division ? divisionTypes.find(d => d.id === selections.division)?.openings || [] : [], [selections.division, divisionTypes]);
+
+    const handleSelect = (key: string, value: any) => {
+        setTotalPrice(null);
+        const newSelections = { ...selections, [key]: value };
+
+        if (key === 'constructionType') {
+            newSelections.division = null;
+            newSelections.openingType = null;
+        } else if (key === 'division') {
+            newSelections.openingType = null;
+        }
+        setSelections(newSelections);
+    };
+    
+    const handleCalculatePrice = () => {
+        setIsCalculating(true);
+        setTotalPrice(null);
+
+        const { profile, width, height, colorExterior, colorInterior, glassPackage, openingType, windowCount } = selections;
+        if (!profile || !width || !height || !colorExterior || !colorInterior || !glassPackage || !openingType) {
+            toast({ variant: "destructive", title: "Nav veiktas visas atlases", description: "Lūdzu, aizpildiet visus laukus, lai aprēķinātu cenu." });
+            setIsCalculating(false);
+            return;
+        }
+
+        const selectedProfile = profiles.find(p => p.id === profile);
+        const selectedColorExterior = colors.find(c => c.id === colorExterior);
+        const selectedColorInterior = colors.find(c => c.id === colorInterior);
+        const selectedGlassPackage = glassPackages.find(g => g.id === glassPackage);
+        const selectedOpeningType = openingTypes.find(o => o.id === openingType);
+
+        const area = (width / 1000) * (height / 1000);
+        const profileCost = area * (selectedProfile?.price || 0);
+        const colorExteriorCost = area * (selectedColorExterior?.price || 0);
+        const colorInteriorCost = area * (selectedColorInterior?.price || 0);
+        const glassPackageCost = area * (selectedGlassPackage?.price || 0);
+        const hardwareCost = selectedOpeningType?.price || 0;
+
+        const singleWindowPrice = profileCost + colorExteriorCost + colorInteriorCost + glassPackageCost + hardwareCost;
+        const finalPrice = singleWindowPrice * windowCount;
+
+        setTimeout(() => {
+            setTotalPrice(finalPrice);
+            setIsCalculating(false);
+        }, 500);
+    };
+
+    const handleSaveQuote = async () => {
+        if (totalPrice === null) return;
+        setIsSaving(true);
+
+        try {
+            const customerRef = doc(db, "customers", selections.customerId);
+            const quoteData = {
+                customerId: customerRef,
+                customerDetails: customers.find(c => c.id === selections.customerId),
+                items: [{
+                    description: "Jauns logs (saskaņā ar kalkulatora specifikāciju)",
+                    quantity: selections.windowCount,
+                    unitPrice: totalPrice / selections.windowCount,
+                    total: totalPrice,
+                    details: { ...selections, calculationTimestamp: serverTimestamp() }
+                }],
+                totalAmount: totalPrice,
+                status: "Draft",
+                createdAt: serverTimestamp(),
+                quoteNumber: `Q-${Date.now()}` // simplified quote number
+            };
+
+            await addDoc(collection(db, "quotes"), quoteData);
+            
+            toast({ title: "Piedāvājums saglabāts!", description: "Jaunais piedāvājums ir veiksmīgi izveidots." });
+            router.push("/quotes");
+
+        } catch (error) {
+            console.error("Error saving quote: ", error);
+            toast({ variant: "destructive", title: "Kļūda saglabājot", description: "Piedāvājuma saglabāšana neizdevās." });
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    const handleAddCustomer = async (newCustomer: Omit<Customer, 'id' | 'avatar' | 'interactionHistory' | 'revenue' | 'status'>) => {
+        const newCustomerData = { ...newCustomer, interactionHistory: [], revenue: 0, status: 'Lead' as const, avatar: '' };
+        const docRef = await addDoc(collection(db, "customers"), newCustomerData);
+        const newCustomerWithId = { ...newCustomerData, id: docRef.id };
+        setCustomers(prev => [...prev, newCustomerWithId]);
+        handleSelect('customerId', newCustomerWithId.id);
+    };
+    const handleDimensionChange = (key: 'width' | 'height', value: number) => {
+        if (value >= 300) setSelections(prev => ({...prev, [key]: value}));
+    };
+    const sash2Height = selections.height - selections.sash1Height;
+    const handleSashHeightChange = (value: number) => {
+        if (value > 0 && value < selections.height) setSelections(prev => ({...prev, sash1Height: value}));
+    }
+
+    const steps = [
+        { id: "step-1", title: "1. PVC Konstrukcija" },
+        { id: "step-2", title: "2. Profils" },
+        { id: "step-3", title: "3. Dalijuma veids" },
+        { id: "step-4", title: "4. Vēršanās veids" },
+        { id: "step-5", title: "5. Izmēri" },
+        { id: "step-6", title: "6. Krāsa no ārpuses" },
+        { id: "step-7", title: "7. Krāsa no iekšpuses" },
+        { id: "step-8", title: "8. Stiklojums" },
+    ];
+
+    return (
+        <div className="grid grid-cols-12 gap-8 items-start">
+            <div className="col-span-3 sticky top-24">
+                 <Card>
+                    <CardHeader><CardTitle>Navigācija</CardTitle></CardHeader>
+                    <CardContent><ul className="space-y-1">{steps.map(step => (<li key={step.id}><a href={`#${step.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' }); }} className={`block py-2 px-4 rounded-md transition-colors ${activeStep === step.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{step.title}</a></li>))}</ul></CardContent>
+                </Card>
+            </div>
+            <div className="col-span-9 space-y-4">
+                {!selections.customerId ? (
+                    <Card>
+                        <CardHeader><CardTitle>0. Izvēlieties klientu</CardTitle><CardDescription>Izvēlieties klientu no saraksta vai izveidojiet jaunu.</CardDescription></CardHeader>
+                        <CardContent><div className="max-w-md mx-auto flex flex-col items-center justify-center h-full gap-6 py-8"><Card className="w-full shadow-none border-dashed"><CardHeader><CardTitle className="flex items-center gap-2"><Users /> Esošais klients</CardTitle></CardHeader><CardContent className="space-y-4"><Label htmlFor="customer-select">Atlasiet klientu</Label><Select onValueChange={(value) => handleSelect('customerId', value)}><SelectTrigger id="customer-select"><SelectValue placeholder="Izvēlieties klientu..." /></SelectTrigger><SelectContent>{customers.map(c => <SelectItem key={c.id} value={c.id}>{c.name} ({c.email})</SelectItem>)}</SelectContent></Select></CardContent></Card><Separator orientation="horizontal" className="my-4" /><Button variant="outline" onClick={() => setAddCustomerOpen(true)}><UserPlus className="mr-2 h-4 w-4" /> Izveidot jaunu klientu</Button></div></CardContent>
+                        <AddCustomerDialog open={isAddCustomerOpen} onOpenChange={setAddCustomerOpen} onCustomerAdded={handleAddCustomer}/>
+                    </Card>
+                ) : (
+                    <Accordion type="multiple" className="w-full space-y-4" defaultValue={steps.map(s => s.id)}>
+                        <Card id="step-1"><AccordionItem value="step-1" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>1. PVC Konstrukcija</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-40">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={80} height={80} className="object-contain" />}{type.name}</CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-2"><AccordionItem value="step-2" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>2. Profils</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all flex flex-col ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex-grow flex flex-col items-center gap-4">{profile.imageUrl && <Image src={profile.imageUrl} alt={profile.name} width={150} height={150} className="object-contain"/>}<div className="text-xs text-muted-foreground space-y-1 text-center mt-2 w-full"><p>Iebūves dziļums - {profile.depth} mm</p><p>Kameru skaits - {profile.chambers}</p><p>Blīvgumijas - {profile.seals}</p><p>Furnitūra - {profile.fittings}</p></div></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-3"><AccordionItem value="step-3" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>3. Dalījuma veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{divisionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('division', type.id)} className={`cursor-pointer transition-all ${selections.division === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={60} height={80} className="object-contain" />}{type.name}</CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-4"><AccordionItem value="step-4" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>4. Vēršanās veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-40">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} width={80} height={100} className="object-contain" />}{type.name}</CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center"><div className="space-y-6"><div><Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label><Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} step={10} className="bg-green-50" /><p className="text-xs text-muted-foreground mt-1">300mm - 1600 mm</p></div><div><Label htmlFor="height" className="font-semibold">Kopējais augstums (mm)</Label><Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} step={10} className="bg-green-50" /><p className="text-xs text-muted-foreground mt-1">300mm - 2500 mm</p></div><p className="text-sm text-muted-foreground">* Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p><div><Label htmlFor="windowCount" className="font-semibold">Logu skaits</Label><Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} /></div></div><div className="relative flex items-center justify-center h-96 w-full pr-20"><div className="relative border-8 border-gray-400 bg-blue-100/50" style={{ width: '100%', height: '100%', aspectRatio: `${selections.width}/${selections.height}` }}><Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" /></div><div className="absolute -top-4 flex flex-col items-center w-full"><div className="flex justify-between w-full items-center"><div className="border-l border-t border-gray-500 h-2 w-px"></div><div className="flex-grow border-t border-dashed border-gray-500 mx-1"></div><div className="border-r border-t border-gray-500 h-2 w-px"></div></div><div className="bg-gray-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-2.5">{selections.width} mm</div></div><div className="absolute -left-10 flex items-center h-full"><div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l border-gray-500 w-2 h-px"></div><div className="flex-grow border-l border-dashed border-gray-500 my-1"></div><div className="border-b border-l border-gray-500 w-2 h-px"></div></div><div className="bg-gray-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-2.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div></div>{selections.division?.startsWith('2') && (<div className="absolute right-0 h-full flex flex-col justify-around" style={{ aspectRatio: `1/${selections.height}` }}><Input type="number" value={sash2Height} readOnly className="w-16 text-center h-8 bg-gray-200" /><Input type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-16 text-center h-8" /></div>)}</div></div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-6"><AccordionItem value="step-6" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>6. Krāsa no ārpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('colorExterior', color.id)} className={`cursor-pointer transition-all ${selections.colorExterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32"><div className="w-12 h-12 rounded-full border-2" style={{ backgroundColor: color.colorCode }}></div><p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-7"><AccordionItem value="step-7" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>7. Krāsa no iekšpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('colorInterior', color.id)} className={`cursor-pointer transition-all ${selections.colorInterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32"><div className="w-12 h-12 rounded-full border-2" style={{ backgroundColor: color.colorCode }}></div><p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-8"><AccordionItem value="step-8" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>8. Stiklojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 h-48">{pkg.imageUrl && <Image src={pkg.imageUrl} alt={pkg.name} width={80} height={100} className="object-contain" />}{pkg.name}<p className="text-xs text-muted-foreground text-center">{pkg.description}</p><p className="font-semibold text-sm mt-1">+ {pkg.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        
+                        <div className="mt-8 space-y-4">
+                            <Button size="lg" onClick={handleCalculatePrice} disabled={isCalculating} className="w-full md:w-auto">
+                                {isCalculating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />} 
+                                Aprēķināt cenu
+                            </Button>
+
+                            {totalPrice !== null && (
+                                <Alert variant="default" className="bg-green-50 border-green-200 flex flex-col sm:flex-row sm:items-center gap-4">
+                                    <div className="flex items-center gap-4">
+                                        <AlertCircle className="h-4 w-4 text-green-700"/>
+                                        <div>
+                                            <AlertTitle className="text-green-800 font-bold">Cena aprēķināta!</AlertTitle>
+                                            <AlertDescription className="text-green-700">
+                                                Paredzamā cena ir <span className="font-bold text-lg">€{totalPrice.toFixed(2)}</span>.
+                                            </AlertDescription>
+                                        </div>
+                                    </div>
+                                    <Button onClick={handleSaveQuote} disabled={isSaving} className="ml-auto">
+                                        {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} 
+                                        Saglabāt piedāvājumu
+                                    </Button>
+                                </Alert>
+                            )}
+                        </div>
+                    </Accordion>
+                )}
+            </div>
+        </div>
+    );
+}
