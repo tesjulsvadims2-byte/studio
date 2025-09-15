@@ -177,8 +177,10 @@ export default function Calculator2Page() {
     const sash2Height = selections.height - selections.sash1Height;
 
     const handleSashHeightChange = (value: number) => {
+        const minSashHeight = 300; // Minimum sash height
         const totalHeight = selections.height;
-        if (value > 0 && value < totalHeight) {
+        
+        if (value >= minSashHeight && value <= totalHeight - minSashHeight) {
             setSelections(prev => ({...prev, sash1Height: value}));
         }
     }
@@ -219,7 +221,6 @@ export default function Calculator2Page() {
                         <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[450px]">
                                 <div className="space-y-6">
-                                    <div className="font-mono text-xs text-red-500">DEBUG: Selected Division Name: {selectedDivision?.name || 'None'}</div>
                                     <div>
                                         <Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label>
                                         <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={1600} step={10} className="bg-green-100/50" />
@@ -236,7 +237,7 @@ export default function Calculator2Page() {
                                         <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} />
                                     </div>
                                 </div>
-                                <div className="relative flex items-center justify-center w-full h-full">
+                                <div className="relative flex items-center justify-center w-full h-full pr-24">
                                     <div className="relative" style={{ width: 150, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
@@ -264,29 +265,31 @@ export default function Calculator2Page() {
                                         </div>
                                         
                                         {/* Sash Height Inputs */}
-                                        {selectedDivision?.name?.includes('Horizontāli') && (
-                                        <div className="absolute left-[110%] top-0 h-full flex flex-col justify-around">
+                                        {selectedDivision?.type === 'horizontal' && (
+                                          <div className="absolute left-[110%] top-0 h-full flex flex-col justify-around">
                                             <div className="space-y-1">
-                                            <Label htmlFor="sash-top" className="text-xs">Augša</Label>
-                                            <Input
-                                                id="sash-top"
+                                              <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
+                                              <Input
+                                                id="sash2-height"
                                                 type="number"
-                                                value={selections.height - selections.sash1Height}
+                                                value={sash2Height}
                                                 readOnly
                                                 className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
-                                            />
+                                              />
                                             </div>
                                             <div className="space-y-1">
-                                            <Label htmlFor="sash-bottom" className="text-xs">Apakša</Label>
-                                            <Input
-                                                id="sash-bottom"
+                                              <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
+                                              <Input
+                                                id="sash1-height"
                                                 type="number"
                                                 value={selections.sash1Height}
-                                                onChange={e => handleSashHeightChange(parseInt(e.target.value))}
+                                                onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
+                                                min={300}
+                                                max={selections.height - 300}
                                                 className="w-20 text-center h-8 bg-green-100/50"
-                                            />
+                                              />
                                             </div>
-                                        </div>
+                                          </div>
                                         )}
                                         
                                         {/* Width Input */}
