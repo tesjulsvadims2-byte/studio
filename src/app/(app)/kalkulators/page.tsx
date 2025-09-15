@@ -585,7 +585,7 @@ export default function CalculatorPage() {
     const selectedCustomer = customers.find(c => c.id === selections.customerId);
 
     return (
-        <div className="w-full max-w-6xl mx-auto space-y-6">
+        <div className="space-y-6">
             <PageHeader title="Ātrais Kalkulators" description="Izveidojiet piedāvājumu iekšējai lietošanai." />
 
              <AddCustomerDialog
