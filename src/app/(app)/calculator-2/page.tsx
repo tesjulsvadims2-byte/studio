@@ -214,7 +214,7 @@ export default function Calculator2Page() {
                         <Card id="step-4"><AccordionItem value="step-4" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>4. Vēršanās veids</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-4 gap-4">{openingTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('openingType', type.id)} className={`cursor-pointer transition-all ${selections.openingType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 min-h-[220px]"><div className="relative w-full h-40 flex-shrink-0">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} layout="fill" className="object-contain" />}</div><p className="font-semibold text-center text-sm">{type.name}</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         
                         <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center min-h-[400px]">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[400px]">
                                 <div className="space-y-6">
                                     <div>
                                         <Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label>
@@ -233,25 +233,42 @@ export default function Calculator2Page() {
                                     </div>
                                 </div>
                                 <div className="relative flex items-center justify-center w-full h-full">
-                                    <div className="relative" style={{width: 150, height: 250}}>
+                                    <div className="relative" style={{ width: 150, height: 250 }}>
+                                        {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
-                                            <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                            <div className="flex justify-between w-full items-center">
+                                                <div className="border-l border-t h-2 border-gray-600"></div>
+                                                <div className="flex-grow border-t border-dashed border-gray-600"></div>
+                                                <div className="border-r border-t h-2 border-gray-600"></div>
+                                            </div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
                                         </div>
+                                        
+                                        {/* Height Indicator */}
                                         <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
-                                            <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                            <div className="flex flex-col justify-between h-full items-center">
+                                                <div className="border-t border-l w-2 border-gray-600"></div>
+                                                <div className="flex-grow border-l border-dashed border-gray-600"></div>
+                                                <div className="border-b border-l w-2 border-gray-600"></div>
+                                            </div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
                                         </div>
+
+                                        {/* Window Image */}
                                         <div className="w-full h-full">
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
+
+                                        {/* Sash Height Inputs - Correctly Positioned */}
                                         {selections.division === '2.1' && (
-                                            <div className="absolute left-[110%] top-0 h-full flex flex-col justify-between py-10">
+                                            <div className="absolute left-[110%] top-0 h-full flex flex-col justify-between" style={{ paddingBottom: '20%', paddingTop: '20%'}}>
                                                 <Input type="number" value={sash2Height} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
                                                 <Input type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-20 text-center h-8 bg-green-100/50" />
                                             </div>
                                         )}
-                                         <div className="absolute bottom-[-35px] left-1/2 -translate-x-1/2">
+                                        
+                                        {/* Width Input */}
+                                        <div className="absolute bottom-[-35px] left-1/2 -translate-x-1/2">
                                             <Input type="number" value={selections.width} onChange={(e) => handleDimensionChange('width', parseInt(e.target.value))} className="w-20 text-center h-8 bg-green-100/50" />
                                         </div>
                                     </div>
