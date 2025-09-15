@@ -186,7 +186,7 @@ export default function CalculatorPage() {
     const handleDimensionChange = (key: 'width' | 'height', value: number) => {
         if (value >= 300) {
             handleSelect(key, value);
-            if (key === 'height' && selectedDivisionInfo?.id === '2.1') {
+            if (key === 'height' && selections.division === '2.1') {
                 // Keep sash1Height, recalculate sash2Height
                 const newSash1Height = selections.sash1Height > value ? value : selections.sash1Height;
                 setSelections(prev => ({ ...prev, height: value, sash1Height: newSash1Height }));
@@ -482,7 +482,7 @@ export default function CalculatorPage() {
                             <Label htmlFor="windowCount" className="text-base font-semibold">Logu skaits</Label>
                             <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} className="w-full text-lg font-bold mt-1" min={1} />
                         </div>
-                         {selectedDivisionInfo?.id === '2.1' && (
+                         {selections.division === '2.1' && (
                             <div className="border-t pt-4 mt-4">
                                 <h4 className="text-base font-semibold mb-2">Sekciju augstumi</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -602,7 +602,7 @@ export default function CalculatorPage() {
                         )}
                    </div>
                 </CardHeader>
-                <CardContent className="min-h-[400px]">
+                <CardContent className="min-h-[600px]">
                     {steps[activeStep].content}
                 </CardContent>
                 <CardFooter className="flex justify-between">
