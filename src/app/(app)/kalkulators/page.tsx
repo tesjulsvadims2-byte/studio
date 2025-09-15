@@ -79,7 +79,7 @@ const colors = [ { id: 'balta', name: 'Balta', colorCode: '#FFFFFF' }, { id: 'an
 type Step = { title: string; description: string; content: React.ReactNode; };
 type ConstructionTypeWithImage = typeof initialConstructionTypes[0];
 type OpeningType = { id: string; name: string; imageUrl: string; };
-type DivisionType = { id: string; name: string; imageUrl?: string; openings?: OpeningType[]; divisionCount?: number; divisionType?: 'horizontal' | 'vertical'; };
+type DivisionType = { id: string; name: string; imageUrl: string; openings: OpeningType[]; divisionCount?: number; divisionType?: 'horizontal' | 'vertical'; };
 
 export default function CalculatorPage() {
     const router = useRouter();
@@ -585,7 +585,7 @@ export default function CalculatorPage() {
     const selectedCustomer = customers.find(c => c.id === selections.customerId);
 
     return (
-        <div className="space-y-6">
+        <div className="w-full max-w-6xl mx-auto space-y-6">
             <PageHeader title="Ātrais Kalkulators" description="Izveidojiet piedāvājumu iekšējai lietošanai." />
 
              <AddCustomerDialog
