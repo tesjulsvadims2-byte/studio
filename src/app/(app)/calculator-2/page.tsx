@@ -262,19 +262,31 @@ export default function Calculator2Page() {
                                         <div className="w-full h-full">
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
-
+                                        
                                         {/* Sash Height Inputs */}
-                                        {selectedDivision?.name.includes('Horizontāli') && (
-                                            <div className="absolute left-[110%] top-0 h-full flex flex-col justify-around">
-                                                <div className="space-y-1">
-                                                    <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
-                                                    <Input id="sash2-height" type="number" value={sash2Height} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
-                                                </div>
-                                                <div className="space-y-1">
-                                                     <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
-                                                    <Input id="sash1-height" type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-20 text-center h-8 bg-green-100/50" />
-                                                </div>
+                                        {selectedDivision?.name?.includes('Horizontāli') && (
+                                        <div className="absolute left-[110%] top-0 h-full flex flex-col justify-around">
+                                            <div className="space-y-1">
+                                            <Label htmlFor="sash-top" className="text-xs">Augša</Label>
+                                            <Input
+                                                id="sash-top"
+                                                type="number"
+                                                value={selections.height - selections.sash1Height}
+                                                readOnly
+                                                className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
+                                            />
                                             </div>
+                                            <div className="space-y-1">
+                                            <Label htmlFor="sash-bottom" className="text-xs">Apakša</Label>
+                                            <Input
+                                                id="sash-bottom"
+                                                type="number"
+                                                value={selections.sash1Height}
+                                                onChange={e => handleSashHeightChange(parseInt(e.target.value))}
+                                                className="w-20 text-center h-8 bg-green-100/50"
+                                            />
+                                            </div>
+                                        </div>
                                         )}
                                         
                                         {/* Width Input */}
@@ -321,5 +333,3 @@ export default function Calculator2Page() {
         </div>
     );
 }
-
-    
