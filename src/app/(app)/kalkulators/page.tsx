@@ -498,31 +498,31 @@ export default function CalculatorPage() {
                             </div>
                          )}
                     </div>
-                    <div className="relative flex flex-col items-center justify-center h-full min-h-[400px]">
-                        <div className="flex flex-col items-center mb-2 w-64">
-                            <div className="flex justify-between w-full text-muted-foreground">
-                                <span>&#x25C0;</span>
-                                <div className="flex-grow border-b border-dashed border-muted-foreground self-center mx-1"></div>
-                                <span>&#x25B6;</span>
+                    <div className="relative flex items-center justify-center h-full min-h-[400px] p-8">
+                        <div className="relative w-64 h-96">
+                            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center w-full">
+                                <div className="flex justify-between w-full text-muted-foreground px-1">
+                                    <span>&#x25C0;</span>
+                                    <span>&#x25B6;</span>
+                                </div>
+                                <div className="flex-grow border-b border-dashed border-muted-foreground w-full -mt-2"></div>
+                                <div className="bg-slate-700 text-white text-xs font-semibold px-3 py-1 rounded -mt-2.5">
+                                    {selections.width} mm
+                                </div>
                             </div>
-                            <div className="bg-slate-700 text-white text-xs font-semibold px-3 py-1 rounded -mt-3.5">
-                                {selections.width} mm
-                            </div>
-                        </div>
 
-                        <div className="flex items-center">
-                            <div className="flex flex-row items-center mr-2 h-64">
-                               <div className="flex flex-col justify-between h-full text-muted-foreground">
-                                     <span>&#x25B2;</span>
-                                     <div className="flex-grow border-r border-dashed border-muted-foreground self-center my-1"></div>
-                                     <span>&#x25BC;</span>
-                               </div>
-                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-1 rounded -ml-3.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+                            <div className="absolute -left-8 top-1/2 -translate-y-1/2 flex items-center h-full">
+                                <div className="flex flex-col justify-between h-full text-muted-foreground py-1">
+                                    <span>&#x25B2;</span>
+                                    <span>&#x25BC;</span>
+                                </div>
+                                <div className="flex-grow border-r border-dashed border-muted-foreground h-full -ml-2"></div>
+                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-1 rounded -ml-2.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
                                     {selections.height} mm
                                 </div>
                             </div>
                             
-                            <div className="relative w-64 h-64">
+                            <div className="relative w-full h-full">
                                 <Image 
                                     src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || `https://picsum.photos/seed/placeholder/400/600`}
                                     alt="Window Visualization"
@@ -543,7 +543,7 @@ export default function CalculatorPage() {
                         </div>
                         
                         {(selectedDivisionInfo?.divisionCount || 0) > 1 && (
-                            <div className="flex justify-center items-center mt-2 w-64">
+                            <div className="absolute bottom-0 flex justify-center items-center w-64">
                                 {Array.from({ length: selectedDivisionInfo!.divisionCount! }).map((_, i, arr) => (
                                     <React.Fragment key={i}>
                                         <div className="text-sm text-muted-foreground font-semibold">
@@ -639,3 +639,4 @@ export default function CalculatorPage() {
         </div>
     );
 }
+
