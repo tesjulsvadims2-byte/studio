@@ -248,11 +248,11 @@ export default function Calculator2Page() {
                                         {selections.division === '2.1' && (
                                             <div className="absolute left-[110%] top-0 h-full flex flex-col justify-between py-10">
                                                 <Input type="number" value={sash2Height} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
-                                                <Input type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
+                                                <Input type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} className="w-20 text-center h-8 bg-green-100/50" />
                                             </div>
                                         )}
                                          <div className="absolute bottom-[-35px] left-1/2 -translate-x-1/2">
-                                            <Input type="number" value={selections.width} onChange={(e) => handleDimensionChange('width', parseInt(e.target.value))} className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded" />
+                                            <Input type="number" value={selections.width} onChange={(e) => handleDimensionChange('width', parseInt(e.target.value))} className="w-20 text-center h-8 bg-green-100/50" />
                                         </div>
                                     </div>
                                 </div>
@@ -293,3 +293,5 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
