@@ -463,7 +463,7 @@ export default function CalculatorPage() {
             title: '5. Izmēri', 
             description: 'Ievadiet nepieciešamos izmērus milimetros (mm).', 
             content: (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                     <div className="space-y-6">
                         <div>
                             <Label htmlFor="width" className="text-base font-semibold">Kopējais platums (mm)</Label>
@@ -577,7 +577,7 @@ export default function CalculatorPage() {
     };
     const prevStep = () => {
         if (currentStep > 0) {
-            setCurrentStep(currentStep + 1);
+            setCurrentStep(currentStep - 1);
         }
     };
 
