@@ -304,7 +304,7 @@ export default function Calculator2Page() {
                                     <div 
                                         className="relative"
                                         style={{ 
-                                            width: selectedDivision?.id === '6' || selectedDivision?.id === '8' ? 400 : 300, 
+                                            width: ['6', '8'].includes(selectedDivision?.id) ? 400 : 300, 
                                             height: 250 
                                         }}
                                     >
@@ -324,7 +324,7 @@ export default function Calculator2Page() {
                                         </div>
 
                                         {/* DYNAMIC INPUTS RENDERING */}
-                                        <div className="absolute left-[calc(100%+1rem)] top-0 h-full flex flex-col justify-around">
+                                        <div className="absolute left-[calc(100%)] top-0 h-full flex flex-col justify-around">
                                             {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'right').map((input: any) => (
                                                 <div key={input.id} className="space-y-1">
                                                     <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
@@ -342,7 +342,7 @@ export default function Calculator2Page() {
                                             ))}
                                         </div>
 
-                                        <div className="absolute top-[calc(100%+1rem)] left-0 flex justify-around items-start gap-4 w-full">
+                                        <div className="absolute top-full left-0 flex w-full justify-around items-start gap-2 pt-2">
                                              {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom').map((input: any) => (
                                                 <div key={input.id} className="space-y-1 text-center">
                                                     <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
