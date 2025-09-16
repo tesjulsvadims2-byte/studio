@@ -292,28 +292,10 @@ export default function Calculator2Page() {
                                         </div>
 
                                         {/* Render dynamic inputs based on admin configuration */}
-                                        {selectedDivision?.inputs?.map((input: any) => {
-                                            const rightInputs = selectedDivision.inputs.filter((i:any) => i.position === 'right');
-                                            const bottomInputs = selectedDivision.inputs.filter((i:any) => i.position === 'bottom');
-
-                                            if (input.position === 'right') {
-                                                const inputIndex = rightInputs.findIndex((i:any) => i.id === input.id);
-                                                let topOffset = 20 + inputIndex * 120;
-                                                if (input.label === 'Leja') {
-                                                    topOffset += 28; // Equivalent to approx 0.7cm
-                                                }
-                                                return (
-                                                <div 
-                                                    key={input.id}
-                                                    className="absolute left-[calc(100%+1rem)]"
-                                                    style={{ 
-                                                        top: `${topOffset}px`
-                                                    }}
-                                                >
-                                                    <div className="space-y-1">
-                                                    <Label htmlFor={input.id} className="text-xs">
-                                                        {input.label}
-                                                    </Label>
+                                        <div className="absolute left-[calc(100%+1rem)] top-0 h-full flex flex-col justify-around">
+                                            {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'right').map((input: any) => (
+                                                <div key={input.id} className="space-y-1">
+                                                    <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
                                                     <Input
                                                         id={input.id}
                                                         type="number"
@@ -324,23 +306,14 @@ export default function Calculator2Page() {
                                                         readOnly={!input.editable}
                                                         className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
                                                     />
-                                                    </div>
                                                 </div>
-                                                );
-                                            } else if (input.position === 'bottom') {
-                                                const inputIndex = bottomInputs.findIndex((i:any) => i.id === input.id);
-                                                return (
-                                                <div 
-                                                    key={input.id}
-                                                    className="absolute top-[calc(100%+1rem)] left-1/2"
-                                                     style={{ 
-                                                        transform: `translateX(calc(-50% + ${inputIndex * 90}px))`
-                                                    }}
-                                                >
-                                                    <div className="space-y-1">
-                                                    <Label htmlFor={input.id} className="text-xs text-center block">
-                                                        {input.label}
-                                                    </Label>
+                                            ))}
+                                        </div>
+
+                                        <div className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2 flex items-start gap-4">
+                                             {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom').map((input: any) => (
+                                                <div key={input.id} className="space-y-1">
+                                                    <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
                                                     <Input
                                                         id={input.id}
                                                         type="number"
@@ -351,12 +324,9 @@ export default function Calculator2Page() {
                                                         readOnly={!input.editable}
                                                         className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
                                                     />
-                                                    </div>
                                                 </div>
-                                                );
-                                            }
-                                            return null;
-                                        })}
+                                            ))}
+                                        </div>
 
                                         {/* Keep the hardcoded case for backward compatibility */}
                                         {selections.division === '2.1' && !selectedDivision?.inputs?.length && (
@@ -424,3 +394,5 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
