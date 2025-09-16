@@ -258,6 +258,9 @@ export default function Calculator2Page() {
         { id: "step-7", title: "7. Krāsa no iekšpuses" },
         { id: "step-8", title: "8. Stiklojums" },
     ];
+    
+    const rightSideInputs = (selectedDivision?.inputs || []).filter((input: any) => input.position === 'right');
+    const bottomSideInputs = (selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom');
 
     return (
         <div className="grid grid-cols-12 gap-8 items-start">
@@ -304,7 +307,7 @@ export default function Calculator2Page() {
                                     <div 
                                         className="relative"
                                         style={{ 
-                                            width: ['6', '8'].includes(selectedDivision?.id) ? 400 : 300, 
+                                            width: ['6', '8'].includes(selectedDivision?.id) ? 500 : 300, 
                                             height: 250 
                                         }}
                                     >
@@ -324,9 +327,9 @@ export default function Calculator2Page() {
                                         </div>
 
                                         {/* DYNAMIC INPUTS RENDERING */}
-                                        <div className="absolute left-[calc(100%)] top-0 h-full flex flex-col justify-around">
-                                            {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'right').map((input: any) => (
-                                                <div key={input.id} className="space-y-1">
+                                        <div className="absolute left-[calc(100%)] top-0 h-full flex flex-col justify-between">
+                                            {rightSideInputs.map((input: any, index) => (
+                                                <div key={input.id} className={`space-y-1 ${index === 0 ? 'absolute top-0' : ''} ${index === rightSideInputs.length - 1 ? 'absolute bottom-0' : ''}`}>
                                                     <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
                                                     <Input
                                                         id={input.id}
@@ -341,9 +344,12 @@ export default function Calculator2Page() {
                                                 </div>
                                             ))}
                                         </div>
-
-                                        <div className="absolute top-full left-0 flex w-full justify-around items-start gap-2 pt-2">
-                                             {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom').map((input: any) => (
+                                        
+                                        <div 
+                                          className="absolute top-full left-0 w-full grid pt-2"
+                                          style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length || 1}, 1fr)` }}
+                                        >
+                                             {bottomSideInputs.map((input: any) => (
                                                 <div key={input.id} className="space-y-1 text-center">
                                                     <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
                                                     <Input
@@ -354,11 +360,12 @@ export default function Calculator2Page() {
                                                         min={300}
                                                         max={selections.width}
                                                         readOnly={!input.editable}
-                                                        className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                        className={`w-20 text-center h-8 mx-auto ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
                                                     />
                                                 </div>
                                             ))}
                                         </div>
+
 
                                         {/* Keep the hardcoded case for backward compatibility */}
                                         {selections.division === '2.1' && !selectedDivision?.inputs?.length && (
@@ -426,5 +433,7 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
 
     
