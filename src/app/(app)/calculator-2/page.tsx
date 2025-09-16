@@ -291,17 +291,6 @@ export default function Calculator2Page() {
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
 
-                                        {/* DYNAMIC INPUTS RENDERING */}
-                                        <div className="absolute top-0 right-[-140px] bg-red-100 p-2 text-xs font-mono">
-                                            DEBUG:
-                                            <br />
-                                            Division ID: {selections.division}
-                                            <br />
-                                            Div Name: {selectedDivision?.name}
-                                            <br />
-                                            Inputs: {selectedDivision?.inputs?.length || 0}
-                                        </div>
-
                                         {/* Render dynamic inputs based on admin configuration */}
                                         {selectedDivision?.inputs?.map((input: any, index: number) => {
                                             if (input.position === 'right') {
@@ -312,7 +301,7 @@ export default function Calculator2Page() {
                                                     key={input.id}
                                                     className="absolute left-[calc(100%+1rem)]"
                                                     style={{ 
-                                                    top: `${inputIndex * 80}px`
+                                                        top: `${30 + inputIndex * 100}px` // Adjusted for better vertical alignment
                                                     }}
                                                 >
                                                     <div className="space-y-1">
@@ -338,9 +327,9 @@ export default function Calculator2Page() {
                                                 return (
                                                 <div 
                                                     key={input.id}
-                                                    className="absolute top-[calc(100%+1rem)]"
+                                                    className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2"
                                                     style={{ 
-                                                    left: `${inputIndex * 90}px`
+                                                        transform: `translateX(calc(-50% + ${inputIndex * 90}px))`
                                                     }}
                                                 >
                                                     <div className="space-y-1">
@@ -430,3 +419,5 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
