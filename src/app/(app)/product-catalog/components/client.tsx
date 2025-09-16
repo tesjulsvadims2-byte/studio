@@ -33,9 +33,11 @@ import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import Image from "next/image";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DataTablePagination } from "@/components/shared/data-table-pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+type InputConfig = { id: string; label: string; position: 'right' | 'bottom'; editable: boolean; };
 type OpeningType = { id: string; name: string; imageUrl: string; };
-type DivisionType = { id: string; name: string; imageUrl: string; openings: OpeningType[]; };
+type DivisionType = { id: string; name: string; imageUrl: string; openings: OpeningType[]; inputs?: InputConfig[] };
 type ConstructionType = { id: string; name: string; imageUrl: string; divisions: DivisionType[]; };
 
 interface CatalogClientProps {
@@ -209,6 +211,8 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const [newItemName, setNewItemName] = useState('');
   const [editingPath, setEditingPath] = useState<string[] | null>(null);
 
+  const [newInputConfig, setNewInputConfig] = useState<Omit<InputConfig, 'id'>>({ label: '', position: 'right', editable: true });
+
   const DB_DOC_ID = 'main-v3';
 
   useEffect(() => {
@@ -278,7 +282,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
         const cons = newSettings.find(c => c.id === path[0]);
         if(cons) {
             if(!cons.divisions) cons.divisions = [];
-            cons.divisions.push({ ...newItem, openings: [] });
+            cons.divisions.push({ ...newItem, openings: [], inputs: [] });
         }
     } else if (path.length === 3) { // Add Opening
         const cons = newSettings.find(c => c.id === path[0]);
@@ -307,11 +311,70 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       await saveCalculatorSettings(newSettings);
   }
 
+  const handleAddInputConfig = (divisionPath: string[]) => {
+    if (!newInputConfig.label.trim() || !isAdmin) return;
+    const newSettings = JSON.parse(JSON.stringify(calculatorSettings));
+    const cons = newSettings.find(c => c.id === divisionPath[0]);
+    const div = cons?.divisions?.find(d => d.id === divisionPath[2]);
+    if (div) {
+        if (!div.inputs) div.inputs = [];
+        div.inputs.push({ id: `sash-${Date.now()}`, ...newInputConfig });
+    }
+    saveCalculatorSettings(newSettings);
+    setNewInputConfig({ label: '', position: 'right', editable: true });
+    setEditingPath(null);
+  };
+
+  const handleRemoveInputConfig = (divisionPath: string[], inputId: string) => {
+    if (!isAdmin) return;
+    const newSettings = JSON.parse(JSON.stringify(calculatorSettings));
+    const cons = newSettings.find(c => c.id === divisionPath[0]);
+    const div = cons?.divisions?.find(d => d.id === divisionPath[2]);
+    if (div && div.inputs) {
+        div.inputs = div.inputs.filter(input => input.id !== inputId);
+    }
+    saveCalculatorSettings(newSettings);
+  };
+
   const renderInlineForm = (path: string[]) => (
     <div className="p-4 mt-2 border rounded-md bg-slate-50 flex items-center gap-2">
         <Input placeholder="Jauns nosaukums..." value={newItemName} onChange={(e) => setNewItemName(e.target.value)} className="flex-grow"/>
         <Button onClick={() => handleAddItem(path)}>Saglabāt</Button>
         <Button variant="outline" onClick={() => { setEditingPath(null); setNewItemName(''); }}>Atcelt</Button>
+    </div>
+  );
+
+  const renderInputConfigForm = (divisionPath: string[]) => (
+    <div className="p-4 mt-2 border-t space-y-3">
+        <h5 className="font-semibold text-sm">Pievienot jaunu izmēru ievadi</h5>
+        <div className="flex items-end gap-2">
+            <div className="flex-grow space-y-1">
+                <Label htmlFor="new-input-label" className="text-xs">Etiķete</Label>
+                <Input id="new-input-label" placeholder="Piem., Apakša" value={newInputConfig.label} onChange={(e) => setNewInputConfig(p => ({...p, label: e.target.value}))}/>
+            </div>
+            <div className="space-y-1">
+                <Label htmlFor="new-input-pos" className="text-xs">Pozīcija</Label>
+                <Select value={newInputConfig.position} onValueChange={(val: 'right' | 'bottom') => setNewInputConfig(p => ({...p, position: val}))}>
+                    <SelectTrigger id="new-input-pos" className="w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="right">Labā</SelectItem>
+                        <SelectItem value="bottom">Apakšā</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="space-y-1">
+                <Label htmlFor="new-input-edit" className="text-xs">Rediģējams</Label>
+                <Select value={String(newInputConfig.editable)} onValueChange={(val) => setNewInputConfig(p => ({...p, editable: val === 'true'}))}>
+                    <SelectTrigger id="new-input-edit" className="w-24"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="true">Jā</SelectItem>
+                        <SelectItem value="false">Nē</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <Button onClick={() => handleAddInputConfig(divisionPath)}>Pievienot Ievadi</Button>
+            <Button variant="ghost" onClick={() => setEditingPath(null)}>Atcelt</Button>
+        </div>
     </div>
   );
 
@@ -550,12 +613,11 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       <ConfirmDeleteDialog dialogState={deleteDialogState} onClose={() => setDeleteDialogState({ isOpen: false, type: null, data: null })} onConfirm={handleDelete}/>
       
       <Tabs defaultValue="profiles" className="mt-4">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="profiles">Profili</TabsTrigger>
           <TabsTrigger value="glassPackages">Stikla Paketes</TabsTrigger>
           <TabsTrigger value="accessories">Aprīkojums</TabsTrigger>
-          <TabsTrigger value="settings">Iestatījumi</TabsTrigger>
-          <TabsTrigger value="calculator-images">Kalkulatora Bildes</TabsTrigger>
+          <TabsTrigger value="calculator-images">Kalkulatora Iestatījumi</TabsTrigger>
         </TabsList>
       
         <TabsContent value="profiles">
@@ -589,20 +651,9 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
           />
         </TabsContent>
 
-        <TabsContent value="settings">
-          <Card>
-            <CardHeader><CardTitle>Globālie iestatījumi</CardTitle><CardDescription>Pārvaldiet PVN procentu un valūtu globāli visā lietotnē.</CardDescription></CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2"><Label htmlFor="vatPercent">PVN Procents (%)</Label><Input id="vatPercent" type="number" value={settings.vatPercent} onChange={(e) => setSettings({...settings, vatPercent: Number(e.target.value)})} disabled={!isAdmin} className="max-w-xs"/></div>
-              <div className="space-y-2"><Label htmlFor="currency">Valūta</Label><Input id="currency" value={settings.currency} onChange={(e) => setSettings({...settings, currency: e.target.value})} disabled={!isAdmin} className="max-w-xs"/></div>
-              <Button onClick={handleSettingsSave} disabled={!isAdmin}>Saglabāt Iestatījumus</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         <TabsContent value="calculator-images">
           <Card>
-            <CardHeader><CardTitle>Kalkulatora Attēlu Konfigurācija</CardTitle><CardDescription>Pārvaldiet attēlus, kas tiek rādīti katrā kalkulatora solī.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Kalkulatora Vizuālā Konfigurācija</CardTitle><CardDescription>Pārvaldiet attēlus un ievades laukus, kas tiek rādīti katrā kalkulatora solī.</CardDescription></CardHeader>
             <CardContent>
               <Accordion type="single" collapsible className="w-full">
                 {calculatorSettings.map((construction) => (
@@ -612,20 +663,48 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
                       <div className="border p-4 rounded-md space-y-2 bg-slate-50/50"><Label className="font-semibold">Konstrukcijas Attēls</Label>{construction.imageUrl && <Image src={construction.imageUrl} alt={construction.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
                       <div className="pl-4 space-y-4"><h3 className="text-lg font-semibold">Sadalījumi</h3>
                           {construction.divisions?.map(division => (
-                              <div key={division.id} className="border p-4 rounded-lg bg-white shadow-sm space-y-4">
-                                  <div className="flex justify-between items-center"><p className="font-semibold text-md">{division.name}</p><Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, division.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button></div>
-                                  <div className="space-y-2"><Label>Sadalījuma Attēls</Label>{division.imageUrl && <Image src={division.imageUrl} alt={division.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
-                                  <div className="pl-4 space-y-3"><h4 className="font-semibold">Vēršanās Tipi</h4>
-                                      {division.openings?.map(opening => (
-                                          <div key={opening.id} className="flex items-center gap-4 border-b pb-2">
-                                              <p className="flex-grow">{opening.name}</p>{opening.imageUrl && <Image src={opening.imageUrl} alt={opening.name} width={80} height={80} className="object-contain rounded-md border" />}
-                                              <Input type="file" className="w-48" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id, 'openings', opening.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id, 'openings', opening.id], url))} disabled={!isAdmin}/>
-                                              <Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, 'divisions', division.id, opening.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button>
-                                          </div>
-                                      ))}
-                                      {editingPath?.toString() === [construction.id, 'divisions', division.id].toString() ? renderInlineForm([construction.id, 'divisions', division.id]) : <Button variant="outline" size="sm" className="mt-4" onClick={() => setEditingPath([construction.id, 'divisions', division.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Vēršanās Tipu</Button>}
-                                  </div>
-                              </div>
+                              <Accordion key={division.id} type="single" collapsible className="border p-4 rounded-lg bg-white shadow-sm space-y-4">
+                                <AccordionItem value={division.id}>
+                                  <AccordionTrigger>
+                                      <div className="flex justify-between items-center w-full pr-4">
+                                          <p className="font-semibold text-md">{division.name}</p>
+                                          <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleRemoveItem([construction.id, division.id])}} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button>
+                                      </div>
+                                  </AccordionTrigger>
+                                  <AccordionContent className="space-y-4 pt-4">
+                                    <div className="space-y-2"><Label>Sadalījuma Attēls</Label>{division.imageUrl && <Image src={division.imageUrl} alt={division.name} width={128} height={128} className="object-contain rounded-md border" />}<Input type="file" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id], url))} disabled={!isAdmin} className="max-w-xs" /></div>
+                                    
+                                    {/* Sash Inputs Configuration */}
+                                    <div className="border-t pt-4">
+                                        <h4 className="font-semibold text-base mb-2">Izmēru Ievades Konfigurācija</h4>
+                                        <div className="space-y-2">
+                                            {(division.inputs || []).map(input => (
+                                                <div key={input.id} className="flex items-center gap-2 p-2 border rounded-md bg-gray-50">
+                                                    <span className="font-mono text-xs text-gray-500 flex-1">ID: {input.id}</span>
+                                                    <span className="flex-1">Etiķete: <strong>{input.label}</strong></span>
+                                                    <span className="flex-1">Pozīcija: <strong>{input.position}</strong></span>
+                                                    <span className="flex-1">Rediģējams: <strong>{input.editable ? 'Jā' : 'Nē'}</strong></span>
+                                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveInputConfig([construction.id, 'divisions', division.id], input.id)} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button>
+                                                </div>
+                                            ))}
+                                            {editingPath?.toString() === [construction.id, 'divisions', division.id, 'inputs'].toString() ? renderInputConfigForm([construction.id, 'divisions', division.id]) : <Button variant="outline" size="sm" className="mt-2" onClick={() => { setEditingPath([construction.id, 'divisions', division.id, 'inputs']); setNewInputConfig({label: '', position: 'right', editable: true}); }} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Izmēru Ievadi</Button>}
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Openings Configuration */}
+                                    <div className="pl-4 space-y-3 border-t pt-4"><h4 className="font-semibold">Vēršanās Tipi</h4>
+                                        {division.openings?.map(opening => (
+                                            <div key={opening.id} className="flex items-center gap-4 border-b pb-2">
+                                                <p className="flex-grow">{opening.name}</p>{opening.imageUrl && <Image src={opening.imageUrl} alt={opening.name} width={80} height={80} className="object-contain rounded-md border" />}
+                                                <Input type="file" className="w-48" onChange={(e) => e.target.files && handleImageUpload([construction.id, 'divisions', division.id, 'openings', opening.id], e.target.files[0], (url) => handleCalculatorImageUpdate([construction.id, 'divisions', division.id, 'openings', opening.id], url))} disabled={!isAdmin}/>
+                                                <Button variant="ghost" size="icon" onClick={() => handleRemoveItem([construction.id, 'divisions', division.id, opening.id])} disabled={!isAdmin}><Trash2 className="h-4 w-4 text-red-500"/></Button>
+                                            </div>
+                                        ))}
+                                        {editingPath?.toString() === [construction.id, 'divisions', division.id].toString() ? renderInlineForm([construction.id, 'divisions', division.id]) : <Button variant="outline" size="sm" className="mt-4" onClick={() => setEditingPath([construction.id, 'divisions', division.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Vēršanās Tipu</Button>}
+                                    </div>
+                                  </AccordionContent>
+                                </AccordionItem>
+                              </Accordion>
                           ))}
                           {editingPath?.toString() === [construction.id].toString() ? renderInlineForm([construction.id]) : <Button variant="outline" className="mt-4" onClick={() => setEditingPath([construction.id])} disabled={!isAdmin}><PlusCircle className="h-4 w-4 mr-2"/>Pievienot Sadalījumu</Button>}
                       </div>
@@ -640,5 +719,3 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
-
-    

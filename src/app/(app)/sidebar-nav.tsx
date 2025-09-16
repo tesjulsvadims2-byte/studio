@@ -42,7 +42,6 @@ const menuItems = [
 
 const adminItems = [
   { href: "/product-catalog", label: "Каталог товаров", icon: PackageSearch },
-  { href: "/calculator-settings", label: "Kalkulatora Iestatījumi", icon: Settings },
 ]
 
 export function SidebarNav() {
