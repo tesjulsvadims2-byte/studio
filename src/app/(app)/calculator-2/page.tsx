@@ -75,7 +75,11 @@ export default function Calculator2Page() {
     const divisionTypes = useMemo(() => selections.constructionType ? calculatorSettings.find(c => c.id === selections.constructionType)?.divisions || [] : [], [selections.constructionType, calculatorSettings]);
     const openingTypes = useMemo(() => selections.division ? divisionTypes.find(d => d.id === selections.division)?.openings || [] : [], [selections.division, divisionTypes]);
     
-    const selectedDivision = useMemo(() => divisionTypes.find(d => d.id === selections.division), [divisionTypes, selections.division]);
+    const selectedDivision = useMemo(() => {
+        if (!selections.constructionType || !selections.division) return null;
+        const construction = calculatorSettings.find(c => c.id === selections.constructionType);
+        return construction?.divisions?.find((d: any) => d.id === selections.division) || null;
+    }, [selections.constructionType, selections.division, calculatorSettings]);
 
 
     const handleSelect = (key: string, value: any) => {
