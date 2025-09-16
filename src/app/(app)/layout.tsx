@@ -1,3 +1,4 @@
+
 import type { PropsWithChildren } from "react";
 import Header from "@/components/layout/header";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
@@ -18,3 +19,5 @@ export default function AppLayout({ children }: PropsWithChildren) {
     </SidebarProvider>
   );
 }
+
+    

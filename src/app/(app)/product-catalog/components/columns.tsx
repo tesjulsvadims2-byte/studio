@@ -192,3 +192,5 @@ export const getAccessoryColumns = ({ onEdit, onDelete, onToggleActive, isAdmin 
     ),
   },
 ];
+
+    

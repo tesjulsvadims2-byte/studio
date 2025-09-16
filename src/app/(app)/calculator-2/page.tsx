@@ -190,25 +190,15 @@ export default function Calculator2Page() {
         }
     };
 
-    const handleSashDimensionChange = (key: string, value: number) => {
-        const minDimension = 300;
-        
-        if (key.includes('Height')) {
-          const totalHeight = selections.height;
-          if (value >= minDimension && value <= totalHeight - minDimension) {
-            setSelections(prev => ({...prev, [key]: value}));
-          }
-        } else if (key.includes('Width')) {
-          const totalWidth = selections.width;
-          if (value >= minDimension && value <= totalWidth - minDimension) {
-            setSashDimensions(prev => ({...prev, [key]: value}));
-          }
+    const handleSashHeightChange = (value: number) => {
+        const totalHeight = selections.height;
+        if (value > 0 && value < totalHeight) {
+            setSelections(prev => ({...prev, sash1Height: value}));
         }
-    };
+    }
 
     // Calculate derived dimensions
     const sash2Height = selections.height - (selections.sash1Height || 0);
-    const sash2Width = selections.width - (sashDimensions.sash1Width || 0);
 
     const steps = [
         { id: "step-1", title: "1. PVC Konstrukcija" },
@@ -282,43 +272,40 @@ export default function Calculator2Page() {
                                     </div>
 
                                     {/* DYNAMIC INPUTS */}
-                                    {selections.division && ( <>
-                                        {/* Right-side inputs (for height dimensions) */}
-                                        {(selectedDivision?.inputs || []).filter((input:any) => input.position === 'right').length > 0 && (
+                                    <div className="absolute top-0 right-0 bg-red-100 p-2 text-xs font-mono">
+                                        DEBUG:
+                                        <br />
+                                        Division ID: {selections.division}
+                                        <br />
+                                        Div Name: {selectedDivision?.name}
+                                    </div>
+                                    
+                                    {selections.division === '2.1' && (
                                         <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
-                                            {(selectedDivision.inputs || []).filter((input:any) => input.position === 'right').map((input: any) => (
-                                                <div key={input.id} className="space-y-1">
-                                                <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
-                                                <Input id={input.id} type="number"
-                                                    value={input.id === 'sash2Height' ? sash2Height : selections[input.id] || 0 }
-                                                    readOnly={!input.editable}
-                                                    onChange={input.editable ? ((e) => handleSashDimensionChange(input.id, parseInt(e.target.value))) : undefined }
-                                                    min={300} max={selections.height - 300}
-                                                    className={`w-20 text-center h-8 ${ input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300 rounded' }`}
+                                            <div className="space-y-1">
+                                                <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
+                                                <Input
+                                                    id="sash2-height"
+                                                    type="number"
+                                                    value={sash2Height}
+                                                    readOnly
+                                                    className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
                                                 />
-                                                </div>
-                                            ))}
-                                        </div>
-                                        )}
-
-                                        {/* Bottom-side inputs (for width dimensions) */}
-                                        {(selectedDivision?.inputs || []).filter((input:any) => input.position === 'bottom').length > 0 && (
-                                        <div className="absolute top-[110%] left-1/2 -translate-x-1/2 flex items-end gap-4">
-                                            {(selectedDivision.inputs || []).filter((input:any) => input.position === 'bottom').map((input: any) => (
-                                                <div key={input.id} className="space-y-1 text-center">
-                                                <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
-                                                <Input id={input.id} type="number"
-                                                    value={input.id === 'sash2Width' ? sash2Width : sashDimensions[input.id] || 0}
-                                                    readOnly={!input.editable}
-                                                    onChange={input.editable ? ((e) => handleSashDimensionChange(input.id, parseInt(e.target.value))) : undefined }
-                                                    min={300} max={selections.width - 300}
-                                                    className={`w-20 text-center h-8 ${ input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300 rounded'}`}
+                                            </div>
+                                            <div className="space-y-1">
+                                                <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
+                                                <Input
+                                                    id="sash1-height"
+                                                    type="number"
+                                                    value={selections.sash1Height}
+                                                    onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
+                                                    min={300}
+                                                    max={selections.height - 300}
+                                                    className="w-20 text-center h-8 bg-green-100/50"
                                                 />
-                                                </div>
-                                            ))}
+                                            </div>
                                         </div>
-                                        )}
-                                    </>)}
+                                    )}
                                 </div>
                             </div>
                         </AccordionContent></AccordionItem></Card>

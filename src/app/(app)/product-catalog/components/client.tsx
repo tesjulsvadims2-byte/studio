@@ -719,3 +719,5 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
+
+    
