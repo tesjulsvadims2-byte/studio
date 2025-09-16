@@ -213,24 +213,19 @@ export default function Calculator2Page() {
         const currentPosition = changedInput.position;
         const totalDimension = currentPosition === 'right' ? selections.height : selections.width;
     
-        // Update the value of the input that was changed
         const newValues = { ...sashDimensionValues, [inputId]: value };
     
-        // Find other inputs in the same position group
         const samePositionInputs = selectedDivision.inputs.filter((i: any) => i.position === currentPosition);
         const nonEditableInput = samePositionInputs.find((i: any) => !i.editable);
     
         if (nonEditableInput) {
-            // Calculate the sum of all other inputs in the group (excluding the non-editable one)
             const sumOfOtherInputs = samePositionInputs
                 .filter(i => i.id !== nonEditableInput.id)
                 .reduce((sum, i) => {
-                    // Use the newly updated value for the changed input, otherwise use the state value
-                    const val = i.id === inputId ? value : (newValues[i.id] || 0);
+                    const val = i.id === inputId ? value : (sashDimensionValues[i.id] || 0);
                     return sum + val;
                 }, 0);
     
-            // The non-editable input gets the remaining value
             const nonEditableValue = totalDimension - sumOfOtherInputs;
             newValues[nonEditableInput.id] = nonEditableValue > 0 ? nonEditableValue : 0;
         }
@@ -326,10 +321,9 @@ export default function Calculator2Page() {
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
 
-                                        {/* DYNAMIC INPUTS RENDERING */}
-                                        <div className="absolute left-[calc(100%)] top-0 h-full flex flex-col justify-between">
-                                            {rightSideInputs.map((input: any, index) => (
-                                                <div key={input.id} className={`space-y-1 ${index === 0 ? 'absolute top-0' : ''} ${index === rightSideInputs.length - 1 ? 'absolute bottom-0' : ''}`}>
+                                        <div className="absolute left-full top-0 h-full flex flex-col justify-between">
+                                            {rightSideInputs.map((input: any) => (
+                                                <div key={input.id} className="space-y-1">
                                                     <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
                                                     <Input
                                                         id={input.id}
@@ -346,8 +340,8 @@ export default function Calculator2Page() {
                                         </div>
                                         
                                         <div 
-                                          className="absolute top-full left-0 w-full grid pt-2"
-                                          style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length || 1}, 1fr)` }}
+                                          className="absolute top-full left-0 w-full pt-2 grid"
+                                          style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length}, 1fr)`}}
                                         >
                                              {bottomSideInputs.map((input: any) => (
                                                 <div key={input.id} className="space-y-1 text-center">
