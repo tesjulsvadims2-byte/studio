@@ -82,20 +82,17 @@ export default function Calculator2Page() {
     // Initialize sash dimension values when division changes
     useEffect(() => {
         if (selectedDivision?.inputs) {
-        const initialValues: Record<string, number> = {};
-        
-        selectedDivision.inputs.forEach((input: any) => {
-            // Set initial values based on input position
-            if (input.position === 'right') {
-            // For height inputs, divide the total height
-            initialValues[input.id] = Math.floor(selections.height / (selectedDivision.inputs.filter((i:any) => i.position === 'right').length || 2));
-            } else if (input.position === 'bottom') {
-            // For width inputs, divide the total width
-            initialValues[input.id] = Math.floor(selections.width / (selectedDivision.inputs.filter((i:any) => i.position === 'bottom').length || 2));
-            }
-        });
-        
-        setSashDimensionValues(initialValues);
+            const initialValues: Record<string, number> = {};
+            const heightInputs = selectedDivision.inputs.filter((i: any) => i.position === 'right');
+            const widthInputs = selectedDivision.inputs.filter((i: any) => i.position === 'bottom');
+
+            heightInputs.forEach((input: any) => {
+                initialValues[input.id] = Math.floor(selections.height / (heightInputs.length || 1));
+            });
+            widthInputs.forEach((input: any) => {
+                initialValues[input.id] = Math.floor(selections.width / (widthInputs.length || 1));
+            });
+            setSashDimensionValues(initialValues);
         }
     }, [selectedDivision, selections.height, selections.width]);
 
@@ -207,9 +204,38 @@ export default function Calculator2Page() {
         }
     };
 
-    // Add handler for sash dimension changes
     const handleSashDimensionChange = (inputId: string, value: number) => {
-        setSashDimensionValues(prev => ({ ...prev, [inputId]: value }));
+        if (!selectedDivision || !selectedDivision.inputs) return;
+    
+        const changedInput = selectedDivision.inputs.find((i: any) => i.id === inputId);
+        if (!changedInput || !changedInput.editable) return;
+    
+        const currentPosition = changedInput.position;
+        const totalDimension = currentPosition === 'right' ? selections.height : selections.width;
+    
+        // Update the value of the input that was changed
+        const newValues = { ...sashDimensionValues, [inputId]: value };
+    
+        // Find other inputs in the same position group
+        const samePositionInputs = selectedDivision.inputs.filter((i: any) => i.position === currentPosition);
+        const nonEditableInput = samePositionInputs.find((i: any) => !i.editable);
+    
+        if (nonEditableInput) {
+            // Calculate the sum of all other inputs in the group (excluding the non-editable one)
+            const sumOfOtherInputs = samePositionInputs
+                .filter(i => i.id !== nonEditableInput.id)
+                .reduce((sum, i) => {
+                    // Use the newly updated value for the changed input, otherwise use the state value
+                    const val = i.id === inputId ? value : (sashDimensionValues[i.id] || 0);
+                    return sum + val;
+                }, 0);
+    
+            // The non-editable input gets the remaining value
+            const nonEditableValue = totalDimension - sumOfOtherInputs;
+            newValues[nonEditableInput.id] = nonEditableValue > 0 ? nonEditableValue : 0;
+        }
+    
+        setSashDimensionValues(newValues);
     };
 
     const handleSashHeightChange = (value: number) => {
@@ -396,4 +422,3 @@ export default function Calculator2Page() {
         </div>
     );
 }
-
