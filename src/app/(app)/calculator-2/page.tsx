@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -24,6 +25,11 @@ export default function Calculator2Page() {
     const [activeStep, setActiveStep] = useState("step-1");
     const [selections, setSelections] = useState<Record<string, any>>({ 
         customerId: null, width: 1200, height: 1500, windowCount: 1, sash1Height: 500,
+    });
+    
+    const [sashDimensions, setSashDimensions] = useState<Record<string, number>>({
+        sash1Width: 0,
+        sash2Width: 0,
     });
     
     const [customers, setCustomers] = useState<Customer[]>([]);
@@ -81,6 +87,9 @@ export default function Calculator2Page() {
             newSelections.openingType = null;
         } else if (key === 'division') {
             newSelections.openingType = null;
+            // Reset sash dimensions when division changes
+            setSelections(prev => ({...prev, sash1Height: Math.floor(prev.height / 2)}));
+            setSashDimensions({ sash1Width: Math.floor(selections.width / 2), sash2Width: 0 });
         }
         setSelections(newSelections);
     };
@@ -132,7 +141,7 @@ export default function Calculator2Page() {
                     quantity: selections.windowCount,
                     unitPrice: totalPrice / selections.windowCount,
                     total: totalPrice,
-                    details: { ...selections, calculationTimestamp: serverTimestamp() }
+                    details: { ...selections, sashDimensions, calculationTimestamp: serverTimestamp() }
                 }],
                 totalAmount: totalPrice,
                 status: "Draft",
@@ -165,24 +174,37 @@ export default function Calculator2Page() {
         const newSelections = { ...selections };
         if (value >= 300) {
             newSelections[key] = value;
-            if (key === 'height' && selectedDivision?.name.includes('Horizontāli')) {
+            if (key === 'height') {
                 const sash1Ratio = selections.sash1Height / selections.height;
                 newSelections.sash1Height = Math.round(value * sash1Ratio);
+            }
+             if (key === 'width') {
+                const sash1Ratio = sashDimensions.sash1Width / selections.width;
+                setSashDimensions(prev => ({...prev, sash1Width: Math.round(value * sash1Ratio)}));
             }
             setSelections(newSelections);
         }
     };
-    
-    const sash2Height = selections.height - selections.sash1Height;
 
-    const handleSashHeightChange = (value: number) => {
-      const minSashHeight = 300; // Minimum sash height
-      const totalHeight = selections.height;
-      
-      if (value >= minSashHeight && value <= totalHeight - minSashHeight) {
-        setSelections(prev => ({...prev, sash1Height: value}));
-      }
-    }
+    const handleSashDimensionChange = (key: string, value: number) => {
+        const minDimension = 300;
+        
+        if (key.includes('Height')) {
+          const totalHeight = selections.height;
+          if (value >= minDimension && value <= totalHeight - minDimension) {
+            setSelections(prev => ({...prev, [key]: value}));
+          }
+        } else if (key.includes('Width')) {
+          const totalWidth = selections.width;
+          if (value >= minDimension && value <= totalWidth - minDimension) {
+            setSashDimensions(prev => ({...prev, [key]: value}));
+          }
+        }
+    };
+
+    // Calculate derived dimensions
+    const sash2Height = selections.height - (selections.sash1Height || 0);
+    const sash2Width = selections.width - (sashDimensions.sash1Width || 0);
 
     const steps = [
         { id: "step-1", title: "1. PVC Konstrukcija" },
@@ -222,13 +244,13 @@ export default function Calculator2Page() {
                                 <div className="space-y-6">
                                     <div>
                                         <Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label>
-                                        <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={1600} step={10} className="bg-green-100/50" />
-                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 1600 mm</p>
+                                        <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={4000} step={10} className="bg-green-100/50" />
+                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 4000 mm</p>
                                     </div>
                                     <div>
                                         <Label htmlFor="height" className="font-semibold">Kopējais augstums (mm)</Label>
-                                        <Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} max={2500} step={10} className="bg-green-100/50" />
-                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 2500 mm</p>
+                                        <Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} max={3000} step={10} className="bg-green-100/50" />
+                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 3000 mm</p>
                                     </div>
                                     <p className="text-sm text-muted-foreground">Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p>
                                     <div>
@@ -236,67 +258,63 @@ export default function Calculator2Page() {
                                         <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} />
                                     </div>
                                 </div>
-                                <div className="relative flex items-center justify-center w-full h-full pr-32">
-                                    <div className="absolute top-0 right-0 bg-red-100 p-2 text-xs font-mono rounded-md">
-                                        <p>Selected Division ID: {JSON.stringify(selections.division)}</p>
-                                        <p>Selected Division Name: {selectedDivision?.name || 'None'}</p>
-                                    </div>
-                                    <div className="relative" style={{ width: 150, height: 250 }}>
+                                <div className="relative flex items-center justify-center w-full h-full p-8 pr-32">
+                                     {/* Main Window Preview */}
+                                    <div className="relative" style={{ width: 200, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
-                                            <div className="flex justify-between w-full items-center">
-                                                <div className="border-l border-t h-2 border-gray-600"></div>
-                                                <div className="flex-grow border-t border-dashed border-gray-600"></div>
-                                                <div className="border-r border-t h-2 border-gray-600"></div>
-                                            </div>
+                                            <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
                                         </div>
-                                        
                                         {/* Height Indicator */}
                                         <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
-                                            <div className="flex flex-col justify-between h-full items-center">
-                                                <div className="border-t border-l w-2 border-gray-600"></div>
-                                                <div className="flex-grow border-l border-dashed border-gray-600"></div>
-                                                <div className="border-b border-l w-2 border-gray-600"></div>
-                                            </div>
+                                            <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
                                         </div>
-
                                         {/* Window Image */}
                                         <div className="w-full h-full">
-                                            <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || divisionTypes.find(d => d.id === selections.division)?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
-                                        </div>
-
-                                        {/* Sash Height Inputs - UNCONDITIONAL FOR DEBUGGING */}
-                                        <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
-                                            <div className="space-y-1">
-                                                <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
-                                                <Input
-                                                    id="sash2-height"
-                                                    type="number"
-                                                    value={sash2Height}
-                                                    readOnly
-                                                    className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
-                                                />
-                                            </div>
-                                            <div className="space-y-1">
-                                                <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
-                                                <Input
-                                                    id="sash1-height"
-                                                    type="number"
-                                                    value={selections.sash1Height}
-                                                    onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
-                                                    className="w-20 text-center h-8 bg-green-100/50"
-                                                />
-                                            </div>
-                                        </div>
-                                        
-                                        {/* Width Input */}
-                                        <div className="absolute bottom-[-50px] left-1/2 -translate-x-1/2">
-                                            <Label htmlFor="width-input-bottom" className="text-xs">Platums</Label>
-                                            <Input id="width-input-bottom" type="number" value={selections.width} onChange={(e) => handleDimensionChange('width', parseInt(e.target.value))} className="w-20 text-center h-8 bg-green-100/50" />
+                                            <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
                                     </div>
+
+                                    {/* DYNAMIC INPUTS */}
+                                    {selections.division && ( <>
+                                        {/* Right-side inputs (for height dimensions) */}
+                                        {(selectedDivision?.inputs || []).filter((input:any) => input.position === 'right').length > 0 && (
+                                        <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
+                                            {(selectedDivision.inputs || []).filter((input:any) => input.position === 'right').map((input: any) => (
+                                                <div key={input.id} className="space-y-1">
+                                                <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
+                                                <Input id={input.id} type="number"
+                                                    value={input.id === 'sash2Height' ? sash2Height : selections[input.id] || 0 }
+                                                    readOnly={!input.editable}
+                                                    onChange={input.editable ? ((e) => handleSashDimensionChange(input.id, parseInt(e.target.value))) : undefined }
+                                                    min={300} max={selections.height - 300}
+                                                    className={`w-20 text-center h-8 ${ input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300 rounded' }`}
+                                                />
+                                                </div>
+                                            ))}
+                                        </div>
+                                        )}
+
+                                        {/* Bottom-side inputs (for width dimensions) */}
+                                        {(selectedDivision?.inputs || []).filter((input:any) => input.position === 'bottom').length > 0 && (
+                                        <div className="absolute top-[110%] left-1/2 -translate-x-1/2 flex items-end gap-4">
+                                            {(selectedDivision.inputs || []).filter((input:any) => input.position === 'bottom').map((input: any) => (
+                                                <div key={input.id} className="space-y-1 text-center">
+                                                <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
+                                                <Input id={input.id} type="number"
+                                                    value={input.id === 'sash2Width' ? sash2Width : sashDimensions[input.id] || 0}
+                                                    readOnly={!input.editable}
+                                                    onChange={input.editable ? ((e) => handleSashDimensionChange(input.id, parseInt(e.target.value))) : undefined }
+                                                    min={300} max={selections.width - 300}
+                                                    className={`w-20 text-center h-8 ${ input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300 rounded'}`}
+                                                />
+                                                </div>
+                                            ))}
+                                        </div>
+                                        )}
+                                    </>)}
                                 </div>
                             </div>
                         </AccordionContent></AccordionItem></Card>
@@ -335,3 +353,5 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
