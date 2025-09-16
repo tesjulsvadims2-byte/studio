@@ -274,8 +274,7 @@ export default function Calculator2Page() {
                                         <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} />
                                     </div>
                                 </div>
-                                <div className="relative flex items-center justify-center w-full h-full p-8 pr-32">
-                                     {/* Main Window Preview */}
+                                <div className="relative flex justify-center items-center h-full">
                                     <div className="relative" style={{ width: 200, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
@@ -291,106 +290,108 @@ export default function Calculator2Page() {
                                         <div className="w-full h-full">
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
-                                    </div>
 
-                                    {/* DYNAMIC INPUTS RENDERING */}
-                                    <div className="absolute top-0 right-0 bg-red-100 p-2 text-xs font-mono">
-                                    DEBUG:
-                                    <br />
-                                    Division ID: {selections.division}
-                                    <br />
-                                    Div Name: {selectedDivision?.name}
-                                    <br />
-                                    Inputs: {selectedDivision?.inputs?.length || 0}
-                                    </div>
+                                        {/* DYNAMIC INPUTS RENDERING */}
+                                        <div className="absolute top-0 right-[-140px] bg-red-100 p-2 text-xs font-mono">
+                                            DEBUG:
+                                            <br />
+                                            Division ID: {selections.division}
+                                            <br />
+                                            Div Name: {selectedDivision?.name}
+                                            <br />
+                                            Inputs: {selectedDivision?.inputs?.length || 0}
+                                        </div>
 
-                                    {/* Render dynamic inputs based on admin configuration */}
-                                    {selectedDivision?.inputs?.map((input: any) => {
-                                    if (input.position === 'right') {
-                                        // Render height inputs on the right side
-                                        return (
-                                        <div 
-                                            key={input.id}
-                                            className="absolute left-full ml-4"
-                                            style={{ 
-                                            top: selectedDivision.inputs.filter((i:any) => i.position === 'right').indexOf(input) * 100 + 'px'
-                                            }}
-                                        >
+                                        {/* Render dynamic inputs based on admin configuration */}
+                                        {selectedDivision?.inputs?.map((input: any, index: number) => {
+                                            if (input.position === 'right') {
+                                                const rightInputs = selectedDivision.inputs.filter((i:any) => i.position === 'right');
+                                                const inputIndex = rightInputs.findIndex((i:any) => i.id === input.id);
+                                                return (
+                                                <div 
+                                                    key={input.id}
+                                                    className="absolute left-[calc(100%+1rem)]"
+                                                    style={{ 
+                                                    top: `${inputIndex * 80}px`
+                                                    }}
+                                                >
+                                                    <div className="space-y-1">
+                                                    <Label htmlFor={input.id} className="text-xs">
+                                                        {input.label}
+                                                    </Label>
+                                                    <Input
+                                                        id={input.id}
+                                                        type="number"
+                                                        value={sashDimensionValues[input.id] || 0}
+                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
+                                                        min={300}
+                                                        max={selections.height}
+                                                        readOnly={!input.editable}
+                                                        className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                    />
+                                                    </div>
+                                                </div>
+                                                );
+                                            } else if (input.position === 'bottom') {
+                                                const bottomInputs = selectedDivision.inputs.filter((i:any) => i.position === 'bottom');
+                                                const inputIndex = bottomInputs.findIndex((i:any) => i.id === input.id);
+                                                return (
+                                                <div 
+                                                    key={input.id}
+                                                    className="absolute top-[calc(100%+1rem)]"
+                                                    style={{ 
+                                                    left: `${inputIndex * 90}px`
+                                                    }}
+                                                >
+                                                    <div className="space-y-1">
+                                                    <Label htmlFor={input.id} className="text-xs">
+                                                        {input.label}
+                                                    </Label>
+                                                    <Input
+                                                        id={input.id}
+                                                        type="number"
+                                                        value={sashDimensionValues[input.id] || 0}
+                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
+                                                        min={300}
+                                                        max={selections.width}
+                                                        readOnly={!input.editable}
+                                                        className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                    />
+                                                    </div>
+                                                </div>
+                                                );
+                                            }
+                                            return null;
+                                        })}
+
+                                        {/* Keep the hardcoded case for backward compatibility */}
+                                        {selections.division === '2.1' && !selectedDivision?.inputs?.length && (
+                                        <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
                                             <div className="space-y-1">
-                                            <Label htmlFor={input.id} className="text-xs">
-                                                {input.label}
-                                            </Label>
+                                            <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
                                             <Input
-                                                id={input.id}
+                                                id="sash2-height"
                                                 type="number"
-                                                value={sashDimensionValues[input.id] || 0}
-                                                onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
+                                                value={sash2Height}
+                                                readOnly
+                                                className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
+                                            />
+                                            </div>
+                                            <div className="space-y-1">
+                                            <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
+                                            <Input
+                                                id="sash1-height"
+                                                type="number"
+                                                value={selections.sash1Height}
+                                                onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
                                                 min={300}
-                                                max={input.position === 'right' ? selections.height : selections.width}
-                                                readOnly={!input.editable}
-                                                className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                max={selections.height - 300}
+                                                className="w-20 text-center h-8 bg-green-100/50"
                                             />
                                             </div>
                                         </div>
-                                        );
-                                    } else if (input.position === 'bottom') {
-                                        // Render width inputs at the bottom
-                                        return (
-                                        <div 
-                                            key={input.id}
-                                            className="absolute top-full mt-4"
-                                            style={{ 
-                                            left: selectedDivision.inputs.filter((i:any) => i.position === 'bottom').indexOf(input) * 100 + 'px'
-                                            }}
-                                        >
-                                            <div className="space-y-1">
-                                            <Label htmlFor={input.id} className="text-xs">
-                                                {input.label}
-                                            </Label>
-                                            <Input
-                                                id={input.id}
-                                                type="number"
-                                                value={sashDimensionValues[input.id] || 0}
-                                                onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
-                                                min={300}
-                                                max={input.position === 'right' ? selections.height : selections.width}
-                                                readOnly={!input.editable}
-                                                className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
-                                            />
-                                            </div>
-                                        </div>
-                                        );
-                                    }
-                                    return null;
-                                    })}
-
-                                    {/* Keep the hardcoded case for backward compatibility */}
-                                    {selections.division === '2.1' && !selectedDivision?.inputs?.length && (
-                                    <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
-                                        <div className="space-y-1">
-                                        <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
-                                        <Input
-                                            id="sash2-height"
-                                            type="number"
-                                            value={sash2Height}
-                                            readOnly
-                                            className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
-                                        />
-                                        </div>
-                                        <div className="space-y-1">
-                                        <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
-                                        <Input
-                                            id="sash1-height"
-                                            type="number"
-                                            value={selections.sash1Height}
-                                            onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
-                                            min={300}
-                                            max={selections.height - 300}
-                                            className="w-20 text-center h-8 bg-green-100/50"
-                                        />
-                                        </div>
+                                        )}
                                     </div>
-                                    )}
                                 </div>
                             </div>
                         </AccordionContent></AccordionItem></Card>
@@ -429,5 +430,3 @@ export default function Calculator2Page() {
         </div>
     );
 }
-
-    
