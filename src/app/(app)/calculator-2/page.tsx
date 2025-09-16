@@ -291,26 +291,28 @@ export default function Calculator2Page() {
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
 
-                                        {/* Render dynamic inputs based on admin configuration */}
+                                        {/* DYNAMIC INPUTS RENDERING */}
                                         <div className="absolute left-[calc(100%+1rem)] top-0 h-full flex flex-col justify-around">
-                                            {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'right').map((input: any) => (
-                                                <div key={input.id} className="space-y-1">
-                                                    <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
-                                                    <Input
-                                                        id={input.id}
-                                                        type="number"
-                                                        value={sashDimensionValues[input.id] || 0}
-                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
-                                                        min={300}
-                                                        max={selections.height}
-                                                        readOnly={!input.editable}
-                                                        className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
-                                                    />
+                                            {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'right').map((input: any, index: number, arr: any[]) => (
+                                                <div key={input.id} className={`absolute w-full ${index === 0 ? 'top-0' : ''} ${index === arr.length - 1 ? 'bottom-0' : ''}`}>
+                                                    <div className="space-y-1">
+                                                        <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
+                                                        <Input
+                                                            id={input.id}
+                                                            type="number"
+                                                            value={sashDimensionValues[input.id] || 0}
+                                                            onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
+                                                            min={300}
+                                                            max={selections.height}
+                                                            readOnly={!input.editable}
+                                                            className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                        />
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>
 
-                                        <div className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2 flex items-start gap-4">
+                                        <div className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2 flex justify-center items-start gap-4 w-full">
                                              {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom').map((input: any) => (
                                                 <div key={input.id} className="space-y-1">
                                                     <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
@@ -395,4 +397,3 @@ export default function Calculator2Page() {
     );
 }
 
-    
