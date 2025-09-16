@@ -292,16 +292,22 @@ export default function Calculator2Page() {
                                         </div>
 
                                         {/* Render dynamic inputs based on admin configuration */}
-                                        {selectedDivision?.inputs?.map((input: any, index: number) => {
+                                        {selectedDivision?.inputs?.map((input: any) => {
+                                            const rightInputs = selectedDivision.inputs.filter((i:any) => i.position === 'right');
+                                            const bottomInputs = selectedDivision.inputs.filter((i:any) => i.position === 'bottom');
+
                                             if (input.position === 'right') {
-                                                const rightInputs = selectedDivision.inputs.filter((i:any) => i.position === 'right');
                                                 const inputIndex = rightInputs.findIndex((i:any) => i.id === input.id);
+                                                let topOffset = 20 + inputIndex * 120;
+                                                if (input.label === 'Leja') {
+                                                    topOffset += 28; // Equivalent to approx 0.7cm
+                                                }
                                                 return (
                                                 <div 
                                                     key={input.id}
                                                     className="absolute left-[calc(100%+1rem)]"
                                                     style={{ 
-                                                        top: `${30 + inputIndex * 100}px` // Adjusted for better vertical alignment
+                                                        top: `${topOffset}px`
                                                     }}
                                                 >
                                                     <div className="space-y-1">
@@ -322,18 +328,17 @@ export default function Calculator2Page() {
                                                 </div>
                                                 );
                                             } else if (input.position === 'bottom') {
-                                                const bottomInputs = selectedDivision.inputs.filter((i:any) => i.position === 'bottom');
                                                 const inputIndex = bottomInputs.findIndex((i:any) => i.id === input.id);
                                                 return (
                                                 <div 
                                                     key={input.id}
-                                                    className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2"
-                                                    style={{ 
+                                                    className="absolute top-[calc(100%+1rem)] left-1/2"
+                                                     style={{ 
                                                         transform: `translateX(calc(-50% + ${inputIndex * 90}px))`
                                                     }}
                                                 >
                                                     <div className="space-y-1">
-                                                    <Label htmlFor={input.id} className="text-xs">
+                                                    <Label htmlFor={input.id} className="text-xs text-center block">
                                                         {input.label}
                                                     </Label>
                                                     <Input
@@ -419,5 +424,3 @@ export default function Calculator2Page() {
         </div>
     );
 }
-
-    
