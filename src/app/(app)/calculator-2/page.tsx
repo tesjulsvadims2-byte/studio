@@ -342,7 +342,7 @@ export default function Calculator2Page() {
                                             ))}
                                         </div>
 
-                                        <div className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2 flex justify-between items-start gap-4 w-full">
+                                        <div className="absolute top-[calc(100%+1rem)] left-0 flex justify-around items-start gap-4 w-full">
                                              {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom').map((input: any) => (
                                                 <div key={input.id} className="space-y-1 text-center">
                                                     <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
@@ -426,3 +426,5 @@ export default function Calculator2Page() {
         </div>
     );
 }
+
+    
