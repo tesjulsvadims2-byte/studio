@@ -226,7 +226,7 @@ export default function Calculator2Page() {
                 .filter(i => i.id !== nonEditableInput.id)
                 .reduce((sum, i) => {
                     // Use the newly updated value for the changed input, otherwise use the state value
-                    const val = i.id === inputId ? value : (sashDimensionValues[i.id] || 0);
+                    const val = i.id === inputId ? value : (newValues[i.id] || 0);
                     return sum + val;
                 }, 0);
     
@@ -301,7 +301,7 @@ export default function Calculator2Page() {
                                     </div>
                                 </div>
                                 <div className="relative flex justify-center items-center h-full">
-                                    <div className="relative" style={{ width: 200, height: 250 }}>
+                                    <div className="relative" style={{ width: 300, height: 250 }}>
                                         {/* Width Indicator */}
                                         <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
                                             <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
@@ -338,9 +338,9 @@ export default function Calculator2Page() {
                                             ))}
                                         </div>
 
-                                        <div className="absolute top-[calc(100%+1rem)] left-1/2 -translate-x-1/2 flex justify-center items-start gap-4 w-full">
+                                        <div className="absolute top-[calc(100%+1rem)] left-0 flex justify-between items-start gap-4 w-full">
                                              {(selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom').map((input: any) => (
-                                                <div key={input.id} className="space-y-1">
+                                                <div key={input.id} className="space-y-1 text-center">
                                                     <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
                                                     <Input
                                                         id={input.id}
