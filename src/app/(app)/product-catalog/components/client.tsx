@@ -386,27 +386,28 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     if (!isAdmin) return;
     toast({ title: 'Notiek saglabāšana...', description: 'Lūdzu uzgaidiet.' });
   
-    const { imageFile, ...data } = formData;
-    const isNew = !data.id;
-    const docId = isNew ? doc(collection(db, `${type}s`)).id : data.id;
-    const isEditing = !!data.id;
+    const { imageFile, id: currentId, ...data } = formData;
+    const isNew = !currentId;
+    const docId = isNew ? doc(collection(db, `${type}s`)).id : currentId;
   
     const processSave = async (imageUrl = data.imageUrl) => {
       const collectionName = `${type}s`;
-      let docData: any = { ...data, imageUrl, id: docId };
+      const docData = { ...data, imageUrl, id: docId };
       
       try {
         await setDoc(doc(db, collectionName, docId), docData, { merge: true });
+  
         const updateState = (setter: any, items: any[]) => {
-          const newItems = isNew ? [...items, docData] : items.map(i => i.id === docData.id ? docData : i);
+          const newItems = isNew ? [...items, docData] : items.map(i => i.id === docId ? docData : i);
           return newItems.sort((a,b) => a.name.localeCompare(b.name));
-        }
+        };
+  
         if (type === 'profile') setProfiles(prev => updateState(setProfiles, prev));
         else if (type === 'glassPackage') setGlassPackages(prev => updateState(setGlassPackages, prev));
         else if (type === 'accessory') setAccessories(prev => updateState(setAccessories, prev));
         else if (type === 'color') setColors(prev => updateState(setColors, prev));
   
-        toast({ title: 'Veiksmīgi saglabāts!', description: `${type} ir saglabāts.` });
+        toast({ title: 'Veiksmīgi saglabāts!', description: `${data.name} ir saglabāts.` });
         
       } catch (error: any) {
         toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
@@ -418,7 +419,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       const storagePath = `catalog/${type}s/${docId}/${file.name}`;
       const storageRef = ref(storage, storagePath);
   
-      if (data.imageUrl && isEditing) {
+      if (data.imageUrl && !isNew) {
         try { 
           const oldImageRef = ref(storage, data.imageUrl); 
           await deleteObject(oldImageRef); 
@@ -672,5 +673,3 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
-
-    

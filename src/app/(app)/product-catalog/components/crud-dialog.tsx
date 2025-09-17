@@ -116,8 +116,6 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
   }, [data, type, form, isOpen]);
   
   const onSubmit = (formData: any) => {
-    // If it's a new item (not editing), pass the pure form data.
-    // If it's an existing item, merge the form data with the original data to preserve the ID.
     const dataToSave = isEditing ? { ...data, ...formData } : formData;
     onSave(type!, dataToSave);
   };
@@ -264,5 +262,3 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
     </Dialog>
   );
 }
-
-    
