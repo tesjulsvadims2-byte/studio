@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Profile, GlassPackage, Accessory, Color } from "../types";
 import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("ru-RU", {
@@ -222,6 +223,21 @@ export const getColorColumns = ({ onEdit, onDelete, isAdmin }: ColumnProps<Color
     accessorKey: "price",
     header: "Cena (€/m²)",
     cell: ({ row }) => formatCurrency(row.getValue("price")),
+  },
+  {
+    accessorKey: "applicability",
+    header: "Pielietojums",
+    cell: ({ row }) => {
+        const applicability = row.original.applicability;
+        let text: string;
+        switch(applicability) {
+            case 'Exterior': text = 'Ārpusei'; break;
+            case 'Interior': text = 'Iekšpusei'; break;
+            case 'Both': text = 'Abām pusēm'; break;
+            default: text = 'Nenorādīts';
+        }
+        return <Badge variant="outline">{text}</Badge>;
+    },
   },
   {
     accessorKey: "colorCode",

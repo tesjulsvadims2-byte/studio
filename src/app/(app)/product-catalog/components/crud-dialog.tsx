@@ -64,6 +64,7 @@ const colorSchema = z.object({
     name: z.string().min(2, "Nosaukumam jābūt vismaz 2 simbolus garam."),
     price: z.coerce.number().min(0, "Cena nevar būt negatīva."),
     colorCode: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, "Ievadiet derīgu HEX krāsas kodu (piem., #FFFFFF)."),
+    applicability: z.enum(['Exterior', 'Interior', 'Both']),
     imageFile: z.any().optional(),
     imageUrl: z.string().optional(),
 });
@@ -106,7 +107,7 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
                 type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
                 type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
                 type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true, vatExempt: false } :
-                type === 'color' ? { name: '', price: 0, colorCode: '#FFFFFF', imageUrl: '' } :
+                type === 'color' ? { name: '', price: 0, colorCode: '#FFFFFF', imageUrl: '', applicability: 'Both' } :
                 {}
             );
         }
@@ -214,6 +215,28 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
                   <FormField name="price" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   <FormField name="colorCode" control={form.control} render={({ field }) => (<FormItem><FormLabel>Krāsas kods (HEX)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
+                 <FormField
+                  control={form.control}
+                  name="applicability"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pielietojums</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Izvēlieties pielietojumu" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Both">Abām pusēm</SelectItem>
+                          <SelectItem value="Exterior">Ārpusei</SelectItem>
+                          <SelectItem value="Interior">Iekšpusei</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                  <FormItem>
                   <FormLabel>Attēls</FormLabel>
                    {(data?.imageUrl || (imageFile && imageFile[0])) && (

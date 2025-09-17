@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { collection, getDocs, addDoc, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Customer } from "@/lib/types";
+import type { Customer, Color } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Send, Loader2, UserPlus, Users, AlertCircle, Save } from "lucide-react";
@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function Calculator2Page() {
     const router = useRouter();
@@ -33,7 +34,7 @@ export default function Calculator2Page() {
     const [customers, setCustomers] = useState<Customer[]>([]);
     const [profiles, setProfiles] = useState<any[]>([]);
     const [calculatorSettings, setCalculatorSettings] = useState<any[]>([]);
-    const [colors, setColors] = useState<any[]>([]);
+    const [colors, setColors] = useState<Color[]>([]);
     const [glassPackages, setGlassPackages] = useState<any[]>([]);
     
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
@@ -54,7 +55,7 @@ export default function Calculator2Page() {
 
                 setProfiles(profilesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
                 setCustomers(customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer)));
-                setColors(colorsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setColors(colorsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Color)));
                 setGlassPackages(glassPackagesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
 
                 if (calculatorSettingsSnap.exists()) {
@@ -73,6 +74,9 @@ export default function Calculator2Page() {
     const divisionTypes = useMemo(() => selections.constructionType ? calculatorSettings.find(c => c.id === selections.constructionType)?.divisions || [] : [], [selections.constructionType, calculatorSettings]);
     const openingTypes = useMemo(() => selections.division ? divisionTypes.find(d => d.id === selections.division)?.openings || [] : [], [selections.division, divisionTypes]);
     
+    const exteriorColors = useMemo(() => colors.filter(c => c.applicability === 'Exterior' || c.applicability === 'Both'), [colors]);
+    const interiorColors = useMemo(() => colors.filter(c => c.applicability === 'Interior' || c.applicability === 'Both'), [colors]);
+
     const selectedDivision = useMemo(() => {
         if (!selections.constructionType || !selections.division) return null;
         const construction = calculatorSettings.find(c => c.id === selections.constructionType);
@@ -258,6 +262,7 @@ export default function Calculator2Page() {
     const bottomSideInputs = (selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom');
 
     return (
+        <TooltipProvider>
         <div className="grid grid-cols-12 gap-8 items-start">
             <div className="col-span-3 sticky top-24">
                  <Card>
@@ -321,9 +326,9 @@ export default function Calculator2Page() {
                                             <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
                                         </div>
 
-                                        <div className="absolute left-full top-0 h-full flex flex-col justify-between">
-                                            {rightSideInputs.map((input: any) => (
-                                                <div key={input.id} className="space-y-1">
+                                        <div className="absolute left-full top-0 h-full flex flex-col justify-around">
+                                            {rightSideInputs.map((input: any, index: number) => (
+                                                <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === rightSideInputs.length - 1 ? '0' : 'auto' }}>
                                                     <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
                                                     <Input
                                                         id={input.id}
@@ -393,8 +398,8 @@ export default function Calculator2Page() {
                             </div>
                         </AccordionContent></AccordionItem></Card>
 
-                        <Card id="step-6"><AccordionItem value="step-6" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>6. Krāsa no ārpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('colorExterior', color.id)} className={`cursor-pointer transition-all ${selections.colorExterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32"><div className="w-12 h-12 rounded-full border-2" style={{ backgroundColor: color.colorCode }}></div><p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
-                        <Card id="step-7"><AccordionItem value="step-7" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>7. Krāsa no iekšpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{colors.map(color => (<Card key={color.id} onClick={() => handleSelect('colorInterior', color.id)} className={`cursor-pointer transition-all ${selections.colorInterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32"><div className="w-12 h-12 rounded-full border-2" style={{ backgroundColor: color.colorCode }}></div><p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-6"><AccordionItem value="step-6" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>6. Krāsa no ārpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{exteriorColors.map(color => (<Tooltip key={color.id}><TooltipTrigger asChild><Card onClick={() => handleSelect('colorExterior', color.id)} className={`cursor-pointer transition-all ${selections.colorExterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32">{color.imageUrl ? <Image src={color.imageUrl} alt={color.name} width={50} height={50} className="w-12 h-12 object-cover rounded-md border-2" /> : <div className="w-12 h-12 rounded-md border-2" style={{ backgroundColor: color.colorCode }}></div>}<p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €/m²</p></CardContent></Card></TooltipTrigger><TooltipContent>{color.imageUrl && <Image src={color.imageUrl} alt={color.name} width={150} height={150} className="object-cover rounded-md"/>}</TooltipContent></Tooltip>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-7"><AccordionItem value="step-7" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>7. Krāsa no iekšpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{interiorColors.map(color => (<Tooltip key={color.id}><TooltipTrigger asChild><Card onClick={() => handleSelect('colorInterior', color.id)} className={`cursor-pointer transition-all ${selections.colorInterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32">{color.imageUrl ? <Image src={color.imageUrl} alt={color.name} width={50} height={50} className="w-12 h-12 object-cover rounded-md border-2" /> : <div className="w-12 h-12 rounded-md border-2" style={{ backgroundColor: color.colorCode }}></div>}<p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €/m²</p></CardContent></Card></TooltipTrigger><TooltipContent>{color.imageUrl && <Image src={color.imageUrl} alt={color.name} width={150} height={150} className="object-cover rounded-md"/>}</TooltipContent></Tooltip>))}</div></AccordionContent></AccordionItem></Card>
                         <Card id="step-8"><AccordionItem value="step-8" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>8. Stiklojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 h-48">{pkg.imageUrl && <Image src={pkg.imageUrl} alt={pkg.name} width={80} height={100} className="object-contain" />}<p className="font-semibold text-center text-sm mt-2">{pkg.name}</p><p className="text-xs text-muted-foreground text-center">{pkg.description}</p><p className="font-semibold text-sm mt-1">+ {pkg.price?.toFixed(2) || '0.00'} €</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         
                         <div className="mt-8 space-y-4">
@@ -425,6 +430,7 @@ export default function Calculator2Page() {
                 )}
             </div>
         </div>
+        </TooltipProvider>
     );
 }
 

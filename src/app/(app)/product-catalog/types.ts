@@ -41,5 +41,6 @@ export interface Color {
     colorCode: string;
     imageUrl?: string;
     price: number;
+    applicability: 'Exterior' | 'Interior' | 'Both';
 }
     
