@@ -192,7 +192,8 @@ export default function Calculator2Page() {
             quantity: windowCount,
             unitPrice: singleWindowPrice,
             totalPrice: finalPrice,
-            fullSelections: { ...selections }
+            fullSelections: { ...selections },
+            divisionConfig: { ...selectedDivision }
         };
 
         setQuoteItems(prev => [...prev, newItem]);
@@ -393,19 +394,47 @@ export default function Calculator2Page() {
                         <Card className="mt-8">
                             <CardHeader><CardTitle>Piedāvājuma kopsavilkums</CardTitle></CardHeader>
                             <CardContent>
-                                <div className="grid grid-cols-[150px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
+                                <div className="grid grid-cols-[250px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
                                     <div className="col-span-2">PVC konstrukcija</div>
                                     <div>Skaits</div>
                                     <div>Cena</div>
                                     <div>Summa</div>
                                     <div></div>
                                 </div>
-                                {quoteItems.map(item => (
-                                    <div key={item.id} className="grid grid-cols-[150px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
-                                        <div className="relative w-[150px] h-[120px]">
-                                            <Image src={item.image} alt="Window" layout="fill" className="object-contain border rounded-md p-2" />
-                                            <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded">{item.width}mm</div>
-                                            <div className="absolute left-0 top-1/2 -translate-y-1/2 bg-slate-700 text-white text-xs font-semibold px-1 py-1 rounded" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height}mm</div>
+                                {quoteItems.map(item => {
+                                    const itemRightInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'right');
+                                    const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
+
+                                    return (
+                                    <div key={item.id} className="grid grid-cols-[250px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
+                                        <div className="relative w-[250px] h-[250px]">
+                                            <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
+                                                <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
+                                            </div>
+                                            <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
+                                                <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                                <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
+                                            </div>
+                                            <div className="relative w-full h-full p-8">
+                                                <Image src={item.image} alt="Window" layout="fill" className="object-contain" />
+                                            </div>
+                                            <div className="absolute left-full top-0 h-full flex flex-col justify-around">
+                                                {itemRightInputs.map((input: any, index: number) => (
+                                                    <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
+                                                        <Label className="text-xs">{input.label}</Label>
+                                                        <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
+                                                 {itemBottomInputs.map((input: any) => (
+                                                    <div key={input.id} className="space-y-1 text-center">
+                                                        <Label className="text-xs text-center block">{input.label}</Label>
+                                                        <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 mx-auto bg-gray-100 border-gray-300"/>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
                                         <div>
                                             <p className="font-semibold">Logs</p>
@@ -416,7 +445,8 @@ export default function Calculator2Page() {
                                         <div className="text-sm font-semibold">€{item.totalPrice.toFixed(2)}</div>
                                         <div><Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
                                     </div>
-                                ))}
+                                    )}
+                                )}
 
                                 <div className="flex justify-end mt-6">
                                     <div className="w-full max-w-sm space-y-2">
@@ -458,5 +488,3 @@ export default function Calculator2Page() {
         </TooltipProvider>
     );
 }
-
-    
