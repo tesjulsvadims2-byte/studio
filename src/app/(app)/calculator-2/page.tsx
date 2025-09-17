@@ -462,5 +462,3 @@ export default function Calculator2Page() {
         </TooltipProvider>
     );
 }
-
-    
