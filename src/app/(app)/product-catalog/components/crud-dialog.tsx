@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useEffect } from "react";
@@ -59,17 +60,27 @@ const accessorySchema = z.object({
     active: z.boolean().default(true),
 });
 
+const colorSchema = z.object({
+    name: z.string().min(2, "Nosaukumam jābūt vismaz 2 simbolus garam."),
+    price: z.coerce.number().min(0, "Cena nevar būt negatīva."),
+    colorCode: z.string().regex(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/, "Ievadiet derīgu HEX krāsas kodu (piem., #FFFFFF)."),
+    imageFile: z.any().optional(),
+    imageUrl: z.string().optional(),
+});
+
+
 const getValidationSchema = (type: string | null) => {
     switch (type) {
         case 'profile': return profileSchema;
         case 'glassPackage': return glassPackageSchema;
         case 'accessory': return accessorySchema;
+        case 'color': return colorSchema;
         default: return z.object({});
     }
 };
 
 interface CrudDialogProps {
-  dialogState: { isOpen: boolean; type: 'profile' | 'glassPackage' | 'accessory' | null; data: any | null; };
+  dialogState: { isOpen: boolean; type: 'profile' | 'glassPackage' | 'accessory' | 'color' | null; data: any | null; };
   onClose: () => void;
   onSave: (type: string, data: any) => void;
   profiles: Profile[];
@@ -95,6 +106,7 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
                 type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
                 type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
                 type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true, vatExempt: false } :
+                type === 'color' ? { name: '', price: 0, colorCode: '#FFFFFF', imageUrl: '' } :
                 {}
             );
         }
@@ -193,6 +205,31 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
                     <FormField name="active" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm flex-1"><div className="space-y-0.5"><FormLabel>Aktīvs</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
                     <FormField name="vatExempt" control={form.control} render={({ field }) => (<FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm flex-1"><div className="space-y-0.5"><FormLabel>Atbrīvots no PVN</FormLabel></div><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} /></FormControl></FormItem>)} />
                 </div>
+              </>
+            )}
+             {type === 'color' && (
+              <>
+                <FormField name="name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Nosaukums</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField name="price" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                  <FormField name="colorCode" control={form.control} render={({ field }) => (<FormItem><FormLabel>Krāsas kods (HEX)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
+                 <FormItem>
+                  <FormLabel>Attēls</FormLabel>
+                   {(data?.imageUrl || (imageFile && imageFile[0])) && (
+                        <div className="my-2">
+                           <Image 
+                            src={imageFile && imageFile[0] ? URL.createObjectURL(imageFile[0]) : data.imageUrl} 
+                            alt="Color preview" 
+                            width={100} height={100} 
+                            className="object-cover rounded-md border" />
+                        </div>
+                    )}
+                  <FormControl>
+                     <Input type="file" accept="image/*" {...form.register('imageFile')} />
+                  </FormControl>
+                  <FormMessage>{form.formState.errors.imageFile?.message as React.ReactNode}</FormMessage>
+                </FormItem>
               </>
             )}
             <DialogFooter>

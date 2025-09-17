@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -26,8 +27,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle, Trash2 } from "lucide-react";
-import { getProfileColumns, getGlassPackageColumns, getAccessoryColumns } from "./columns";
-import type { Profile, GlassPackage, Accessory } from "../types";
+import { getProfileColumns, getGlassPackageColumns, getAccessoryColumns, getColorColumns } from "./columns";
+import type { Profile, GlassPackage, Accessory, Color } from "../types";
 import { CrudDialog } from "./crud-dialog";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import Image from "next/image";
@@ -44,6 +45,7 @@ interface CatalogClientProps {
   profiles: Profile[];
   glassPackages: GlassPackage[];
   accessories: Accessory[];
+  colors: Color[];
   settings: { vatPercent: number, currency: string, id: string };
   isAdmin: boolean;
 }
@@ -195,6 +197,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   profiles: initialProfiles,
   glassPackages: initialGlassPackages,
   accessories: initialAccessories,
+  colors: initialColors,
   settings: initialSettings,
   isAdmin,
 }) => {
@@ -202,6 +205,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
   const [glassPackages, setGlassPackages] = useState<GlassPackage[]>(initialGlassPackages);
   const [accessories, setAccessories] = useState<Accessory[]>(initialAccessories);
+  const [colors, setColors] = useState<Color[]>(initialColors);
   const [settings, setSettings] = useState(initialSettings);
   
   const [dialogState, setDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
@@ -426,6 +430,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
           }
           if (type === 'profile') setProfiles(prev => updateState(setProfiles, prev));
           else if (type === 'accessory') setAccessories(prev => updateState(setAccessories, prev));
+          else if (type === 'color') setColors(prev => updateState(setColors, prev));
         }
   
         toast({ title: 'Veiksmīgi saglabāts!', description: `${type} ir saglabāts.` });
@@ -493,6 +498,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
             if (type === 'profile') setProfiles(prev => prev.filter(p => p.id !== data.id));
             else if (type === 'accessory') setAccessories(prev => prev.filter(a => a.id !== data.id));
+            else if (type === 'color') setColors(prev => prev.filter(c => c.id !== data.id));
         }
 
         toast({ title: 'Veiksmīgi dzēsts!', description: `${data.name} ir dzēsts.` });
@@ -503,7 +509,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     setDeleteDialogState({ isOpen: false, type: null, data: null });
   };
 
-  const handleBulkDelete = async (type: 'profile' | 'glassPackage' | 'accessory', selectedIds: string[]) => {
+  const handleBulkDelete = async (type: 'profile' | 'glassPackage' | 'accessory' | 'color', selectedIds: string[]) => {
     if (!isAdmin || selectedIds.length === 0) return;
 
     if (!confirm(`Vai tiešām vēlaties dzēst ${selectedIds.length} atlasītos vienumus?`)) return;
@@ -511,21 +517,25 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     toast({ title: 'Notiek dzēšana...', description: `Tiek dzēsti ${selectedIds.length} vienumi.` });
 
     try {
-        if (type === 'profile') {
+        if (type === 'profile' || type === 'color') {
             const batch = writeBatch(db);
             const imageDeletePromises: Promise<void>[] = [];
+            const items = type === 'profile' ? profiles : colors;
+            const collectionName = `${type}s`;
 
             selectedIds.forEach(id => {
-                const itemToDelete = profiles.find(p => p.id === id);
+                const itemToDelete = items.find(p => p.id === id);
                 if (itemToDelete?.imageUrl) {
                     const imageRef = ref(storage, itemToDelete.imageUrl);
                     imageDeletePromises.push(deleteObject(imageRef).catch(e => console.warn(`Image deletion failed for ${id}`, e)));
                 }
-                batch.delete(doc(db, 'profiles', id));
+                batch.delete(doc(db, collectionName, id));
             });
             await Promise.all(imageDeletePromises);
             await batch.commit();
-            setProfiles(prev => prev.filter(p => !selectedIds.includes(p.id)));
+            
+            if (type === 'profile') setProfiles(prev => prev.filter(p => !selectedIds.includes(p.id)));
+            if (type === 'color') setColors(prev => prev.filter(c => !selectedIds.includes(c.id)));
 
         } else if (type === 'accessory') {
             const batch = writeBatch(db);
@@ -595,7 +605,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     }
   };
 
-  const columnProps = (type: 'profile' | 'glassPackage' | 'accessory') => ({ 
+  const columnProps = (type: 'profile' | 'glassPackage' | 'accessory' | 'color') => ({ 
     onEdit: (item: any) => setDialogState({ isOpen: true, type, data: item }),
     onDelete: (item: any) => setDeleteDialogState({ isOpen: true, type, data: item }),
     onToggleActive: handleToggleActive, 
@@ -605,6 +615,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const profileColumns = useMemo(() => getProfileColumns(columnProps('profile')), [profiles, isAdmin]);
   const glassPackageColumns = useMemo(() => getGlassPackageColumns(columnProps('glassPackage')), [glassPackages, isAdmin]);
   const accessoryColumns = useMemo(() => getAccessoryColumns(columnProps('accessory')), [accessories, isAdmin]);
+  const colorColumns = useMemo(() => getColorColumns(columnProps('color')), [colors, isAdmin]);
 
 
   return (
@@ -613,10 +624,11 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       <ConfirmDeleteDialog dialogState={deleteDialogState} onClose={() => setDeleteDialogState({ isOpen: false, type: null, data: null })} onConfirm={handleDelete}/>
       
       <Tabs defaultValue="profiles" className="mt-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="profiles">Profili</TabsTrigger>
           <TabsTrigger value="glassPackages">Stikla Paketes</TabsTrigger>
           <TabsTrigger value="accessories">Aprīkojums</TabsTrigger>
+          <TabsTrigger value="colors">Krāsas</TabsTrigger>
           <TabsTrigger value="calculator-images">Kalkulatora Iestatījumi</TabsTrigger>
         </TabsList>
       
@@ -648,6 +660,16 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
             onAdd={() => setDialogState({ isOpen: true, type: 'accessory', data: null })} 
             isAdmin={isAdmin} 
             onBulkDelete={(ids) => handleBulkDelete('accessory', ids)}
+          />
+        </TabsContent>
+         <TabsContent value="colors">
+          <DataTableComponent 
+            columns={colorColumns} 
+            data={colors} 
+            title="Krāsas" 
+            onAdd={() => setDialogState({ isOpen: true, type: 'color', data: null })} 
+            isAdmin={isAdmin} 
+            onBulkDelete={(ids) => handleBulkDelete('color', ids)}
           />
         </TabsContent>
 

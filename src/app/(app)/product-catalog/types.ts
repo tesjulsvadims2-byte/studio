@@ -1,4 +1,5 @@
 
+
 export interface Profile {
     id: string;
     name: string;
@@ -34,4 +35,11 @@ export interface Accessory {
     active?: boolean;
 }
 
+export interface Color {
+    id: string;
+    name: string;
+    colorCode: string;
+    imageUrl?: string;
+    price: number;
+}
     

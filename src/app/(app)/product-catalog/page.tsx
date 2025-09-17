@@ -1,9 +1,10 @@
 
+
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query, doc, getDoc } from "firebase/firestore";
 import { PageHeader } from "@/components/shared/page-header";
 import { CatalogClient } from "./components/client";
-import type { Profile, GlassPackage, Accessory } from "./types";
+import type { Profile, GlassPackage, Accessory, Color } from "./types";
 
 // In a real app, you would get this from your auth solution
 const getCurrentUserRole = async () => {
@@ -15,16 +16,19 @@ const getCurrentUserRole = async () => {
 async function getCatalogData() {
     const profilesCollection = collection(db, "profiles");
     const accessoriesCollection = collection(db, "accessories");
+    const colorsCollection = collection(db, "colors");
     const settingsDocRef = doc(db, "settings", "global");
 
-    const [profilesSnapshot, accessoriesSnapshot, settingsSnapshot] = await Promise.all([
+    const [profilesSnapshot, accessoriesSnapshot, colorsSnapshot, settingsSnapshot] = await Promise.all([
         getDocs(query(profilesCollection)),
         getDocs(query(accessoriesCollection)),
+        getDocs(query(colorsCollection)),
         getDoc(settingsDocRef)
     ]);
 
     const profiles = profilesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), active: doc.data().active ?? true } as Profile));
     const accessories = accessoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), active: doc.data().active ?? true } as Accessory));
+    const colors = colorsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Color));
 
     // Extract unique glass packages from all profiles
     const allGlassOptions = profiles.flatMap(p => 
@@ -37,12 +41,12 @@ async function getCatalogData() {
         : { id: 'global', vatPercent: 21, currency: 'EUR' };
 
 
-    return { profiles, glassPackages, accessories, settings };
+    return { profiles, glassPackages, accessories, colors, settings };
 }
 
 
 export default async function ProductCatalogPage() {
-  const { profiles, glassPackages, accessories, settings } = await getCatalogData();
+  const { profiles, glassPackages, accessories, colors, settings } = await getCatalogData();
   const userRole = await getCurrentUserRole();
   const isAdmin = userRole === 'Admin';
 
@@ -56,6 +60,7 @@ export default async function ProductCatalogPage() {
         profiles={profiles}
         glassPackages={glassPackages}
         accessories={accessories}
+        colors={colors}
         settings={settings as { id: string, vatPercent: number, currency: string }}
         isAdmin={isAdmin}
       />
