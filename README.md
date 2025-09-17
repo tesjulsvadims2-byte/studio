@@ -2,7 +2,9 @@
 
 ## 1. Overview
 
-WindowDoor CRM Pro is a comprehensive Customer Relationship Management (CRM) application designed specifically for window and door installation businesses. It provides a centralized platform to manage customers, generate quotes, track projects, and manage installation teams. The application leverages modern web technologies, integrates AI-powered features to streamline workflows, and includes a public-facing calculator for instant customer estimates.
+WindowDoor CRM Pro is a comprehensive Customer Relationship Management (CRM) application designed specifically for window and door installation businesses. It provides a centralized platform to manage customers, generate quotes, track projects, and manage installation teams. The application leverages modern web technologies, integrates AI-powered features to streamline workflows, and includes a public-facing, dynamic calculator for instant customer estimates.
+
+---
 
 ## 2. Core Features
 
@@ -37,46 +39,43 @@ WindowDoor CRM Pro is a comprehensive Customer Relationship Management (CRM) app
     - **Project Tracking**: Track project status (`Not Started`, `In Progress`, `Completed`), start and due dates, and assigned teams.
     - **Detailed View**: A dialog provides a quick overview of project details, including the customer, assigned team, and timeline.
 
-### Window & Door Calculator (`/kalkulators`)
-- **Purpose**: A public-facing, user-friendly tool for potential customers to configure a window or door and receive an instant price estimate.
-- **Functionality**: A 9-step guided process:
-    1.  **Construction Type**: Select the product type (Window, Door, Balcony Block).
-    2.  **Profile**: Choose the PVC profile system.
-    3.  **Division Type**: Define the frame layout (e.g., single sash, two sashes).
-    4.  **Opening Type**: Dynamically choose how each sash opens based on the selected division type. (Currently implemented for single and double-sash horizontal divisions).
-    5.  **Dimensions**: Set the width and height.
-    6.  **Color**: Choose the profile color.
-    7.  **Glass Package**: Select the type of insulated glass unit.
-    8.  **Accessories & Services**: Add optional items like sills, mosquito nets, and installation services.
-    9.  **Summary & Price**: Review the configuration and see the calculated price. The user can then submit their request to receive a formal invoice PDF.
-
 ### Team Management (`/team`)
 - **Purpose**: To manage the personnel who perform sales and installation work.
 - **Functionality**:
     - **Member Profiles**: Add and manage team members, including their name, email, and role (Admin, Sales, Installer).
     - **Project Assignment**: Assign team members to specific projects, clarifying responsibility and workload.
 
+### Product Catalog & Admin Panel (`/product-catalog`)
+- **Purpose**: A comprehensive admin panel to manage all data that powers the application, especially the price calculator. This is the "single source of truth" for pricing and product details.
+- **Functionality**:
+    - CRUD (Create, Read, Update, Delete) operations for **Profiles** (e.g., Aluplast, Brillant) and their `basePricePerM2`.
+    - CRUD for **Glass Packages** and their price uplifts.
+    - CRUD for **Accessories and Services** and their unit prices.
+    - Management of **Calculator Visuals**: Admins can upload images and configure the dynamic UI for the price calculator, including defining division types, opening mechanisms, and the layout of dimension input fields.
+    - Global settings like the **VAT percentage**.
+
 ---
 
-## 3. Unimplemented Features & Pages
+## 3. Dynamic Price Calculator (`/kalkulators`)
 
-The following pages and features are part of the application's vision but have **not yet been created**:
+The Price Calculator is a powerful, public-facing tool that guides potential customers through a multi-step process to configure a custom PVC window or door and receive an instant price estimate. It is deeply integrated with the CRM's backend, fetching product and pricing data directly from Firestore.
 
--   **Admin Panel for Calculator Pricing**:
-    -   A dedicated backend interface where an administrator can manage the data that powers the `/kalkulators` page. This includes:
-        -   CRUD (Create, Read, Update, Delete) operations for **Profiles** (e.g., Aluplast, Brillant) and their `basePricePerM2`.
-        -   CRUD for **Glass Packages** and their price uplifts.
-        -   CRUD for **Accessories and Services** and their unit prices.
-        -   Global settings like the **VAT percentage**.
+### The Multi-Step Workflow
 
--   **Product Catalog (`/product-catalog`)**:
-    -   A page for managing the master list of all sellable items, including window profiles, door styles, hardware, and accessories. This would be the "single source of truth" for pricing and product details, feeding both the manual quote creator and the public calculator.
+1.  **PVC Konstrukcija (Construction Type)**: Select the basic product type (Window, Door, etc.).
+2.  **Profils (Profile)**: Choose the PVC profile system. This step is **dynamic**, fetching available profiles and their details from the `profiles` collection in Firestore.
+3.  **Dalījuma veids (Division Type)**: Define the physical layout of the window frame. The options are configured in the admin panel.
+4.  **Vēršanās veids (Opening Type)**: Specify how each sash opens. This is a **dynamic step** whose options change based on the selected "Division Type".
+5.  **Izmēri (Dimensions)**: Set the width and height. For complex divisions, **dynamically rendered input fields** (configured in the admin panel) appear, allowing for precise sizing of individual sashes.
+6.  **Krāsa (Color)**: Choose the profile color.
+7.  **Stikla pakete (Glass Package)**: Select the insulated glass unit. Options are dynamically populated from the `glassOptions` array of the selected profile in Firestore.
+8.  **Aprīkojums un Pakalpojumi (Equipment and Services)**: Add optional accessories (e.g., sills, nets), which are fetched from the `accessories` collection.
+9.  **Kopsavilkums un Cena (Summary and Price)**: Review the configuration and get the final price.
 
--   **Inventory Management (`/inventory`)**:
-    -   A feature to track stock levels of raw materials and finished products. This page is currently a placeholder in the sidebar.
+### Pricing and Submission
 
--   **Invoicing (`/invoices`)**:
-    -   A dedicated section to view, manage, and track the payment status of all generated invoices. This page is also a placeholder.
+- **Price Calculation**: Clicking "Calculate Price" triggers the `calculatePrice` Firebase Cloud Function. This function securely fetches the latest prices from Firestore based on the user's selections, performs the server-side calculation, and returns a detailed price breakdown.
+- **Invoice Generation**: When the user submits their request, the `generateInvoice` Firebase Cloud Function is called. It uses a Handlebars template and Puppeteer to generate a professional PDF invoice, which is then saved to Firebase Storage and a public URL is returned.
 
 ---
 
@@ -86,7 +85,7 @@ The CRM is designed to guide a user through the typical lifecycle of a window/do
 
 1.  **Lead/Customer Creation**:
     -   A new customer can be added manually via the **Customers** page (`/customers`).
-    -   Alternatively, uploading a quote PDF via the **Upload Quote** page (`/quotes/upload`) will automatically create a new customer if they don't already exist.
+    -   Uploading a quote PDF via the **Upload Quote** page (`/quotes/upload`) automatically creates a new customer if they don't already exist.
 
 2.  **Quote Generation**:
     -   Once a customer exists, a quote can be created for them using the manual "Create Quote" dialog.
@@ -110,19 +109,31 @@ The CRM is designed to guide a user through the typical lifecycle of a window/do
 
 ---
 
-## 5. Technical Stack
+## 5. Unimplemented Features & Pages
+
+The following pages and features are part of the application's vision but have **not yet been created**:
+
+-   **Inventory Management (`/inventory`)**: A feature to track stock levels of raw materials and finished products. This page is currently a placeholder.
+-   **Invoicing (`/invoices`)**: A dedicated section to view, manage, and track the payment status of all generated invoices. This page is also a placeholder.
+
+---
+
+## 6. Technical Stack
 
 -   **Framework**: Next.js (with App Router)
 -   **Language**: TypeScript
 -   **Styling**: Tailwind CSS with Radix UI and ShadCN UI components for a modern and accessible component library.
 -   **Database**: Firebase Firestore (NoSQL, cloud-based) for persistent data storage.
 -   **Generative AI**: Google's Genkit with the Gemini model for features like PDF parsing, sentiment analysis, and quote generation.
+-   **Backend Functions**: Firebase Cloud Functions for server-side logic like price calculations and PDF generation.
 -   **Deployment**: Ready for deployment on Firebase App Hosting.
 
-## 6. Firebase Setup
+## 7. Firebase Setup
 
 To run this application and use its cloud-based features, a few one-time setup steps are required in your Firebase/Google Cloud project:
 
 1.  **Enable Firestore API**: The Cloud Firestore API must be enabled for your project via the Google Cloud Console.
-2.  **Create a Firestore Database**: A Firestore database instance must be created from the Firebase Console. It's recommended to start in **test mode** for development, which allows open read/write access.
+2.  **Enable Cloud Functions API**: Ensure the Cloud Functions and Cloud Build APIs are enabled.
+3.  **Create a Firestore Database**: A Firestore database instance must be created from the Firebase Console. It's recommended to start in **test mode** for development, which allows open read/write access.
     -   **Important**: For a production application, you must configure [Firestore Security Rules](https://firebase.google.com/docs/firestore/security/get-started) to protect your data.
+4.  **Enable Storage**: Enable Firebase Storage from the console to allow for PDF invoice storage.
