@@ -6,7 +6,7 @@ import { db } from "@/lib/firebase";
 import type { Customer, Color, GlassPackage, Accessory } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Send, Loader2, UserPlus, Users, AlertCircle, Save } from "lucide-react";
+import { Send, Loader2, UserPlus, Users, AlertCircle, Save, PlusCircle, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,16 +19,32 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+
+const initialSelections = {
+    customerId: null,
+    width: 1200,
+    height: 1500,
+    windowCount: 1,
+    sash1Height: 500,
+    accessories: {},
+    constructionType: null,
+    profile: null,
+    division: null,
+    openingType: null,
+    colorExterior: null,
+    colorInterior: null,
+    glassPackage: null,
+};
+
 
 export default function Calculator2Page() {
     const router = useRouter();
     const { toast } = useToast();
     const [activeStep, setActiveStep] = useState("step-1");
-    const [selections, setSelections] = useState<Record<string, any>>({ 
-        customerId: null, width: 1200, height: 1500, windowCount: 1, sash1Height: 500, accessories: {},
-    });
+    const [selections, setSelections] = useState<Record<string, any>>(initialSelections);
     
-    // Add state for sash dimension values
     const [sashDimensionValues, setSashDimensionValues] = useState<Record<string, number>>({});
     
     const [customers, setCustomers] = useState<Customer[]>([]);
@@ -39,9 +55,10 @@ export default function Calculator2Page() {
     const [accessories, setAccessories] = useState<Accessory[]>([]);
     
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
-    const [isCalculating, setIsCalculating] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
-    const [totalPrice, setTotalPrice] = useState<number | null>(null);
+    
+    const [quoteItems, setQuoteItems] = useState<any[]>([]);
+    const [discount, setDiscount] = useState(0);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -86,7 +103,6 @@ export default function Calculator2Page() {
         return construction?.divisions?.find((d: any) => d.id === selections.division) || null;
     }, [selections.constructionType, selections.division, calculatorSettings]);
 
-    // Initialize sash dimension values when division changes
     useEffect(() => {
         if (selectedDivision?.inputs) {
             const initialValues: Record<string, number> = {};
@@ -105,7 +121,6 @@ export default function Calculator2Page() {
 
 
     const handleSelect = (key: string, value: any) => {
-        setTotalPrice(null);
         const newSelections = { ...selections, [key]: value };
 
         if (key === 'constructionType') {
@@ -113,14 +128,12 @@ export default function Calculator2Page() {
             newSelections.openingType = null;
         } else if (key === 'division') {
             newSelections.openingType = null;
-            // Reset sash dimensions when division changes
             setSelections(prev => ({...prev, sash1Height: Math.floor(prev.height / 2)}));
         }
         setSelections(newSelections);
     };
 
     const handleAccessoryToggle = (accessoryId: string, isChecked: boolean | 'indeterminate') => {
-        setTotalPrice(null);
         setSelections((prev: any) => ({
             ...prev,
             accessories: {
@@ -130,14 +143,10 @@ export default function Calculator2Page() {
         }));
     };
     
-    const handleCalculatePrice = () => {
-        setIsCalculating(true);
-        setTotalPrice(null);
-    
+    const handleCalculateAndAdd = () => {
         const { profile, width, height, colorExterior, colorInterior, glassPackage, openingType, windowCount, accessories: selectedAccessories } = selections;
         if (!profile || !width || !height || !colorExterior || !colorInterior || !glassPackage || !openingType) {
-            toast({ variant: "destructive", title: "Nav veiktas visas atlases", description: "Lūdzu, aizpildiet visus laukus, lai aprēķinātu cenu." });
-            setIsCalculating(false);
+            toast({ variant: "destructive", title: "Nav veiktas visas atlases", description: "Lūdzu, aizpildiet visus laukus, lai pievienotu preci." });
             return;
         }
     
@@ -159,7 +168,6 @@ export default function Calculator2Page() {
             .reduce((total, acc) => {
                 let quantity = 1;
                 if (acc.unit === 'm') {
-                   // For simplicity, let's use perimeter for 'm' unit. This can be refined.
                    quantity = (width / 1000) * 2 + (height / 1000) * 2;
                 }
                 return total + (acc.pricePerUnit * quantity);
@@ -169,14 +177,50 @@ export default function Calculator2Page() {
         const singleWindowPrice = profileCost + colorExteriorCost + colorInteriorCost + glassPackageCost + hardwareCost + accessoriesCost;
         const finalPrice = singleWindowPrice * windowCount;
     
-        setTimeout(() => {
-            setTotalPrice(finalPrice);
-            setIsCalculating(false);
-        }, 500);
+        const newItem = {
+            id: `item-${Date.now()}`,
+            image: openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300',
+            description: {
+                Profils: selectedProfile?.name,
+                Stiklojums: selectedGlassPackage?.name,
+                'Krāsa no ārpuses': selectedColorExterior?.name,
+                'Krāsa no iekšpuses': selectedColorInterior?.name,
+            },
+            sashDimensions: { ...sashDimensionValues },
+            width,
+            height,
+            quantity: windowCount,
+            unitPrice: singleWindowPrice,
+            totalPrice: finalPrice,
+            fullSelections: { ...selections }
+        };
+
+        setQuoteItems(prev => [...prev, newItem]);
+        toast({ title: "Prece pievienota piedāvājumam" });
+        // Optionally reset selections for the next item
+        // setSelections(initialSelections); 
     };
 
+    const handleDeleteItem = (itemId: string) => {
+        setQuoteItems(prev => prev.filter(item => item.id !== itemId));
+    }
+    
+    const handleUpdateItemQuantity = (itemId: string, quantity: number) => {
+        setQuoteItems(prev => prev.map(item => {
+            if(item.id === itemId && quantity > 0) {
+                return { ...item, quantity, totalPrice: item.unitPrice * quantity };
+            }
+            return item;
+        }));
+    };
+
+    const quoteSubtotal = useMemo(() => quoteItems.reduce((sum, item) => sum + item.totalPrice, 0), [quoteItems]);
+    const quoteTotalWithVat = quoteSubtotal * 1.21;
+    const quoteTotalWithDiscount = quoteTotalWithVat - (quoteTotalWithVat * (discount / 100));
+
+
     const handleSaveQuote = async () => {
-        if (totalPrice === null) return;
+        if (quoteItems.length === 0) return;
         setIsSaving(true);
 
         try {
@@ -184,14 +228,14 @@ export default function Calculator2Page() {
             const quoteData = {
                 customerId: customerRef,
                 customerDetails: customers.find(c => c.id === selections.customerId),
-                items: [{
-                    description: "Jauns logs (saskaņā ar kalkulatora specifikāciju)",
-                    quantity: selections.windowCount,
-                    unitPrice: totalPrice / selections.windowCount,
-                    total: totalPrice,
-                    details: { ...selections, sashDimensionValues, calculationTimestamp: serverTimestamp() }
-                }],
-                totalAmount: totalPrice,
+                items: quoteItems.map(item => ({
+                    description: `Logs: ${item.description.Profils}`,
+                    quantity: item.quantity,
+                    unitPrice: item.unitPrice,
+                    total: item.totalPrice,
+                    details: item.fullSelections
+                })),
+                totalAmount: quoteTotalWithDiscount,
                 status: "Draft",
                 createdAt: serverTimestamp(),
                 quoteNumber: `Q-${Date.now()}`
@@ -270,7 +314,6 @@ export default function Calculator2Page() {
         }
     }
 
-    // Calculate derived dimensions for the hardcoded case (keep for backward compatibility)
     const sash2Height = selections.height - (selections.sash1Height || 0);
 
     const steps = [
@@ -305,6 +348,7 @@ export default function Calculator2Page() {
                         <AddCustomerDialog open={isAddCustomerOpen} onOpenChange={setAddCustomerOpen} onCustomerAdded={handleAddCustomer}/>
                     </Card>
                 ) : (
+                    <>
                     <Accordion type="multiple" className="w-full space-y-4" defaultValue={steps.map(s => s.id)}>
                         <Card id="step-1"><AccordionItem value="step-1" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>1. PVC Konstrukcija</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{constructionTypes.map(type => (<Card key={type.id} onClick={() => handleSelect('constructionType', type.id)} className={`cursor-pointer transition-all ${selections.constructionType === type.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 min-h-[220px]"><div className="relative w-full h-36 flex-shrink-0">{type.imageUrl && <Image src={type.imageUrl} alt={type.name} layout="fill" className="object-contain" />}</div><p className="font-semibold text-center text-sm mt-2">{type.name}</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
                         <Card id="step-2"><AccordionItem value="step-2" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>2. Profils</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-3 gap-6">{profiles.map(profile => (<Card key={profile.id} onClick={() => handleSelect('profile', profile.id)} className={`cursor-pointer transition-all flex flex-col ${selections.profile === profile.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardHeader><CardTitle>{profile.name}</CardTitle></CardHeader><CardContent className="flex-grow flex flex-col items-center gap-4">{profile.imageUrl && <Image src={profile.imageUrl} alt={profile.name} width={150} height={150} className="object-contain"/>}<div className="text-xs text-muted-foreground space-y-1 text-center mt-2 w-full"><p>Iebūves dziļums - {profile.depth} mm</p><p>Kameru skaits - {profile.chambers}</p><p>Blīvgumijas - {profile.seals}</p><p>Furnitūra - {profile.fittings}</p></div></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
@@ -314,112 +358,19 @@ export default function Calculator2Page() {
                         <Card id="step-5"><AccordionItem value="step-5" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>5. Izmēri</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[450px]">
                                 <div className="space-y-6">
-                                    <div>
-                                        <Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label>
-                                        <Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={4000} step={10} className="bg-green-100/50" />
-                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 4000 mm</p>
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="height" className="font-semibold">Kopējais augstums (mm)</Label>
-                                        <Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} max={3000} step={10} className="bg-green-100/50" />
-                                        <p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 3000 mm</p>
-                                    </div>
+                                    <div><Label htmlFor="width" className="font-semibold">Kopējais platums (mm)</Label><Input id="width" type="number" value={selections.width} onChange={e => handleDimensionChange('width', parseInt(e.target.value))} min={300} max={4000} step={10} className="bg-green-100/50" /><p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 4000 mm</p></div>
+                                    <div><Label htmlFor="height" className="font-semibold">Kopējais augstums (mm)</Label><Input id="height" type="number" value={selections.height} onChange={e => handleDimensionChange('height', parseInt(e.target.value))} min={300} max={3000} step={10} className="bg-green-100/50" /><p className="text-xs text-muted-foreground mt-1">Pieejamo izmēru diapazons: 300 mm - 3000 mm</p></div>
                                     <p className="text-sm text-muted-foreground">Ievadītajam augstumam klāt nāk 30mm bieza palodžu līste.</p>
-                                    <div>
-                                        <Label htmlFor="windowCount" className="font-semibold">Logu skaits</Label>
-                                        <Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} />
-                                    </div>
+                                    <div><Label htmlFor="windowCount" className="font-semibold">Logu skaits</Label><Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} /></div>
                                 </div>
                                 <div className="relative flex justify-center items-center h-full">
-                                    <div 
-                                        className="relative"
-                                        style={{ 
-                                            width: ['6', '8'].includes(selectedDivision?.id) ? 500 : 300, 
-                                            height: 250 
-                                        }}
-                                    >
-                                        {/* Width Indicator */}
-                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
-                                            <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
-                                            <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
-                                        </div>
-                                        {/* Height Indicator */}
-                                        <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
-                                            <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
-                                            <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
-                                        </div>
-                                        {/* Window Image */}
-                                        <div className="w-full h-full">
-                                            <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
-                                        </div>
-
-                                        <div className="absolute left-full top-0 h-full flex flex-col justify-around">
-                                            {rightSideInputs.map((input: any, index: number) => (
-                                                <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === rightSideInputs.length - 1 ? '0' : 'auto' }}>
-                                                    <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
-                                                    <Input
-                                                        id={input.id}
-                                                        type="number"
-                                                        value={sashDimensionValues[input.id] || 0}
-                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
-                                                        min={300}
-                                                        max={selections.height}
-                                                        readOnly={!input.editable}
-                                                        className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
-                                                    />
-                                                </div>
-                                            ))}
-                                        </div>
-                                        
-                                        <div 
-                                          className="absolute top-full left-0 w-full pt-2 grid"
-                                          style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length}, 1fr)`}}
-                                        >
-                                             {bottomSideInputs.map((input: any) => (
-                                                <div key={input.id} className="space-y-1 text-center">
-                                                    <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
-                                                    <Input
-                                                        id={input.id}
-                                                        type="number"
-                                                        value={sashDimensionValues[input.id] || 0}
-                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
-                                                        min={300}
-                                                        max={selections.width}
-                                                        readOnly={!input.editable}
-                                                        className={`w-20 text-center h-8 mx-auto ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
-                                                    />
-                                                </div>
-                                            ))}
-                                        </div>
-
-
-                                        {/* Keep the hardcoded case for backward compatibility */}
-                                        {selections.division === '2.1' && !selectedDivision?.inputs?.length && (
-                                        <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
-                                            <div className="space-y-1">
-                                            <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
-                                            <Input
-                                                id="sash2-height"
-                                                type="number"
-                                                value={sash2Height}
-                                                readOnly
-                                                className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
-                                            />
-                                            </div>
-                                            <div className="space-y-1">
-                                            <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
-                                            <Input
-                                                id="sash1-height"
-                                                type="number"
-                                                value={selections.sash1Height}
-                                                onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
-                                                min={300}
-                                                max={selections.height - 300}
-                                                className="w-20 text-center h-8 bg-green-100/50"
-                                            />
-                                            </div>
-                                        </div>
-                                        )}
+                                    <div className="relative" style={{ width: ['6', '8'].includes(selectedDivision?.id) ? 500 : 300, height: 250 }}>
+                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center"><div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div><div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div></div>
+                                        <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center"><div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div><div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div></div>
+                                        <div className="w-full h-full"><Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" /></div>
+                                        <div className="absolute left-full top-0 h-full flex flex-col justify-around">{rightSideInputs.map((input: any, index: number) => (<div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === rightSideInputs.length - 1 ? '0' : 'auto' }}><Label htmlFor={input.id} className="text-xs">{input.label}</Label><Input id={input.id} type="number" value={sashDimensionValues[input.id] || 0} onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))} min={300} max={selections.height} readOnly={!input.editable} className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`} /></div>))}</div>
+                                        <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length}, 1fr)`}}>{bottomSideInputs.map((input: any) => (<div key={input.id} className="space-y-1 text-center"><Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label><Input id={input.id} type="number" value={sashDimensionValues[input.id] || 0} onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))} min={300} max={selections.width} readOnly={!input.editable} className={`w-20 text-center h-8 mx-auto ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`} /></div>))}</div>
+                                        {selections.division === '2.1' && !selectedDivision?.inputs?.length && (<div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around"><div className="space-y-1"><Label htmlFor="sash2-height" className="text-xs">Augša</Label><Input id="sash2-height" type="number" value={sash2Height} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"/></div><div className="space-y-1"><Label htmlFor="sash1-height" className="text-xs">Apakša</Label><Input id="sash1-height" type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} min={300} max={selections.height - 300} className="w-20 text-center h-8 bg-green-100/50" /></div></div>)}
                                     </div>
                                 </div>
                             </div>
@@ -431,34 +382,81 @@ export default function Calculator2Page() {
                         <Card id="step-9"><AccordionItem value="step-9" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>9. Aprīkojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{accessories.filter(a => a.active).map(acc => (<div key={acc.id} className="flex items-center space-x-4 rounded-md border p-4 hover:bg-muted/50 transition-colors"><Checkbox id={`acc-${acc.id}`} checked={!!selections.accessories[acc.id]} onCheckedChange={(checked) => handleAccessoryToggle(acc.id, checked)} /><div className="flex-grow"><Label htmlFor={`acc-${acc.id}`} className="font-medium cursor-pointer">{acc.name}</Label><p className="text-xs text-muted-foreground">{acc.notes}</p></div><div className="font-semibold text-sm">+ {acc.pricePerUnit.toFixed(2)} €/{acc.unit}</div></div>))}</div></AccordionContent></AccordionItem></Card>
                         
                         <div className="mt-8 space-y-4">
-                            <Button size="lg" onClick={handleCalculatePrice} disabled={isCalculating} className="w-full md:w-auto">
-                                {isCalculating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />} 
-                                Aprēķināt cenu
+                            <Button size="lg" onClick={handleCalculateAndAdd} className="w-full md:w-auto">
+                                <PlusCircle className="mr-2 h-4 w-4" /> 
+                                Pievienot piedāvājumam
                             </Button>
-
-                            {totalPrice !== null && (
-                                <Alert variant="default" className="bg-green-50 border-green-200 flex flex-col sm:flex-row sm:items-center gap-4">
-                                    <div className="flex items-center gap-4">
-                                        <AlertCircle className="h-4 w-4 text-green-700"/>
+                        </div>
+                    </Accordion>
+                    
+                    {quoteItems.length > 0 && (
+                        <Card className="mt-8">
+                            <CardHeader><CardTitle>Piedāvājuma kopsavilkums</CardTitle></CardHeader>
+                            <CardContent>
+                                <div className="grid grid-cols-[150px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
+                                    <div className="col-span-2">PVC konstrukcija</div>
+                                    <div>Skaits</div>
+                                    <div>Cena</div>
+                                    <div>Summa</div>
+                                    <div></div>
+                                </div>
+                                {quoteItems.map(item => (
+                                    <div key={item.id} className="grid grid-cols-[150px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
+                                        <div className="relative w-[150px] h-[120px]">
+                                            <Image src={item.image} alt="Window" layout="fill" className="object-contain border rounded-md p-2" />
+                                            <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded">{item.width}mm</div>
+                                            <div className="absolute left-0 top-1/2 -translate-y-1/2 bg-slate-700 text-white text-xs font-semibold px-1 py-1 rounded" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height}mm</div>
+                                        </div>
                                         <div>
-                                            <AlertTitle className="text-green-800 font-bold">Cena aprēķināta!</AlertTitle>
-                                            <AlertDescription className="text-green-700">
-                                                Paredzamā cena ir <span className="font-bold text-lg">€{totalPrice.toFixed(2)}</span>.
-                                            </AlertDescription>
+                                            <p className="font-semibold">Logs</p>
+                                            {Object.entries(item.description).map(([key, value]) => <p key={key} className="text-xs text-muted-foreground">{key}: {value as string}</p>)}
+                                        </div>
+                                        <div><Input type="number" value={item.quantity} onChange={(e) => handleUpdateItemQuantity(item.id, parseInt(e.target.value))} min={1} className="w-20 h-8" /></div>
+                                        <div className="text-sm">€{item.unitPrice.toFixed(2)}</div>
+                                        <div className="text-sm font-semibold">€{item.totalPrice.toFixed(2)}</div>
+                                        <div><Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
+                                    </div>
+                                ))}
+
+                                <div className="flex justify-end mt-6">
+                                    <div className="w-full max-w-sm space-y-2">
+                                        <div className="flex justify-between">
+                                            <span>Summa bez PVN:</span>
+                                            <span>€{quoteSubtotal.toFixed(2)}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span>PVN (21%):</span>
+                                            <span>€{(quoteTotalWithVat - quoteSubtotal).toFixed(2)}</span>
+                                        </div>
+                                        <div className="flex justify-between font-semibold text-lg">
+                                            <span>Kopā ar PVN:</span>
+                                            <span>€{quoteTotalWithVat.toFixed(2)}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center pt-2">
+                                            <Label htmlFor="discount">Atlaide (%):</Label>
+                                            <Input id="discount" type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value))} className="w-24 h-8"/>
+                                        </div>
+                                        <div className="flex justify-between font-bold text-xl text-primary pt-2">
+                                            <span>Gala summa:</span>
+                                            <span>€{quoteTotalWithDiscount.toFixed(2)}</span>
                                         </div>
                                     </div>
-                                    <Button onClick={handleSaveQuote} disabled={isSaving} className="ml-auto">
+                                </div>
+                                <div className="flex justify-end mt-6">
+                                     <Button onClick={handleSaveQuote} disabled={isSaving || quoteItems.length === 0} size="lg">
                                         {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />} 
                                         Saglabāt piedāvājumu
                                     </Button>
-                                </Alert>
-                            )}
-                        </div>
-                    </Accordion>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+                    </>
                 )}
             </div>
         </div>
         </TooltipProvider>
     );
 }
+
     
