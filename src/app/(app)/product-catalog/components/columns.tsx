@@ -116,22 +116,26 @@ export const getGlassPackageColumns = ({ onEdit, onDelete, isAdmin }: ColumnProp
         enableHiding: false,
     },
   {
+    accessorKey: "imageUrl",
+    header: "Attēls",
+    cell: ({ row }) => (
+      row.original.imageUrl ? 
+      <Image src={row.original.imageUrl} alt={row.original.name} width={40} height={40} className="h-10 w-10 object-contain rounded-md" /> :
+      <div className="h-10 w-10 bg-gray-200 rounded-md" />
+    ),
+  },
+  {
     accessorKey: "name",
     header: ({ column }) => ( <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}> Nosaukums <ArrowUpDown className="ml-2 h-4 w-4" /> </Button> ),
   },
-   {
-    accessorKey: "profileName",
-    header: "Profils",
-    cell: ({ row }) => <p className="text-sm text-muted-foreground">{row.original.profileName}</p>
+  {
+    accessorKey: "description",
+    header: "Apraksts",
   },
   {
-    accessorKey: "extraPricePerM2",
-    header: "Papildu cena (€/m²)",
-    cell: ({ row }) => formatCurrency(row.getValue("extraPricePerM2")),
-  },
-   {
-    accessorKey: "ug",
-    header: "Ug (W/m²K)",
+    accessorKey: "price",
+    header: "Cena (€/m²)",
+    cell: ({ row }) => formatCurrency(row.original.price),
   },
    {
     id: "actions",

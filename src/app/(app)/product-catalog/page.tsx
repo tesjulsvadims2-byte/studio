@@ -17,24 +17,21 @@ async function getCatalogData() {
     const profilesCollection = collection(db, "profiles");
     const accessoriesCollection = collection(db, "accessories");
     const colorsCollection = collection(db, "colors");
+    const glassPackagesCollection = collection(db, "glass-packages");
     const settingsDocRef = doc(db, "settings", "global");
 
-    const [profilesSnapshot, accessoriesSnapshot, colorsSnapshot, settingsSnapshot] = await Promise.all([
+    const [profilesSnapshot, accessoriesSnapshot, colorsSnapshot, glassPackagesSnapshot, settingsSnapshot] = await Promise.all([
         getDocs(query(profilesCollection)),
         getDocs(query(accessoriesCollection)),
         getDocs(query(colorsCollection)),
+        getDocs(query(glassPackagesCollection)),
         getDoc(settingsDocRef)
     ]);
 
     const profiles = profilesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), active: doc.data().active ?? true } as Profile));
     const accessories = accessoriesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), active: doc.data().active ?? true } as Accessory));
     const colors = colorsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Color));
-
-    // Extract unique glass packages from all profiles
-    const allGlassOptions = profiles.flatMap(p => 
-        (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id}))
-    );
-    const glassPackages = Array.from(new Map(allGlassOptions.map(item => [item.id, item])).values());
+    const glassPackages = glassPackagesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GlassPackage));
     
     const settings = settingsSnapshot.exists() 
         ? { id: settingsSnapshot.id, ...settingsSnapshot.data() } 

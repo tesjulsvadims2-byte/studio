@@ -396,42 +396,15 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       let docData: any = { ...data, imageUrl, id: docId };
       
       try {
-        if (type === 'glassPackage') {
-          const { profileId, ...glassPackageData } = docData;
-          if (!profileId) throw new Error("Profile ID is missing for glass package.");
-          
-          const profileRef = doc(db, 'profiles', profileId);
-          const profileSnap = await getDoc(profileRef);
-          
-          if (profileSnap.exists()) {
-            const profileData = profileSnap.data() as Profile;
-            const existingOptions = profileData.glassOptions || [];
-            let newOptions;
-            if (isEditing) {
-                newOptions = existingOptions.map((opt: any) => opt.id === glassPackageData.id ? glassPackageData : opt);
-            } else {
-                glassPackageData.id = doc(collection(db, 'profiles')).id; // Generate a unique ID
-                newOptions = [...existingOptions, glassPackageData];
-            }
-            
-            await updateDoc(profileRef, { glassOptions: newOptions });
-
-            const updatedProfiles = profiles.map(p => p.id === profileId ? {...p, glassOptions: newOptions} : p);
-            setProfiles(updatedProfiles);
-            
-            const newGlassPackages = updatedProfiles.flatMap(p => (p.glassOptions || []).map(g => ({...g, profileName: p.name, profileId: p.id})));
-            setGlassPackages(newGlassPackages);
-          }
-        } else {
-          await setDoc(doc(db, collectionName, docId), docData, { merge: true });
-          const updateState = (setter: any, items: any[]) => {
-            const newItems = isNew ? [...items, docData] : items.map(i => i.id === docData.id ? docData : i);
-            return newItems.sort((a,b) => a.name.localeCompare(b.name));
-          }
-          if (type === 'profile') setProfiles(prev => updateState(setProfiles, prev));
-          else if (type === 'accessory') setAccessories(prev => updateState(setAccessories, prev));
-          else if (type === 'color') setColors(prev => updateState(setColors, prev));
+        await setDoc(doc(db, collectionName, docId), docData, { merge: true });
+        const updateState = (setter: any, items: any[]) => {
+          const newItems = isNew ? [...items, docData] : items.map(i => i.id === docData.id ? docData : i);
+          return newItems.sort((a,b) => a.name.localeCompare(b.name));
         }
+        if (type === 'profile') setProfiles(prev => updateState(setProfiles, prev));
+        else if (type === 'glassPackage') setGlassPackages(prev => updateState(setGlassPackages, prev));
+        else if (type === 'accessory') setAccessories(prev => updateState(setAccessories, prev));
+        else if (type === 'color') setColors(prev => updateState(setColors, prev));
   
         toast({ title: 'Veiksmīgi saglabāts!', description: `${type} ir saglabāts.` });
         
@@ -478,28 +451,16 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     const collectionName = `${type}s`;
     
     try {
-        if (type === 'glassPackage') {
-            const profileRef = doc(db, 'profiles', data.profileId);
-            const profileSnap = await getDoc(profileRef);
-            if (profileSnap.exists()) {
-                const profileData = profileSnap.data() as Profile;
-                const newOptions = (profileData.glassOptions || []).filter((opt: any) => opt.id !== data.id);
-                await updateDoc(profileRef, { glassOptions: newOptions });
-                
-                const updatedProfiles = profiles.map(p => p.id === data.profileId ? {...p, glassOptions: newOptions} : p);
-                setProfiles(updatedProfiles);
-                setGlassPackages(prev => prev.filter(p => p.id !== data.id));
-            }
-        } else {
-            if (data.imageUrl) {
-                try { const imageRef = ref(storage, data.imageUrl); await deleteObject(imageRef); } catch (e) { console.warn("Image deletion failed, it might not exist", e); }
-            }
-            await deleteDoc(doc(db, collectionName, data.id));
-
-            if (type === 'profile') setProfiles(prev => prev.filter(p => p.id !== data.id));
-            else if (type === 'accessory') setAccessories(prev => prev.filter(a => a.id !== data.id));
-            else if (type === 'color') setColors(prev => prev.filter(c => c.id !== data.id));
+        if (data.imageUrl) {
+            try { const imageRef = ref(storage, data.imageUrl); await deleteObject(imageRef); } catch (e) { console.warn("Image deletion failed, it might not exist", e); }
         }
+        await deleteDoc(doc(db, collectionName, data.id));
+
+        if (type === 'profile') setProfiles(prev => prev.filter(p => p.id !== data.id));
+        else if (type === 'glassPackage') setGlassPackages(prev => prev.filter(g => g.id !== data.id));
+        else if (type === 'accessory') setAccessories(prev => prev.filter(a => a.id !== data.id));
+        else if (type === 'color') setColors(prev => prev.filter(c => c.id !== data.id));
+        
 
         toast({ title: 'Veiksmīgi dzēsts!', description: `${data.name} ir dzēsts.` });
 
@@ -517,60 +478,30 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     toast({ title: 'Notiek dzēšana...', description: `Tiek dzēsti ${selectedIds.length} vienumi.` });
 
     try {
-        if (type === 'profile' || type === 'color') {
-            const batch = writeBatch(db);
-            const imageDeletePromises: Promise<void>[] = [];
-            const items = type === 'profile' ? profiles : colors;
-            const collectionName = `${type}s`;
+        const batch = writeBatch(db);
+        const imageDeletePromises: Promise<void>[] = [];
+        const collectionName = `${type}s`;
+        const items = 
+            type === 'profile' ? profiles :
+            type === 'glassPackage' ? glassPackages :
+            type === 'color' ? colors : 
+            accessories;
 
-            selectedIds.forEach(id => {
-                const itemToDelete = items.find(p => p.id === id);
-                if (itemToDelete?.imageUrl) {
-                    const imageRef = ref(storage, itemToDelete.imageUrl);
-                    imageDeletePromises.push(deleteObject(imageRef).catch(e => console.warn(`Image deletion failed for ${id}`, e)));
-                }
-                batch.delete(doc(db, collectionName, id));
-            });
-            await Promise.all(imageDeletePromises);
-            await batch.commit();
-            
-            if (type === 'profile') setProfiles(prev => prev.filter(p => !selectedIds.includes(p.id)));
-            if (type === 'color') setColors(prev => prev.filter(c => !selectedIds.includes(c.id)));
-
-        } else if (type === 'accessory') {
-            const batch = writeBatch(db);
-            selectedIds.forEach(id => {
-                batch.delete(doc(db, 'accessories', id));
-            });
-            await batch.commit();
-            setAccessories(prev => prev.filter(a => !selectedIds.includes(a.id)));
-
-        } else if (type === 'glassPackage') {
-            const updates = new Map<string, any[]>();
-            
-            selectedIds.forEach(id => {
-                const pkg = glassPackages.find(g => g.id === id);
-                if (pkg && pkg.profileId) {
-                    if (!updates.has(pkg.profileId)) {
-                        const profile = profiles.find(p => p.id === pkg.profileId);
-                        updates.set(pkg.profileId, profile?.glassOptions || []);
-                    }
-                    const newOptions = updates.get(pkg.profileId)!.filter(opt => opt.id !== id);
-                    updates.set(pkg.profileId, newOptions);
-                }
-            });
-
-            const batch = writeBatch(db);
-            updates.forEach((options, profileId) => {
-                const profileRef = doc(db, 'profiles', profileId);
-                batch.update(profileRef, { glassOptions: options });
-            });
-            await batch.commit();
-
-            const updatedProfiles = profiles.map(p => updates.has(p.id) ? { ...p, glassOptions: updates.get(p.id) } : p);
-            setProfiles(updatedProfiles);
-            setGlassPackages(prev => prev.filter(g => !selectedIds.includes(g.id)));
-        }
+        selectedIds.forEach(id => {
+            const itemToDelete = items.find(p => p.id === id);
+            if (itemToDelete?.imageUrl) {
+                const imageRef = ref(storage, itemToDelete.imageUrl);
+                imageDeletePromises.push(deleteObject(imageRef).catch(e => console.warn(`Image deletion failed for ${id}`, e)));
+            }
+            batch.delete(doc(db, collectionName, id));
+        });
+        await Promise.all(imageDeletePromises);
+        await batch.commit();
+        
+        if (type === 'profile') setProfiles(prev => prev.filter(p => !selectedIds.includes(p.id)));
+        if (type === 'glassPackage') setGlassPackages(prev => prev.filter(g => !selectedIds.includes(g.id)));
+        if (type === 'color') setColors(prev => prev.filter(c => !selectedIds.includes(c.id)));
+        if (type === 'accessory') setAccessories(prev => prev.filter(a => !selectedIds.includes(a.id)));
 
         toast({ title: 'Veiksmīgi dzēsts!', description: `${selectedIds.length} vienumi ir dzēsti.` });
 

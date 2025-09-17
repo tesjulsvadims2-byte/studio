@@ -45,10 +45,11 @@ const profileSchema = z.object({
 });
 
 const glassPackageSchema = z.object({
-    profileId: z.string().min(1, "Lūdzu, izvēlieties profilu."),
-    name: z.string().min(1, "Nosaukums ir obligāts."),
-    extraPricePerM2: z.coerce.number().min(0, "Cena nevar būt negatīva."),
-    ug: z.coerce.number(),
+    name: z.string().min(3, "Nosaukumam jābūt vismaz 3 simbolus garam."),
+    description: z.string().optional(),
+    price: z.coerce.number().min(0, "Cena nevar būt negatīva."),
+    imageFile: z.any().optional(),
+    imageUrl: z.string().optional(),
 });
 
 const accessorySchema = z.object({
@@ -105,7 +106,7 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
         } else {
             form.reset(
                 type === 'profile' ? { name: '', basePricePerM2: 0, uw: 0, depth: 0, description: '', active: true, imageUrl: '', chambers: 0, seals: 0, fittings: '' } :
-                type === 'glassPackage' ? { profileId: '', name: '', extraPricePerM2: 0, ug: 0 } :
+                type === 'glassPackage' ? { name: '', description: '', price: 0, imageUrl: '' } :
                 type === 'accessory' ? { name: '', pricePerUnit: 0, unit: 'gab', notes: '', active: true, vatExempt: false } :
                 type === 'color' ? { name: '', price: 0, colorCode: '#FFFFFF', imageUrl: '', applicability: 'Both' } :
                 {}
@@ -167,31 +168,26 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
             )}
             {type === 'glassPackage' && (
               <>
-                 <FormField
-                  control={form.control}
-                  name="profileId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Profils</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isEditing}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Izvēlieties profilu, kuram pievienot paketi" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {profiles.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
                 <FormField name="name" control={form.control} render={({ field }) => (<FormItem><FormLabel>Nosaukums</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField name="extraPricePerM2" control={form.control} render={({ field }) => (<FormItem><FormLabel>Papildu cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField name="ug" control={form.control} render={({ field }) => (<FormItem><FormLabel>Ug (W/m²K)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                </div>
+                <FormField name="description" control={form.control} render={({ field }) => (<FormItem><FormLabel>Apraksts</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField name="price" control={form.control} render={({ field }) => (<FormItem><FormLabel>Cena (€/m²)</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+
+                <FormItem>
+                  <FormLabel>Attēls</FormLabel>
+                   {(data?.imageUrl || (imageFile && imageFile[0])) && (
+                        <div className="my-2">
+                           <Image 
+                            src={imageFile && imageFile[0] ? URL.createObjectURL(imageFile[0]) : data.imageUrl} 
+                            alt="Glass package preview" 
+                            width={100} height={100} 
+                            className="object-contain rounded-md border" />
+                        </div>
+                    )}
+                  <FormControl>
+                     <Input type="file" accept="image/*" {...form.register('imageFile')} />
+                  </FormControl>
+                  <FormMessage>{form.formState.errors.imageFile?.message as React.ReactNode}</FormMessage>
+                </FormItem>
               </>
             )}
             {type === 'accessory' && (
