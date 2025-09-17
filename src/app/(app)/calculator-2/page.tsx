@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -60,7 +59,7 @@ export default function Calculator2Page() {
                 setCustomers(customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer)));
                 setColors(colorsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Color)));
                 setGlassPackages(glassPackagesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as GlassPackage)));
-                setAccessories(accessoriesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Accessory)));
+                setAccessories(accessoriesSnap.docs.map(doc => ({ id: doc.id, ...doc.data(), active: doc.data().active ?? true } as Accessory)));
 
                 if (calculatorSettingsSnap.exists()) {
                     setCalculatorSettings(calculatorSettingsSnap.data().settings);
@@ -462,3 +461,4 @@ export default function Calculator2Page() {
         </TooltipProvider>
     );
 }
+    
