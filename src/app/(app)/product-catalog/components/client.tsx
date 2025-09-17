@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -388,74 +387,72 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
     const { imageFile, ...dataFromForm } = formData;
     const isNew = !dataFromForm.id;
-    const docId = isNew ? doc(collection(db, `${type}s`)).id : dataFromForm.id;
-    
-    // Ensure the data being saved includes the generated ID
-    const docData = { ...dataFromForm, id: docId };
+    const collectionName = type === 'glassPackage' ? 'glass-packages' : `${type}s`;
+    const docId = isNew ? doc(collection(db, collectionName)).id : dataFromForm.id;
 
-    const processSave = async (imageUrl = docData.imageUrl) => {
-      const finalDocData = { ...docData, imageUrl: imageUrl || '' };
+    const processSave = async (imageUrl = dataFromForm.imageUrl) => {
+        const finalDocData = { ...dataFromForm, id: docId, imageUrl: imageUrl || '' };
 
-      try {
-        await setDoc(doc(db, `${type}s`, docId), finalDocData);
+        try {
+            await setDoc(doc(db, collectionName, docId), finalDocData);
 
-        const updateState = (setter: React.Dispatch<React.SetStateAction<any[]>>) => {
-          setter(prevItems => {
-            const newItems = isNew 
-              ? [...prevItems, finalDocData] 
-              : prevItems.map(i => i.id === docId ? finalDocData : i);
-            return newItems.sort((a,b) => a.name.localeCompare(b.name));
-          });
-        };
-        
-        switch(type) {
-            case 'profile':
-                updateState(setProfiles);
-                break;
-            case 'glassPackage':
-                updateState(setGlassPackages);
-                break;
-            case 'accessory':
-                updateState(setAccessories);
-                break;
-            case 'color':
-                updateState(setColors);
-                break;
+            const updateState = (setter: React.Dispatch<React.SetStateAction<any[]>>) => {
+                setter(prevItems => {
+                    const newItems = isNew 
+                        ? [...prevItems, finalDocData] 
+                        : prevItems.map(i => i.id === docId ? finalDocData : i);
+                    return newItems.sort((a,b) => a.name.localeCompare(b.name));
+                });
+            };
+            
+            switch(type) {
+                case 'profile':
+                    updateState(setProfiles);
+                    break;
+                case 'glassPackage':
+                    updateState(setGlassPackages);
+                    break;
+                case 'accessory':
+                    updateState(setAccessories);
+                    break;
+                case 'color':
+                    updateState(setColors);
+                    break;
+            }
+
+            toast({ title: 'Veiksmīgi saglabāts!', description: `${finalDocData.name} ir saglabāts.` });
+            
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
         }
-
-        toast({ title: 'Veiksmīgi saglabāts!', description: `${finalDocData.name} ir saglabāts.` });
-        
-      } catch (error: any) {
-        toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
-      }
     };
 
     if (imageFile && imageFile[0]) {
-      const file = imageFile[0];
-      const storagePath = `catalog/${type}s/${docId}/${file.name}`;
-      const storageRef = ref(storage, storagePath);
+        const file = imageFile[0];
+        const storagePath = `catalog/${type}s/${docId}/${file.name}`;
+        const storageRef = ref(storage, storagePath);
 
-      if (dataFromForm.imageUrl && !isNew) {
-        try { 
-          const oldImageRef = ref(storage, dataFromForm.imageUrl); 
-          await deleteObject(oldImageRef); 
-        } catch (e) { 
-          console.warn("Old image deletion failed, it might not exist", e);
+        if (dataFromForm.imageUrl && !isNew) {
+            try { 
+                const oldImageRef = ref(storage, dataFromForm.imageUrl); 
+                await deleteObject(oldImageRef); 
+            } catch (e) { 
+                console.warn("Old image deletion failed, it might not exist", e);
+            }
         }
-      }
-      
-      const uploadTask = uploadBytesResumable(storageRef, file);
-      
-      uploadTask.on('state_changed',
-        () => {},
-        (error) => toast({ variant: 'destructive', title: 'Augšupielāde neizdevās', description: error.message }),
-        async () => {
-          const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          await processSave(downloadURL);
-        }
-      );
+        
+        const uploadTask = uploadBytesResumable(storageRef, file);
+        
+        uploadTask.on('state_changed',
+            () => {},
+            (error) => toast({ variant: 'destructive', title: 'Augšupielāde neizdevās', description: error.message }),
+            async () => {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                await processSave(downloadURL);
+            }
+        );
     } else {
-      await processSave();
+        await processSave();
     }
 
     setDialogState({ isOpen: false, type: null, data: null });
@@ -465,7 +462,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const handleDelete = async () => {
     if (!isAdmin || !deleteDialogState.type || !deleteDialogState.data) return;
     const { type, data } = deleteDialogState;
-    const collectionName = `${type}s`;
+    const collectionName = type === 'glassPackage' ? 'glass-packages' : `${type}s`;
     
     try {
         if (data.imageUrl) {
@@ -497,7 +494,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     try {
         const batch = writeBatch(db);
         const imageDeletePromises: Promise<void>[] = [];
-        const collectionName = `${type}s`;
+        const collectionName = type === 'glassPackage' ? 'glass-packages' : `${type}s`;
         const items = 
             type === 'profile' ? profiles :
             type === 'glassPackage' ? glassPackages :
@@ -689,3 +686,5 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
+
+    
