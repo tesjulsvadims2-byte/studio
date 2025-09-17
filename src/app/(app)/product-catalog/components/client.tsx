@@ -385,43 +385,54 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const handleSave = async (type: string, formData: any) => {
     if (!isAdmin) return;
     toast({ title: 'Notiek saglabāšana...', description: 'Lūdzu uzgaidiet.' });
-  
-    const { imageFile, ...data } = formData;
-    const isNew = !data.id;
-    const docId = isNew ? doc(collection(db, `${type}s`)).id : data.id;
-  
-    const processSave = async (imageUrl = data.imageUrl) => {
+
+    const { imageFile, ...dataFromForm } = formData;
+    const isNew = !dataFromForm.id;
+    const docId = isNew ? doc(collection(db, `${type}s`)).id : dataFromForm.id;
+
+    const processSave = async (imageUrl = dataFromForm.imageUrl) => {
       const collectionName = `${type}s`;
-      const docData = { ...data, id: docId, imageUrl: imageUrl || '' };
+      // Ensure the generated ID is included in the data to be saved.
+      const docData = { ...dataFromForm, id: docId, imageUrl: imageUrl || '' };
       
       try {
         await setDoc(doc(db, collectionName, docId), docData);
-  
+
         const updateState = (setter: any, items: any[]) => {
           const newItems = isNew ? [...items, docData] : items.map(i => i.id === docId ? docData : i);
           return newItems.sort((a,b) => a.name.localeCompare(b.name));
         };
-  
-        if (type === 'profile') setProfiles(prev => updateState(setProfiles, prev));
-        else if (type === 'glassPackage') setGlassPackages(prev => updateState(setGlassPackages, prev));
-        else if (type === 'accessory') setAccessories(prev => updateState(setAccessories, prev));
-        else if (type === 'color') setColors(prev => updateState(setColors, prev));
-  
-        toast({ title: 'Veiksmīgi saglabāts!', description: `${data.name} ir saglabāts.` });
+        
+        switch(type) {
+            case 'profile':
+                setProfiles(prev => updateState(setProfiles, prev));
+                break;
+            case 'glassPackage':
+                setGlassPackages(prev => updateState(setGlassPackages, prev));
+                break;
+            case 'accessory':
+                setAccessories(prev => updateState(setAccessories, prev));
+                break;
+            case 'color':
+                setColors(prev => updateState(setColors, prev));
+                break;
+        }
+
+        toast({ title: 'Veiksmīgi saglabāts!', description: `${docData.name} ir saglabāts.` });
         
       } catch (error: any) {
         toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
       }
     };
-  
+
     if (imageFile && imageFile[0]) {
       const file = imageFile[0];
       const storagePath = `catalog/${type}s/${docId}/${file.name}`;
       const storageRef = ref(storage, storagePath);
-  
-      if (data.imageUrl && !isNew) {
+
+      if (dataFromForm.imageUrl && !isNew) {
         try { 
-          const oldImageRef = ref(storage, data.imageUrl); 
+          const oldImageRef = ref(storage, dataFromForm.imageUrl); 
           await deleteObject(oldImageRef); 
         } catch (e) { 
           console.warn("Old image deletion failed, it might not exist", e);
@@ -441,7 +452,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     } else {
       await processSave();
     }
-  
+
     setDialogState({ isOpen: false, type: null, data: null });
   };
   

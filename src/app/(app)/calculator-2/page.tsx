@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { collection, getDocs, addDoc, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Customer, Color } from "@/lib/types";
+import type { Customer, Color, GlassPackage } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Send, Loader2, UserPlus, Users, AlertCircle, Save } from "lucide-react";
@@ -36,7 +36,7 @@ export default function Calculator2Page() {
     const [profiles, setProfiles] = useState<any[]>([]);
     const [calculatorSettings, setCalculatorSettings] = useState<any[]>([]);
     const [colors, setColors] = useState<Color[]>([]);
-    const [glassPackages, setGlassPackages] = useState<any[]>([]);
+    const [glassPackages, setGlassPackages] = useState<GlassPackage[]>([]);
     
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
     const [isCalculating, setIsCalculating] = useState(false);
@@ -57,7 +57,7 @@ export default function Calculator2Page() {
                 setProfiles(profilesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
                 setCustomers(customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer)));
                 setColors(colorsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Color)));
-                setGlassPackages(glassPackagesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setGlassPackages(glassPackagesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as GlassPackage)));
 
                 if (calculatorSettingsSnap.exists()) {
                     setCalculatorSettings(calculatorSettingsSnap.data().settings);
