@@ -116,7 +116,7 @@ export function CrudDialog({ dialogState, onClose, onSave, profiles }: CrudDialo
   }, [data, type, form, isOpen]);
   
   const onSubmit = (formData: any) => {
-    const dataToSave = isEditing ? { ...data, ...formData } : formData;
+    const dataToSave = isEditing ? { ...formData, id: data.id } : formData;
     onSave(type!, dataToSave);
   };
   

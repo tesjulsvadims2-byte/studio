@@ -392,10 +392,10 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   
     const processSave = async (imageUrl = data.imageUrl) => {
       const collectionName = `${type}s`;
-      const docData = { ...data, imageUrl, id: docId };
+      const docData = { ...data, id: docId, imageUrl };
       
       try {
-        await setDoc(doc(db, collectionName, docId), docData, { merge: true });
+        await setDoc(doc(db, collectionName, docId), docData);
   
         const updateState = (setter: any, items: any[]) => {
           const newItems = isNew ? [...items, docData] : items.map(i => i.id === docId ? docData : i);
