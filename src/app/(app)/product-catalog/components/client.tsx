@@ -392,13 +392,12 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
 
     const processSave = async (imageUrl = dataFromForm.imageUrl) => {
       const collectionName = `${type}s`;
-      // Ensure the generated ID is included in the data to be saved.
       const docData = { ...dataFromForm, id: docId, imageUrl: imageUrl || '' };
       
       try {
         await setDoc(doc(db, collectionName, docId), docData);
 
-        const updateState = (setter: any, items: any[]) => {
+        const updateState = (setter: React.Dispatch<React.SetStateAction<any[]>>, items: any[]) => {
           const newItems = isNew ? [...items, docData] : items.map(i => i.id === docId ? docData : i);
           return newItems.sort((a,b) => a.name.localeCompare(b.name));
         };
