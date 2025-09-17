@@ -386,13 +386,13 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     if (!isAdmin) return;
     toast({ title: 'Notiek saglabāšana...', description: 'Lūdzu uzgaidiet.' });
   
-    const { imageFile, id: currentId, ...data } = formData;
-    const isNew = !currentId;
-    const docId = isNew ? doc(collection(db, `${type}s`)).id : currentId;
+    const { imageFile, ...data } = formData;
+    const isNew = !data.id;
+    const docId = isNew ? doc(collection(db, `${type}s`)).id : data.id;
   
     const processSave = async (imageUrl = data.imageUrl) => {
       const collectionName = `${type}s`;
-      const docData = { ...data, id: docId, imageUrl };
+      const docData = { ...data, id: docId, imageUrl: imageUrl || '' };
       
       try {
         await setDoc(doc(db, collectionName, docId), docData);
