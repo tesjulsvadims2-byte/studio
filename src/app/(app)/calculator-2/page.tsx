@@ -120,30 +120,30 @@ export default function Calculator2Page() {
     const handleCalculatePrice = () => {
         setIsCalculating(true);
         setTotalPrice(null);
-
+    
         const { profile, width, height, colorExterior, colorInterior, glassPackage, openingType, windowCount } = selections;
         if (!profile || !width || !height || !colorExterior || !colorInterior || !glassPackage || !openingType) {
             toast({ variant: "destructive", title: "Nav veiktas visas atlases", description: "Lūdzu, aizpildiet visus laukus, lai aprēķinātu cenu." });
             setIsCalculating(false);
             return;
         }
-
+    
         const selectedProfile = profiles.find(p => p.id === profile);
         const selectedColorExterior = colors.find(c => c.id === colorExterior);
         const selectedColorInterior = colors.find(c => c.id === colorInterior);
         const selectedGlassPackage = glassPackages.find(g => g.id === glassPackage);
         const selectedOpeningType = openingTypes.find(o => o.id === openingType);
-
+    
         const area = (width / 1000) * (height / 1000);
         const profileCost = area * (selectedProfile?.price || 0);
         const colorExteriorCost = area * (selectedColorExterior?.price || 0);
         const colorInteriorCost = area * (selectedColorInterior?.price || 0);
         const glassPackageCost = area * (selectedGlassPackage?.price || 0);
         const hardwareCost = selectedOpeningType?.price || 0;
-
+    
         const singleWindowPrice = profileCost + colorExteriorCost + colorInteriorCost + glassPackageCost + hardwareCost;
         const finalPrice = singleWindowPrice * windowCount;
-
+    
         setTimeout(() => {
             setTotalPrice(finalPrice);
             setIsCalculating(false);
