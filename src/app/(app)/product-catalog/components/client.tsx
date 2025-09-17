@@ -389,35 +389,41 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     const { imageFile, ...dataFromForm } = formData;
     const isNew = !dataFromForm.id;
     const docId = isNew ? doc(collection(db, `${type}s`)).id : dataFromForm.id;
+    
+    // Ensure the data being saved includes the generated ID
+    const docData = { ...dataFromForm, id: docId };
 
-    const processSave = async (imageUrl = dataFromForm.imageUrl) => {
-      const collectionName = `${type}s`;
-      const docData = { ...dataFromForm, id: docId, imageUrl: imageUrl || '' };
-      
+    const processSave = async (imageUrl = docData.imageUrl) => {
+      const finalDocData = { ...docData, imageUrl: imageUrl || '' };
+
       try {
-        await setDoc(doc(db, collectionName, docId), docData);
+        await setDoc(doc(db, `${type}s`, docId), finalDocData);
 
-        const updateState = (setter: React.Dispatch<React.SetStateAction<any[]>>, items: any[]) => {
-          const newItems = isNew ? [...items, docData] : items.map(i => i.id === docId ? docData : i);
-          return newItems.sort((a,b) => a.name.localeCompare(b.name));
+        const updateState = (setter: React.Dispatch<React.SetStateAction<any[]>>) => {
+          setter(prevItems => {
+            const newItems = isNew 
+              ? [...prevItems, finalDocData] 
+              : prevItems.map(i => i.id === docId ? finalDocData : i);
+            return newItems.sort((a,b) => a.name.localeCompare(b.name));
+          });
         };
         
         switch(type) {
             case 'profile':
-                setProfiles(prev => updateState(setProfiles, prev));
+                updateState(setProfiles);
                 break;
             case 'glassPackage':
-                setGlassPackages(prev => updateState(setGlassPackages, prev));
+                updateState(setGlassPackages);
                 break;
             case 'accessory':
-                setAccessories(prev => updateState(setAccessories, prev));
+                updateState(setAccessories);
                 break;
             case 'color':
-                setColors(prev => updateState(setColors, prev));
+                updateState(setColors);
                 break;
         }
 
-        toast({ title: 'Veiksmīgi saglabāts!', description: `${docData.name} ir saglabāts.` });
+        toast({ title: 'Veiksmīgi saglabāts!', description: `${finalDocData.name} ir saglabāts.` });
         
       } catch (error: any) {
         toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt ${type}: ${error.message}` });
