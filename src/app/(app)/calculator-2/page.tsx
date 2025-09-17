@@ -394,11 +394,12 @@ export default function Calculator2Page() {
                         <Card className="mt-8">
                             <CardHeader><CardTitle>Piedāvājuma kopsavilkums</CardTitle></CardHeader>
                             <CardContent>
-                                <div className="grid grid-cols-[250px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
-                                    <div className="col-span-2">PVC konstrukcija</div>
-                                    <div>Skaits</div>
-                                    <div>Cena</div>
-                                    <div>Summa</div>
+                                <div className="grid grid-cols-[1fr_250px_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
+                                    <div className="col-span-1">PVC konstrukcija</div>
+                                    <div className="col-span-1">Apraksts</div>
+                                    <div className="text-center">Skaits</div>
+                                    <div className="text-right">Cena</div>
+                                    <div className="text-right">Summa</div>
                                     <div></div>
                                 </div>
                                 {quoteItems.map(item => {
@@ -406,13 +407,13 @@ export default function Calculator2Page() {
                                     const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
 
                                     return (
-                                    <div key={item.id} className="grid grid-cols-[250px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
-                                        <div className="relative w-[250px] h-[250px]">
-                                            <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
+                                    <div key={item.id} className="grid grid-cols-[1fr_250px_100px_100px_100px_50px] items-start gap-4 border-b py-4">
+                                        <div className="relative w-full h-[300px]">
+                                            <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full max-w-[200px] flex flex-col items-center">
                                                 <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
                                             </div>
-                                            <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
+                                            <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
                                                 <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
                                             </div>
@@ -440,10 +441,10 @@ export default function Calculator2Page() {
                                             <p className="font-semibold">Logs</p>
                                             {Object.entries(item.description).map(([key, value]) => <p key={key} className="text-xs text-muted-foreground">{key}: {value as string}</p>)}
                                         </div>
-                                        <div><Input type="number" value={item.quantity} onChange={(e) => handleUpdateItemQuantity(item.id, parseInt(e.target.value))} min={1} className="w-20 h-8" /></div>
-                                        <div className="text-sm">€{item.unitPrice.toFixed(2)}</div>
-                                        <div className="text-sm font-semibold">€{item.totalPrice.toFixed(2)}</div>
-                                        <div><Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
+                                        <div className="flex justify-center items-center h-full"><Input type="number" value={item.quantity} onChange={(e) => handleUpdateItemQuantity(item.id, parseInt(e.target.value))} min={1} className="w-20 h-8 text-center" /></div>
+                                        <div className="text-sm text-right">€{item.unitPrice.toFixed(2)}</div>
+                                        <div className="text-sm font-semibold text-right">€{item.totalPrice.toFixed(2)}</div>
+                                        <div className="flex justify-center items-center h-full"><Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button></div>
                                     </div>
                                     )}
                                 )}
