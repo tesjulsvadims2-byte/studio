@@ -1,11 +1,10 @@
 
-
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
 import { collection, getDocs, addDoc, doc, getDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Customer, Color, GlassPackage } from "@/lib/types";
+import type { Customer, Color, GlassPackage, Accessory } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Send, Loader2, UserPlus, Users, AlertCircle, Save } from "lucide-react";
@@ -20,13 +19,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Calculator2Page() {
     const router = useRouter();
     const { toast } = useToast();
     const [activeStep, setActiveStep] = useState("step-1");
     const [selections, setSelections] = useState<Record<string, any>>({ 
-        customerId: null, width: 1200, height: 1500, windowCount: 1, sash1Height: 500,
+        customerId: null, width: 1200, height: 1500, windowCount: 1, sash1Height: 500, accessories: {},
     });
     
     // Add state for sash dimension values
@@ -37,6 +37,7 @@ export default function Calculator2Page() {
     const [calculatorSettings, setCalculatorSettings] = useState<any[]>([]);
     const [colors, setColors] = useState<Color[]>([]);
     const [glassPackages, setGlassPackages] = useState<GlassPackage[]>([]);
+    const [accessories, setAccessories] = useState<Accessory[]>([]);
     
     const [isAddCustomerOpen, setAddCustomerOpen] = useState(false);
     const [isCalculating, setIsCalculating] = useState(false);
@@ -46,18 +47,20 @@ export default function Calculator2Page() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [profilesSnap, customersSnap, calculatorSettingsSnap, colorsSnap, glassPackagesSnap] = await Promise.all([
+                const [profilesSnap, customersSnap, calculatorSettingsSnap, colorsSnap, glassPackagesSnap, accessoriesSnap] = await Promise.all([
                     getDocs(collection(db, "profiles")),
                     getDocs(collection(db, "customers")),
                     getDoc(doc(db, "calculator-settings", "main-v3")),
                     getDocs(collection(db, "colors")),
                     getDocs(collection(db, "glass-packages")),
+                    getDocs(collection(db, "accessories")),
                 ]);
 
                 setProfiles(profilesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
                 setCustomers(customersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer)));
                 setColors(colorsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Color)));
                 setGlassPackages(glassPackagesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as GlassPackage)));
+                setAccessories(accessoriesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Accessory)));
 
                 if (calculatorSettingsSnap.exists()) {
                     setCalculatorSettings(calculatorSettingsSnap.data().settings);
@@ -116,12 +119,23 @@ export default function Calculator2Page() {
         }
         setSelections(newSelections);
     };
+
+    const handleAccessoryToggle = (accessoryId: string, isChecked: boolean | 'indeterminate') => {
+        setTotalPrice(null);
+        setSelections((prev: any) => ({
+            ...prev,
+            accessories: {
+                ...prev.accessories,
+                [accessoryId]: isChecked,
+            }
+        }));
+    };
     
     const handleCalculatePrice = () => {
         setIsCalculating(true);
         setTotalPrice(null);
     
-        const { profile, width, height, colorExterior, colorInterior, glassPackage, openingType, windowCount } = selections;
+        const { profile, width, height, colorExterior, colorInterior, glassPackage, openingType, windowCount, accessories: selectedAccessories } = selections;
         if (!profile || !width || !height || !colorExterior || !colorInterior || !glassPackage || !openingType) {
             toast({ variant: "destructive", title: "Nav veiktas visas atlases", description: "Lūdzu, aizpildiet visus laukus, lai aprēķinātu cenu." });
             setIsCalculating(false);
@@ -135,13 +149,25 @@ export default function Calculator2Page() {
         const selectedOpeningType = openingTypes.find(o => o.id === openingType);
     
         const area = (width / 1000) * (height / 1000);
-        const profileCost = area * (selectedProfile?.price || 0);
+        const profileCost = area * (selectedProfile?.basePricePerM2 || 0);
         const colorExteriorCost = area * (selectedColorExterior?.price || 0);
         const colorInteriorCost = area * (selectedColorInterior?.price || 0);
         const glassPackageCost = area * (selectedGlassPackage?.price || 0);
         const hardwareCost = selectedOpeningType?.price || 0;
+
+        const accessoriesCost = accessories
+            .filter(acc => selectedAccessories[acc.id])
+            .reduce((total, acc) => {
+                let quantity = 1;
+                if (acc.unit === 'm') {
+                   // For simplicity, let's use perimeter for 'm' unit. This can be refined.
+                   quantity = (width / 1000) * 2 + (height / 1000) * 2;
+                }
+                return total + (acc.pricePerUnit * quantity);
+            }, 0);
+
     
-        const singleWindowPrice = profileCost + colorExteriorCost + colorInteriorCost + glassPackageCost + hardwareCost;
+        const singleWindowPrice = profileCost + colorExteriorCost + colorInteriorCost + glassPackageCost + hardwareCost + accessoriesCost;
         const finalPrice = singleWindowPrice * windowCount;
     
         setTimeout(() => {
@@ -257,6 +283,7 @@ export default function Calculator2Page() {
         { id: "step-6", title: "6. Krāsa no ārpuses" },
         { id: "step-7", title: "7. Krāsa no iekšpuses" },
         { id: "step-8", title: "8. Stiklojums" },
+        { id: "step-9", title: "9. Aprīkojums" },
     ];
     
     const rightSideInputs = (selectedDivision?.inputs || []).filter((input: any) => input.position === 'right');
@@ -402,6 +429,7 @@ export default function Calculator2Page() {
                         <Card id="step-6"><AccordionItem value="step-6" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>6. Krāsa no ārpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{exteriorColors.map(color => (<Tooltip key={color.id}><TooltipTrigger asChild><Card onClick={() => handleSelect('colorExterior', color.id)} className={`cursor-pointer transition-all ${selections.colorExterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32">{color.imageUrl ? <Image src={color.imageUrl} alt={color.name} width={50} height={50} className="w-12 h-12 object-cover rounded-md border-2" /> : <div className="w-12 h-12 rounded-md border-2" style={{ backgroundColor: color.colorCode }}></div>}<p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €/m²</p></CardContent></Card></TooltipTrigger><TooltipContent>{color.imageUrl && <Image src={color.imageUrl} alt={color.name} width={150} height={150} className="object-cover rounded-md"/>}</TooltipContent></Tooltip>))}</div></AccordionContent></AccordionItem></Card>
                         <Card id="step-7"><AccordionItem value="step-7" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>7. Krāsa no iekšpuses</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-4 md:grid-cols-7 gap-2">{interiorColors.map(color => (<Tooltip key={color.id}><TooltipTrigger asChild><Card onClick={() => handleSelect('colorInterior', color.id)} className={`cursor-pointer transition-all ${selections.colorInterior === color.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-2 flex flex-col items-center justify-center gap-2 h-32">{color.imageUrl ? <Image src={color.imageUrl} alt={color.name} width={50} height={50} className="w-12 h-12 object-cover rounded-md border-2" /> : <div className="w-12 h-12 rounded-md border-2" style={{ backgroundColor: color.colorCode }}></div>}<p className="font-semibold text-center text-xs mt-1">{color.name}</p><p className="text-xs text-muted-foreground">+ {color.price?.toFixed(2) || '0.00'} €/m²</p></CardContent></Card></TooltipTrigger><TooltipContent>{color.imageUrl && <Image src={color.imageUrl} alt={color.name} width={150} height={150} className="object-cover rounded-md"/>}</TooltipContent></Tooltip>))}</div></AccordionContent></AccordionItem></Card>
                         <Card id="step-8"><AccordionItem value="step-8" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>8. Stiklojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-2 md:grid-cols-3 gap-4">{glassPackages.map(pkg => (<Card key={pkg.id} onClick={() => handleSelect('glassPackage', pkg.id)} className={`cursor-pointer transition-all ${selections.glassPackage === pkg.id ? 'border-primary ring-2 ring-primary' : 'hover:border-primary/50'}`}><CardContent className="p-4 flex flex-col items-center justify-center gap-2 h-48">{pkg.imageUrl && <Image src={pkg.imageUrl} alt={pkg.name} width={80} height={100} className="object-contain" />}<p className="font-semibold text-center text-sm mt-2">{pkg.name}</p><p className="text-xs text-muted-foreground text-center">{pkg.description}</p><p className="font-semibold text-sm mt-1">+ {pkg.price?.toFixed(2) || '0.00'} €/m²</p></CardContent></Card>))}</div></AccordionContent></AccordionItem></Card>
+                        <Card id="step-9"><AccordionItem value="step-9" className="border-0"><AccordionTrigger className="p-6 hover:no-underline"><CardTitle>9. Aprīkojums</CardTitle></AccordionTrigger><AccordionContent className="px-6 pb-6"><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{accessories.filter(a => a.active).map(acc => (<div key={acc.id} className="flex items-center space-x-4 rounded-md border p-4 hover:bg-muted/50 transition-colors"><Checkbox id={`acc-${acc.id}`} checked={!!selections.accessories[acc.id]} onCheckedChange={(checked) => handleAccessoryToggle(acc.id, checked)} /><div className="flex-grow"><Label htmlFor={`acc-${acc.id}`} className="font-medium cursor-pointer">{acc.name}</Label><p className="text-xs text-muted-foreground">{acc.notes}</p></div><div className="font-semibold text-sm">+ {acc.pricePerUnit.toFixed(2)} €/{acc.unit}</div></div>))}</div></AccordionContent></AccordionItem></Card>
                         
                         <div className="mt-8 space-y-4">
                             <Button size="lg" onClick={handleCalculatePrice} disabled={isCalculating} className="w-full md:w-auto">
@@ -434,7 +462,5 @@ export default function Calculator2Page() {
         </TooltipProvider>
     );
 }
-
-    
 
     
