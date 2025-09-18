@@ -394,7 +394,7 @@ export default function Calculator2Page() {
                         <Card className="mt-8">
                             <CardHeader><CardTitle>Piedāvājuma kopsavilkums</CardTitle></CardHeader>
                             <CardContent>
-                                <div className="grid grid-cols-[1fr_250px_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
+                                <div className="grid grid-cols-[400px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
                                     <div className="col-span-1">PVC konstrukcija</div>
                                     <div className="col-span-1">Apraksts</div>
                                     <div className="text-center">Skaits</div>
@@ -407,7 +407,7 @@ export default function Calculator2Page() {
                                     const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
 
                                     return (
-                                    <div key={item.id} className="grid grid-cols-[1fr_250px_100px_100px_100px_50px] items-start gap-4 border-b py-4">
+                                    <div key={item.id} className="grid grid-cols-[400px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
                                         <div className="relative w-full h-[300px]">
                                             <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full max-w-[200px] flex flex-col items-center">
                                                 <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>

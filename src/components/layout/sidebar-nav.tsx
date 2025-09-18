@@ -13,7 +13,8 @@ import {
   Package, 
   FileCheck,
   PackageSearch,
-  Calculator
+  Calculator,
+  View
 } from "lucide-react";
 import { 
   SidebarHeader, 
@@ -34,6 +35,7 @@ const menuItems = [
   { href: "/projects", label: "Проекты", icon: Briefcase },
   { href: "/kalkulators", label: "Калькулятор", icon: Calculator },
   { href: "/calculator-2", label: "Калькулятор 2", icon: Calculator },
+  { href: "/visual-builder", label: "Визуальный конструктор", icon: View },
   { href: "/team", label: "Команды", icon: UsersRound },
   { href: "/inventory", label: "Склад", icon: Package },
   { href: "/invoices", label: "Счета", icon: FileCheck },
