@@ -335,14 +335,8 @@ export default function Calculator2Page() {
 
     return (
         <TooltipProvider>
-        <div className="grid grid-cols-12 gap-8 items-start">
-            <div className="col-span-2 sticky top-24">
-                 <Card>
-                    <CardHeader><CardTitle>Navigācija</CardTitle></CardHeader>
-                    <CardContent><ul className="space-y-1">{steps.map(step => (<li key={step.id}><a href={`#${step.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' }); }} className={`block py-2 px-4 rounded-md transition-colors ${activeStep === step.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{step.title}</a></li>))}</ul></CardContent>
-                </Card>
-            </div>
-            <div className="col-span-10 space-y-4">
+        <div>
+            <div className="space-y-4">
                 {!selections.customerId ? (
                     <Card>
                         <CardHeader><CardTitle>0. Izvēlieties klientu</CardTitle><CardDescription>Izvēlieties klientu no saraksta vai izveidojiet jaunu.</CardDescription></CardHeader>
@@ -374,12 +368,12 @@ export default function Calculator2Page() {
                                         }}
                                     >
                                         {/* Width Indicator */}
-                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ width: imageContainerWidth }}>
+                                        <div className="absolute top-[-25px] left-0 flex flex-col items-center" style={{ width: imageContainerWidth }}>
                                             <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
                                         </div>
                                         {/* Height Indicator */}
-                                        <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
+                                        <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full flex items-center">
                                             <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
                                         </div>
@@ -496,7 +490,7 @@ export default function Calculator2Page() {
                                                 <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
                                             </div>
-                                            <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
+                                            <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
                                                 <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
                                             </div>
