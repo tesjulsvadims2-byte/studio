@@ -374,12 +374,12 @@ export default function Calculator2Page() {
                                         }}
                                     >
                                         {/* Width Indicator */}
-                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
+                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ width: imageContainerWidth }}>
                                             <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
                                         </div>
                                         {/* Height Indicator */}
-                                        <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full flex items-center">
+                                        <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center">
                                             <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
                                         </div>
