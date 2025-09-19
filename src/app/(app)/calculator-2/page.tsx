@@ -335,13 +335,13 @@ export default function Calculator2Page() {
     return (
         <TooltipProvider>
         <div className="grid grid-cols-12 gap-8 items-start">
-            <div className="col-span-3 sticky top-24">
+            <div className="col-span-2 sticky top-24">
                  <Card>
                     <CardHeader><CardTitle>Navigācija</CardTitle></CardHeader>
                     <CardContent><ul className="space-y-1">{steps.map(step => (<li key={step.id}><a href={`#${step.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(step.id)?.scrollIntoView({ behavior: 'smooth' }); }} className={`block py-2 px-4 rounded-md transition-colors ${activeStep === step.id ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{step.title}</a></li>))}</ul></CardContent>
                 </Card>
             </div>
-            <div className="col-span-9 space-y-4">
+            <div className="col-span-10 space-y-4">
                 {!selections.customerId ? (
                     <Card>
                         <CardHeader><CardTitle>0. Izvēlieties klientu</CardTitle><CardDescription>Izvēlieties klientu no saraksta vai izveidojiet jaunu.</CardDescription></CardHeader>
@@ -394,7 +394,7 @@ export default function Calculator2Page() {
                         <Card className="mt-8">
                             <CardHeader><CardTitle>Piedāvājuma kopsavilkums</CardTitle></CardHeader>
                             <CardContent>
-                                <div className="grid grid-cols-[250px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
+                                <div className="grid grid-cols-[300px_1fr_100px_100px_100px_50px] items-center gap-4 border-b pb-2 font-semibold text-sm">
                                     <div className="col-span-1">PVC konstrukcija</div>
                                     <div className="col-span-1">Apraksts</div>
                                     <div className="text-center">Skaits</div>
@@ -407,20 +407,20 @@ export default function Calculator2Page() {
                                     const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
 
                                     return (
-                                    <div key={item.id} className="grid grid-cols-[250px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
-                                        <div className="relative w-full h-[250px] pl-8">
+                                    <div key={item.id} className="grid grid-cols-[300px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
+                                        <div className="relative w-full h-[250px]">
                                             <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full max-w-[200px] flex flex-col items-center">
                                                 <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
                                             </div>
-                                            <div className="absolute left-0 top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
+                                            <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
                                                 <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
                                             </div>
-                                            <div className="relative w-full h-full">
+                                            <div className="relative w-[200px] h-full p-4 mx-auto">
                                                 <Image src={item.image} alt="Window" layout="fill" className="object-contain" />
                                             </div>
-                                            <div className="absolute left-[calc(100%+0.5rem)] top-0 h-full flex flex-col justify-around">
+                                            <div className="absolute left-[calc(100%_-_2rem)] top-0 h-full flex flex-col justify-around">
                                                 {itemRightInputs.map((input: any, index: number) => (
                                                     <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
                                                         <Label className="text-xs">{input.label}</Label>
