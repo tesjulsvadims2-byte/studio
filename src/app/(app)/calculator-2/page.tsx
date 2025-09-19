@@ -19,7 +19,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 
 const initialSelections = {
@@ -331,6 +330,8 @@ export default function Calculator2Page() {
     
     const rightSideInputs = (selectedDivision?.inputs || []).filter((input: any) => input.position === 'right');
     const bottomSideInputs = (selectedDivision?.inputs || []).filter((input: any) => input.position === 'bottom');
+    const imageContainerWidth = ['6', '8'].includes(selectedDivision?.id) ? 500 : 300;
+
 
     return (
         <TooltipProvider>
@@ -365,13 +366,95 @@ export default function Calculator2Page() {
                                     <div><Label htmlFor="windowCount" className="font-semibold">Logu skaits</Label><Input id="windowCount" type="number" value={selections.windowCount} onChange={e => handleSelect('windowCount', parseInt(e.target.value))} min={1} /></div>
                                 </div>
                                 <div className="relative flex justify-center items-center h-full">
-                                    <div className="relative" style={{ width: ['6', '8'].includes(selectedDivision?.id) ? 500 : 300, height: 250 }}>
-                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center"><div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div><div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div></div>
-                                        <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full flex items-center"><div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div><div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div></div>
-                                        <div className="w-full h-full"><Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" /></div>
-                                        <div className="absolute left-full top-0 h-full flex flex-col justify-around">{rightSideInputs.map((input: any, index: number) => (<div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === rightSideInputs.length - 1 ? '0' : 'auto' }}><Label htmlFor={input.id} className="text-xs">{input.label}</Label><Input id={input.id} type="number" value={sashDimensionValues[input.id] || 0} onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))} min={300} max={selections.height} readOnly={!input.editable} className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`} /></div>))}</div>
-                                        <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length}, 1fr)`}}>{bottomSideInputs.map((input: any) => (<div key={input.id} className="space-y-1 text-center"><Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label><Input id={input.id} type="number" value={sashDimensionValues[input.id] || 0} onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))} min={300} max={selections.width} readOnly={!input.editable} className={`w-20 text-center h-8 mx-auto ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`} /></div>))}</div>
-                                        {selections.division === '2.1' && !selectedDivision?.inputs?.length && (<div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around"><div className="space-y-1"><Label htmlFor="sash2-height" className="text-xs">Augša</Label><Input id="sash2-height" type="number" value={sash2Height} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"/></div><div className="space-y-1"><Label htmlFor="sash1-height" className="text-xs">Apakša</Label><Input id="sash1-height" type="number" value={selections.sash1Height} onChange={(e) => handleSashHeightChange(parseInt(e.target.value))} min={300} max={selections.height - 300} className="w-20 text-center h-8 bg-green-100/50" /></div></div>)}
+                                     <div 
+                                        className="relative"
+                                        style={{ 
+                                            width: imageContainerWidth, 
+                                            height: 250 
+                                        }}
+                                    >
+                                        {/* Width Indicator */}
+                                        <div className="absolute top-[-25px] left-0 w-full flex flex-col items-center">
+                                            <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                            <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
+                                        </div>
+                                        {/* Height Indicator */}
+                                        <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full flex items-center">
+                                            <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                            <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{selections.height} mm</div>
+                                        </div>
+                                        {/* Window Image */}
+                                        <div className="w-full h-full">
+                                            <Image src={openingTypes.find(o => o.id === selections.openingType)?.imageUrl || selectedDivision?.imageUrl || 'https://picsum.photos/seed/placeholder/200/300'} alt="Window preview" layout="fill" objectFit="contain" />
+                                        </div>
+
+                                        <div className="absolute left-full top-0 h-full flex flex-col justify-around">
+                                            {rightSideInputs.map((input: any, index: number) => (
+                                                <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === rightSideInputs.length - 1 ? '0' : 'auto' }}>
+                                                    <Label htmlFor={input.id} className="text-xs">{input.label}</Label>
+                                                    <Input
+                                                        id={input.id}
+                                                        type="number"
+                                                        value={sashDimensionValues[input.id] || 0}
+                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
+                                                        min={300}
+                                                        max={selections.height}
+                                                        readOnly={!input.editable}
+                                                        className={`w-20 text-center h-8 ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                        
+                                        <div 
+                                          className="absolute top-full left-0 w-full pt-2 grid"
+                                          style={{ gridTemplateColumns: `repeat(${bottomSideInputs.length}, 1fr)`}}
+                                        >
+                                             {bottomSideInputs.map((input: any) => (
+                                                <div key={input.id} className="space-y-1 text-center">
+                                                    <Label htmlFor={input.id} className="text-xs text-center block">{input.label}</Label>
+                                                    <Input
+                                                        id={input.id}
+                                                        type="number"
+                                                        value={sashDimensionValues[input.id] || 0}
+                                                        onChange={(e) => handleSashDimensionChange(input.id, parseInt(e.target.value))}
+                                                        min={300}
+                                                        max={selections.width}
+                                                        readOnly={!input.editable}
+                                                        className={`w-20 text-center h-8 mx-auto ${input.editable ? 'bg-green-100/50' : 'bg-gray-100 border-gray-300'}`}
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+
+
+                                        {/* Keep the hardcoded case for backward compatibility */}
+                                        {selections.division === '2.1' && !selectedDivision?.inputs?.length && (
+                                        <div className="absolute left-full ml-4 top-0 h-full flex flex-col justify-around">
+                                            <div className="space-y-1">
+                                            <Label htmlFor="sash2-height" className="text-xs">Augša</Label>
+                                            <Input
+                                                id="sash2-height"
+                                                type="number"
+                                                value={sash2Height}
+                                                readOnly
+                                                className="w-20 text-center h-8 bg-gray-100 border-gray-300 rounded"
+                                            />
+                                            </div>
+                                            <div className="space-y-1">
+                                            <Label htmlFor="sash1-height" className="text-xs">Apakša</Label>
+                                            <Input
+                                                id="sash1-height"
+                                                type="number"
+                                                value={selections.sash1Height}
+                                                onChange={(e) => handleSashHeightChange(parseInt(e.target.value))}
+                                                min={300}
+                                                max={selections.height - 300}
+                                                className="w-20 text-center h-8 bg-green-100/50"
+                                            />
+                                            </div>
+                                        </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -408,19 +491,19 @@ export default function Calculator2Page() {
 
                                     return (
                                     <div key={item.id} className="grid grid-cols-[300px_1fr_100px_100px_100px_50px] items-start gap-4 border-b py-4">
-                                        <div className="relative w-full h-[250px]">
+                                        <div className="relative w-full h-[300px]">
                                             <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full max-w-[200px] flex flex-col items-center">
                                                 <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
                                             </div>
-                                            <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
+                                            <div className="absolute left-[-35px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
                                                 <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                                 <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
                                             </div>
-                                            <div className="relative w-[200px] h-full p-4 mx-auto">
+                                            <div className="relative w-[200px] h-full p-8 mx-auto">
                                                 <Image src={item.image} alt="Window" layout="fill" className="object-contain" />
                                             </div>
-                                            <div className="absolute left-[calc(100%_-_2rem)] top-0 h-full flex flex-col justify-around">
+                                            <div className="absolute left-full top-0 h-full flex flex-col justify-around">
                                                 {itemRightInputs.map((input: any, index: number) => (
                                                     <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
                                                         <Label className="text-xs">{input.label}</Label>
