@@ -374,7 +374,7 @@ export default function Calculator2Page() {
                                         }}
                                     >
                                         {/* Width Indicator */}
-                                        <div className="absolute top-[-25px] left-0 w-full flex flex-col items-center">
+                                        <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full flex flex-col items-center">
                                             <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                             <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{selections.width} mm</div>
                                         </div>
