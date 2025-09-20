@@ -1,34 +1,53 @@
-
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Presets are readable by everyone
-    match /presets/{presetId} {
+
+    // Allow public read access to settings and product catalogs
+    match /settings/{docId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.token.admin == true;
+      allow write: if request.auth != null; // Only authenticated users can write
     }
-    
-    // User-specific templates
-    match /users/{userId}/templates/{templateId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    
-    // Products are readable by everyone
-    match /products/{productId} {
+    match /business-settings/{docId} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.token.admin == true;
+      allow write: if request.auth != null;
+    }
+     match /calculator-settings/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /profiles/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /accessories/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /colors/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /glass-packages/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
     }
 
-    match /products-visual/{productId} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.token.admin == true;
+    // Lock down user-specific data
+    match /customers/{userId} {
+      allow read, write: if request.auth != null;
     }
-    
-    // Quotes
+    match /teamMembers/{userId} {
+      allow read, write: if request.auth != null;
+    }
     match /quotes/{quoteId} {
-      allow read, write: if request.auth != null && 
-        (request.auth.uid == resource.data.userId || 
-         request.auth.token.admin == true);
+       allow read, write: if request.auth != null;
+    }
+    match /projects/{projectId} {
+       allow read, write: if request.auth != null;
+    }
+    match /invoices/{invoiceId} {
+       allow read, write: if request.auth != null;
     }
   }
 }

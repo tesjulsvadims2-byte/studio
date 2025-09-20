@@ -16,26 +16,56 @@ export type Customer = {
 };
 
 export type QuoteItem = {
-  description: string;
+  id: string;
+  image: string;
+  description: Record<string, string>;
+  sashDimensions: Record<string, number>;
+  width: number;
+  height: number;
   quantity: number;
-  price: number;
-  total?: number;
-  details?: any;
+  unitPrice: number;
+  totalPrice: number;
+  fullSelections: any;
+  divisionConfig: any;
   priceBreakdown?: { name: string; cost: number }[];
 };
 
 export type Quote = {
-  id: string;
+  id:string;
   customerId: string;
   customerName: string;
   amount: number;
   status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected' | 'Pending';
   createdAt: string;
-  items: QuoteItem[];
+  items: {
+    description: string;
+    quantity: number;
+    price: number;
+    total?: number;
+    details?: any;
+    priceBreakdown?: { name: string; cost: number }[];
+  }[];
   paid?: boolean;
   paidAt?: string;
   invoiceUrl?: string;
+  invoiceId?: string;
 };
+
+export type Invoice = {
+  id: string;
+  quoteId: string;
+  customerId: string;
+  businessSettingsSnapshot: any;
+  customerSnapshot: any;
+  quoteItems: QuoteItem[];
+  discount: number;
+  vatRate: number;
+  subtotal: number;
+  total: number;
+  invoiceNumber: string;
+  createdAt: any; // serverTimestamp
+  pdfUrl: string | null;
+}
 
 export type Project = {
   id: string;

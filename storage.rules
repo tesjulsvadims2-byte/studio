@@ -1,18 +1,30 @@
-
 rules_version = '2';
+
 service firebase.storage {
   match /b/{bucket}/o {
-    // Invoices are readable by the owner and admins
-    match /invoices/{userId}/{invoiceId} {
-      allow read: if request.auth != null && 
-        (request.auth.uid == userId || request.auth.token.admin == true);
-      allow write: if request.auth != null && request.auth.token.admin == true;
+    // Allow public read access to images in these folders
+    match /catalog/{allPaths=**} {
+      allow read;
+      allow write: if request.auth != null;
+    }
+    match /calculator-images-v3/{allPaths=**} {
+      allow read;
+      allow write: if request.auth != null;
+    }
+    match /business/{allPaths=**} {
+      allow read;
+       allow write: if request.auth != null;
     }
     
-    // Preset images are readable by everyone
-    match /presets/{imageId} {
-      allow read: if true;
-      allow write: if request.auth != null && request.auth.token.admin == true;
+    // Allow public read for generated invoices
+    match /invoices/{allPaths=**} {
+      allow read;
+      allow write: if request.auth != null; // Allow functions to write
+    }
+
+    // Restrict all other paths to authenticated users
+    match /{allPaths=**} {
+      allow read, write: if request.auth != null;
     }
   }
 }
