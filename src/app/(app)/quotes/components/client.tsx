@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { DataTable } from "@/components/shared/data-table";
 import { Button } from '@/components/ui/button';
 import { GenerateQuoteDialog } from './generate-quote-dialog';
@@ -48,15 +48,15 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
         }
     };
 
-    const handleQuoteStatusChange = (quoteId: string, newStatus: Quote['status']) => {
+    const handleQuoteStatusChange = useCallback((quoteId: string, newStatus: Quote['status']) => {
         setQuotes(prevQuotes =>
             prevQuotes.map(quote =>
                 quote.id === quoteId ? { ...quote, status: newStatus } : quote
             )
         );
-    };
+    }, []);
 
-    const columns = useMemo(() => getColumns({ onQuoteStatusChange: handleQuoteStatusChange }), []);
+    const columns = useMemo(() => getColumns({ onQuoteStatusChange: handleQuoteStatusChange }), [handleQuoteStatusChange]);
 
 
   return (
