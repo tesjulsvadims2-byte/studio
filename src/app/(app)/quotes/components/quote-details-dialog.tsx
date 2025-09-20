@@ -7,19 +7,22 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Calendar, User, Hash } from "lucide-react";
+import { Calendar, User, Hash, FileCheck, FilePlus } from "lucide-react";
 import type { Quote } from "@/lib/types";
+import { Button } from "@/components/ui/button";
 
 interface QuoteDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   quote: Quote;
+  onGenerateInvoice: (quote: Quote) => void;
 }
 
-export function QuoteDetailsDialog({ open, onOpenChange, quote }: QuoteDetailsDialogProps) {
+export function QuoteDetailsDialog({ open, onOpenChange, quote, onGenerateInvoice }: QuoteDetailsDialogProps) {
   const subtotal = quote.items.reduce((acc, item) => acc + (item.price || 0) * item.quantity, 0);
   const vat = subtotal * 0.21;
   const total = subtotal + vat;
@@ -92,6 +95,20 @@ export function QuoteDetailsDialog({ open, onOpenChange, quote }: QuoteDetailsDi
             </div>
           </div>
         </div>
+        <DialogFooter>
+            {quote.invoiceId ? (
+                <div className="flex items-center gap-2 text-green-600 font-medium">
+                    <FileCheck className="h-4 w-4" />
+                    <span>Счет создан (ID: {quote.invoiceId})</span>
+                     <Button variant="secondary" size="sm" onClick={() => { /* Logic to view invoice */ }}>Просмотреть счет</Button>
+                </div>
+            ) : (
+                <Button onClick={() => onGenerateInvoice(quote)}>
+                    <FilePlus className="mr-2 h-4 w-4" />
+                    Создать счет из этого предложения
+                </Button>
+            )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

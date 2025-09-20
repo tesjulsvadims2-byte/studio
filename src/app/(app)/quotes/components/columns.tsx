@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown, Eye, FileDown } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, Eye, FileDown, FileCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -82,35 +82,38 @@ export const getColumns = ({ onStatusUpdate, onViewDetails, onPdfGenerate }: Quo
             const [currentStatus, setCurrentStatus] = useState(quote.status);
             
             return (
-                <Select 
-                    value={currentStatus}
-                    onValueChange={(newStatus: Quote['status']) => {
-                        setCurrentStatus(newStatus);
-                        onStatusUpdate(quote.id, newStatus);
-                    }}
-                >
-                    <SelectTrigger className="w-32 border-none focus:ring-0 !bg-transparent p-0">
-                        <SelectValue>
-                            <Badge variant={
-                                currentStatus === "Accepted" ? "default" :
-                                currentStatus === "Sent" ? "secondary" :
-                                currentStatus === "Rejected" ? "destructive" : "outline"
-                            } className={
-                                currentStatus === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" :
-                                currentStatus === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
-                            }>
-                                {statusTextMap[currentStatus]}
-                            </Badge>
-                        </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Draft">Черновик</SelectItem>
-                        <SelectItem value="Sent">Отправлено</SelectItem>
-                        <SelectItem value="Accepted">Принято</SelectItem>
-                        <SelectItem value="Rejected">Отклонено</SelectItem>
-                        <SelectItem value="Pending">В ожидании</SelectItem>
-                    </SelectContent>
-                </Select>
+                <div className="flex items-center gap-2">
+                    <Select 
+                        value={currentStatus}
+                        onValueChange={(newStatus: Quote['status']) => {
+                            setCurrentStatus(newStatus);
+                            onStatusUpdate(quote.id, newStatus);
+                        }}
+                    >
+                        <SelectTrigger className="w-32 border-none focus:ring-0 !bg-transparent p-0">
+                            <SelectValue>
+                                <Badge variant={
+                                    currentStatus === "Accepted" ? "default" :
+                                    currentStatus === "Sent" ? "secondary" :
+                                    currentStatus === "Rejected" ? "destructive" : "outline"
+                                } className={
+                                    currentStatus === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" :
+                                    currentStatus === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
+                                }>
+                                    {statusTextMap[currentStatus]}
+                                </Badge>
+                            </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="Draft">Черновик</SelectItem>
+                            <SelectItem value="Sent">Отправлено</SelectItem>
+                            <SelectItem value="Accepted">Принято</SelectItem>
+                            <SelectItem value="Rejected">Отклонено</SelectItem>
+                            <SelectItem value="Pending">В ожидании</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    {quote.invoiceId && <FileCheck className="h-4 w-4 text-green-600" title="Счет создан"/>}
+                </div>
             );
         }
       },
