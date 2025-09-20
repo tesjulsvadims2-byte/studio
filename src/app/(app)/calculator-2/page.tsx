@@ -386,7 +386,7 @@ export default function Calculator2Page() {
 
                       return (
                       <Collapsible key={item.id} className="border-b last:border-b-0">
-                        <div className="grid grid-cols-12 items-start gap-4 py-4">
+                        <div className="grid grid-cols-12 items-start gap-4 py-4 pb-12">
                           <div className="col-span-3">
                               <div className="relative mx-auto">
                                   <div className="relative aspect-[3/4]">
