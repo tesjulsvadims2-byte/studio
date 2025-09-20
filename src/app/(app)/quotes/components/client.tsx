@@ -159,7 +159,7 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     }, [toast]);
 
 
-    const columns = useMemo(() => getColumns({ onStatusUpdate, onViewDetails: handleViewDetails, onPdfGenerate: handlePdfGeneration }), [onStatusUpdate]);
+    const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate, onViewDetails: handleViewDetails, onPdfGenerate: handlePdfGeneration }), [handleStatusUpdate]);
 
 
   return (
