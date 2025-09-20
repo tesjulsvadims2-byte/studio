@@ -22,6 +22,9 @@ import { Loader2, Download } from 'lucide-react';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { addDoc, collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronDown } from 'lucide-react';
+
 
 interface GenerateInvoiceDialogProps {
   open: boolean;
@@ -83,13 +86,23 @@ export function GenerateInvoiceDialog({
         toast({ title: "Ģenerēju rēķina PDF..."});
         const functions = getFunctions();
         const generateInvoicePdf = httpsCallable(functions, 'generateInvoice');
+
+        const itemsForPdf = quoteItems.map(item => {
+            const descriptionString = `Logs (${item.width} x ${item.height}mm)\n` + 
+                Object.entries(item.description).map(([key, value]) => `${key}: ${value}`).join('\n') + '\n\n' +
+                'Komponentes:\n' +
+                (item.priceBreakdown || []).map(pb => `${pb.name}: €${pb.cost.toFixed(2)}`).join('\n');
+            
+            return {
+                description: descriptionString,
+                quantity: item.quantity,
+                price: item.unitPrice,
+            };
+        });
+
         const pdfResult: any = await generateInvoicePdf({
             calculation: {
-                items: quoteItems.map(item => ({
-                    description: Object.entries(item.description).map(([key, value]) => `${key}: ${value}`).join('\n'),
-                    quantity: item.quantity,
-                    price: item.unitPrice,
-                })),
+                items: itemsForPdf,
                 totalWithVat: total,
                 subtotal: subtotal,
                 vat: vat,
@@ -185,15 +198,17 @@ export function GenerateInvoiceDialog({
 
                 return (
                     <div key={item.id} className="grid grid-cols-12 items-start gap-4 border-b py-4">
-                        <div className="col-span-4">
-                             <div className="relative mx-auto" style={{ width: 300, height: 350 }}>
+                       <div className="col-span-4 relative pb-8">
+                          <div className="relative w-full h-full min-h-[300px] flex items-center justify-center">
+                            {/* Self-contained preview block */}
+                            <div className="relative w-[300px] h-[300px]">
                                 {/* Width Indicator */}
                                 <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-[200px] flex flex-col items-center">
                                     <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
                                     <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
                                 </div>
                                 {/* Height Indicator */}
-                                <div className="absolute left-[10px] top-1/2 -translate-y-1/2 h-[250px] flex items-center">
+                                <div className="absolute left-[15px] top-1/2 -translate-y-1/2 h-[250px] flex items-center">
                                     <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
                                     <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
                                 </div>
@@ -201,18 +216,17 @@ export function GenerateInvoiceDialog({
                                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[250px]">
                                     <Image src={item.image} alt="Window" fill style={{ objectFit: 'contain' }} />
                                 </div>
-
-                                {/* Right Side Inputs */}
-                                <div className="absolute left-[260px] top-1/2 -translate-y-1/2 h-[250px]">
-                                     {itemRightInputs.map((input: any, index: number) => (
-                                        <div key={input.id} className="space-y-1 absolute w-20" style={{ top: `${(index / (itemRightInputs.length || 1)) * 90 + 5}%` }}>
+                                 {/* Right Side Inputs */}
+                                <div className="absolute left-[265px] top-1/2 -translate-y-1/2 h-[250px] flex flex-col justify-around">
+                                    {itemRightInputs.map((input: any, index: number) => (
+                                        <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 90 + 5}%` }}>
                                             <Label className="text-xs">{input.label}</Label>
-                                            <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-full text-center h-8 bg-gray-100 border-gray-300"/>
+                                            <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
                                         </div>
                                     ))}
                                 </div>
                                 {/* Bottom Side Inputs */}
-                                <div className="absolute top-[300px] left-1/2 -translate-x-1/2 w-[200px] pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
+                                <div className="absolute top-[280px] left-1/2 -translate-x-1/2 w-[200px] pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
                                     {itemBottomInputs.map((input: any) => (
                                     <div key={input.id} className="space-y-1 text-center">
                                         <Label className="text-xs text-center block">{input.label}</Label>
@@ -221,31 +235,32 @@ export function GenerateInvoiceDialog({
                                     ))}
                                 </div>
                             </div>
+                          </div>
                         </div>
-                        <div className="col-span-3">
+                        <div className="col-span-3 pt-2">
                             <p className="font-semibold">Logs ({item.width} x {item.height}mm)</p>
                             <ul className="text-xs text-muted-foreground list-disc pl-4 mt-1">
                                 {Object.entries(item.description).map(([key, value]) => (
                                     <li key={key}>{key}: {value as string}</li>
                                 ))}
                             </ul>
-                           <div className="py-2 px-4 bg-slate-50 rounded-md mt-2">
+                            <div className="py-2 mt-2">
+                                <p className="text-xs font-semibold mb-1">Komponentes:</p>
                                 <Table>
-                                    <TableHeader><TableRow><TableHead className="h-8">Komponents</TableHead><TableHead className="h-8 text-right">Cena</TableHead></TableRow></TableHeader>
                                     <TableBody>
                                     {(item.priceBreakdown || []).map((breakdownItem, index) => (
-                                        <TableRow key={index}>
-                                            <TableCell className="text-xs py-1">{breakdownItem.name}</TableCell>
-                                            <TableCell className="text-xs text-right py-1">€{breakdownItem.cost.toFixed(2)}</TableCell>
+                                        <TableRow key={index} className="border-0">
+                                            <TableCell className="text-xs py-1 px-1">{breakdownItem.name}</TableCell>
+                                            <TableCell className="text-xs text-right py-1 px-1">€{breakdownItem.cost.toFixed(2)}</TableCell>
                                         </TableRow>
                                     ))}
                                     </TableBody>
                                 </Table>
                             </div>
                         </div>
-                        <div className="col-span-1 text-center">{item.quantity}</div>
-                        <div className="col-span-2 text-right">€{item.unitPrice.toFixed(2)}</div>
-                        <div className="col-span-2 text-right font-semibold">€{item.totalPrice.toFixed(2)}</div>
+                        <div className="col-span-1 text-center pt-2">{item.quantity}</div>
+                        <div className="col-span-2 text-right pt-2">€{item.unitPrice.toFixed(2)}</div>
+                        <div className="col-span-2 text-right font-semibold pt-2">€{item.totalPrice.toFixed(2)}</div>
                     </div>
                 )})}
             </div>
@@ -257,7 +272,7 @@ export function GenerateInvoiceDialog({
                 <div className="flex justify-between"><span>Summa bez PVN:</span><span>€{subtotal.toFixed(2)}</span></div>
                 <div className="flex justify-between"><span>PVN (21%):</span><span>€{vat.toFixed(2)}</span></div>
                 <div className="flex justify-between items-center pt-2"><Label htmlFor="discount-invoice">Atlaide (%):</Label><Input id="discount-invoice" type="number" value={discount} onChange={(e) => setDiscount(Number(e.target.value))} className="w-24 h-8"/></div>
-                <div className="flex justify-between font-bold text-xl text-primary pt-2"><span>Galvenā summa:</span><span>€{total.toFixed(2)}</span></div>
+                <div className="flex justify-between font-bold text-xl text-primary pt-2"><span>Gala summa:</span><span>€{total.toFixed(2)}</span></div>
             </div>
           </div>
            {/* Footer */}
@@ -277,3 +292,5 @@ export function GenerateInvoiceDialog({
     </Dialog>
   );
 }
+
+    
