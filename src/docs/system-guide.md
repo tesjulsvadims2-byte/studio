@@ -10,6 +10,7 @@ This document provides a detailed overview of the WindowDoor CRM Pro application
 3.  [Customers (`/customers`)](#3-customers-customers)
 4.  [Projects (`/projects`)](#4-projects-projects)
 5.  [Team (`/team`)](#5-team-team)
+6.  [Product Catalog (`/product-catalog`)](#6-product-catalog-product-catalog)
 
 ---
 
@@ -143,3 +144,35 @@ This page is for managing the employees who use the CRM.
 *   **No Editing or Deletion**: You cannot edit a team member's role or delete them from the system via the UI.
 *   **No Permissions System**: The roles (`Admin`, `Sales`, `Installer`) are currently informational and do not restrict access to any parts of the application. All users can see all pages.
 *   **No "Teams" Concept**: This page only manages individual *members*. There is no functionality yet to group these members into distinct installation teams (e.g., "Alpha Team," "Bravo Team").
+
+---
+
+## 6. Product Catalog (`/product-catalog`)
+
+This page is the central administration hub for all product-related data that powers the calculators and quotes throughout the application. Access is intended for administrators.
+
+### **Core Capabilities**
+
+*   **Tabbed Interface**: Product data is organized into five main tabs:
+    1.  **Profiles**: Manages PVC window/door profiles (e.g., "Rehau 80").
+    2.  **Glass Packages**: Manages different types of glass.
+    3.  **Accessories**: Manages all add-ons like sills, mosquito nets, and services.
+    4.  **Colors**: Manages available colors, their prices, and images.
+    5.  **Calculator Settings**: A visual editor for the structure of Calculator V2.
+*   **Full CRUD Operations**: For each of the first four tabs (Profiles, Glass, Accessories, Colors), an administrator can:
+    *   **Create**: Add new items via a dialog.
+    *   **Read**: View all items in a data table with search functionality.
+    *   **Update**: Edit existing items.
+    *   **Delete**: Delete single items or perform a bulk deletion on selected items.
+*   **Image Management**: For items that have a visual component (profiles, colors, etc.), you can upload, replace, and delete images, which are stored in Firebase Storage.
+*   **Calculator Visual Configuration**: The "Kalkulatora Iestatījumi" tab provides a nested accordion interface to visually manage the structure of Calculator V2. An admin can:
+    *   Add or remove division types (e.g., "2-pane horizontal").
+    *   Add or remove opening types (e.g., "Tilt-and-turn") for each division.
+    *   Upload/manage the images associated with each construction, division, and opening type.
+    *   Configure the dynamic dimension inputs that appear in Step 5 of the calculator.
+
+### **Current Limitations**
+
+*   **Admin Access is Mocked**: The check for `isAdmin` is currently hardcoded to return `true`. A real authentication and authorization system is needed to properly secure this page.
+*   **No Data Validation Link**: There is no system to check if a product being deleted is currently used in an existing quote. Deleting a profile could cause rendering issues on older quotes that reference it.
+*   **Settings Are Centralized**: All calculator configurations are stored in a single large document in Firestore (`calculator-settings/main-v3`). While this is efficient, it could become difficult to manage with extreme complexity.
