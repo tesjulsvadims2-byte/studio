@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -43,15 +44,23 @@ export const getColumns = ({ onCustomerUpdated }: CustomerColumnsProps): ColumnD
         <div className="flex items-center gap-3">
           <Avatar className="bg-primary/10">
             <AvatarImage src={`https://picsum.photos/seed/${customer.avatar}/40/40`} />
-            <AvatarFallback className="bg-transparent text-primary font-semibold">{customer.name.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="bg-transparent text-primary font-semibold">{customer.name ? customer.name.charAt(0) : 'C'}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            <span className="font-medium">{customer.name}</span>
-            <span className="text-sm text-muted-foreground">{customer.email}</span>
+            <span className="font-medium">{customer.name || 'N/A'}</span>
+            <span className="text-sm text-muted-foreground">{customer.email || 'No email'}</span>
           </div>
         </div>
       );
     },
+  },
+  {
+    accessorKey: "id",
+    header: "ID Клиента",
+  },
+  {
+    accessorKey: "address",
+    header: "Адрес",
   },
   {
     accessorKey: "type",
