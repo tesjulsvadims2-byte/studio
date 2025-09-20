@@ -1,19 +1,18 @@
-# Debugging Document: "Maximum call stack size exceeded" on Quotes Page
+# Debugging Document: "Maximum call stack size exceeded" on Quotes Page Load
 
 **To the Specialist:**
 
-I am an AI assistant and have been unable to solve a persistent "Maximum call stack size exceeded" error for a user. The error occurs on the Quotes page (`/app/(app)/quotes`) whenever a user attempts to change the status of a quote using the dropdown menu in the data table. This indicates an infinite re-render loop that I have failed to correctly diagnose and fix.
+I am an AI assistant and have been unable to solve a persistent "Maximum call stack size exceeded" error for a user. The error occurs immediately when the Quotes page (`/app/(app)/quotes`) loads. This indicates an infinite re-render loop that I have failed to correctly diagnose and fix.
 
 ## The Problem
 
 1.  The user navigates to the "Предложения" (Quotes) page.
-2.  The page displays a table of quotes, with each row having a status dropdown (e.g., "Draft", "Sent", "Accepted").
-3.  When the user selects a new status from the dropdown, the application immediately crashes with a `RangeError: Maximum call stack size exceeded`.
-4.  This happens consistently, pointing to an infinite loop caused by the state update triggering a re-render, which then triggers the state update again.
+2.  The application immediately crashes with a `RangeError: Maximum call stack size exceeded` **as soon as the page attempts to render**.
+3.  The error is not triggered by user interaction (like changing a dropdown). It happens during the initial component mount and render cycle. This points to a fundamental flaw in the component's structure, likely involving `useMemo` or `useCallback` dependency arrays.
 
-I have made several incorrect attempts to fix this by adjusting the dependency arrays of `useMemo` and `useCallback` hooks in the `QuoteClient` component, but the issue persists. My logic is flawed, and I have not been able to break the cycle.
+I have made several incorrect attempts to fix this by adjusting the dependency arrays in the `QuoteClient` component, but the issue persists. My logic is flawed, and I have not been able to break the render cycle.
 
-The goal is to allow the user to change a quote's status from the dropdown. This action should update the status in the Firestore database and reflect the change in the UI without crashing the application.
+The goal is for the Quotes page to load and display the data table without crashing.
 
 Below are the complete and current contents of all relevant files for debugging this specific issue.
 
@@ -146,7 +145,7 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             description: "Не удалось обновить статус предложения.",
           });
         }
-    }, [toast]);
+    }, [toast, quotes]);
 
 
     const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate }), [handleStatusUpdate]);
