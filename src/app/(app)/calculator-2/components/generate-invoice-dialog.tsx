@@ -22,8 +22,6 @@ import { Loader2, Download } from 'lucide-react';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { addDoc, collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown } from 'lucide-react';
 
 interface GenerateInvoiceDialogProps {
   open: boolean;
@@ -130,7 +128,7 @@ export function GenerateInvoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+      <DialogContent className="max-w-6xl h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Rēķins</DialogTitle>
           <DialogDescription>
@@ -173,58 +171,76 @@ export function GenerateInvoiceDialog({
 
           {/* Items Table */}
           <div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[50%]">Apraksts</TableHead>
-                  <TableHead className="text-center">Skaits</TableHead>
-                  <TableHead className="text-right">Cena</TableHead>
-                  <TableHead className="text-right">Summa</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {quoteItems.map(item => (
-                  <TableRow key={item.id}>
-                    <TableCell>
-                      <div className="flex gap-4 items-start">
-                        <Image src={item.image} alt="Produkta attēls" width={50} height={50} className="rounded-md object-cover" />
+            <div className="grid grid-cols-[400px_1fr_100px_100px_100px] items-center gap-4 border-b pb-2 font-semibold text-sm">
+                <div className="col-span-1">PVC konstrukcija</div>
+                <div className="col-span-1">Apraksts</div>
+                <div className="text-center">Skaits</div>
+                <div className="text-right">Cena</div>
+                <div className="text-right">Summa</div>
+            </div>
+            <div className="space-y-4">
+            {quoteItems.map(item => {
+                const itemRightInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'right');
+                const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
+
+                return (
+                    <div key={item.id} className="grid grid-cols-[400px_1fr_100px_100px_100px] items-start gap-4 border-b py-4">
+                        <div className="relative w-full max-w-[300px] h-[300px] mx-auto">
+                            <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full max-w-[200px] flex flex-col items-center">
+                                <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
+                            </div>
+                            <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
+                                <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
+                            </div>
+                            <div className="relative w-full h-full p-8">
+                                <Image src={item.image} alt="Window" layout="fill" className="object-contain" />
+                            </div>
+                            <div className="absolute left-full top-0 h-full flex flex-col justify-around ml-4">
+                                {itemRightInputs.map((input: any, index: number) => (
+                                    <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
+                                        <Label className="text-xs">{input.label}</Label>
+                                        <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
+                                    {itemBottomInputs.map((input: any) => (
+                                    <div key={input.id} className="space-y-1 text-center">
+                                        <Label className="text-xs text-center block">{input.label}</Label>
+                                        <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 mx-auto bg-gray-100 border-gray-300"/>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                         <div>
-                          <p className="font-medium">Logs ({item.width} x {item.height}mm)</p>
-                          <ul className="text-xs text-muted-foreground list-disc pl-4">
-                            {Object.entries(item.description).map(([key, value]) => (
-                                <li key={key}>{key}: {value as string}</li>
-                            ))}
-                          </ul>
-                          <Collapsible>
-                            <CollapsibleTrigger asChild>
-                               <Button variant="link" className="p-0 h-auto text-xs mt-2">
-                                    Skatīt komponentes <ChevronDown className="ml-1 h-3 w-3" />
-                                </Button>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="py-2 px-4 bg-slate-50 rounded-md mt-1">
+                            <p className="font-semibold">Logs ({item.width} x {item.height}mm)</p>
+                            <ul className="text-xs text-muted-foreground list-disc pl-4 mt-1">
+                                {Object.entries(item.description).map(([key, value]) => (
+                                    <li key={key}>{key}: {value as string}</li>
+                                ))}
+                            </ul>
+                            <div className="py-2 px-4 bg-slate-50 rounded-md mt-2">
                                 <Table>
                                     <TableHeader><TableRow><TableHead>Komponents</TableHead><TableHead className="text-right">Cena</TableHead></TableRow></TableHeader>
                                     <TableBody>
                                     {(item.priceBreakdown || []).map((breakdownItem, index) => (
                                         <TableRow key={index}>
-                                            <TableCell className="text-xs">{breakdownItem.name}</TableCell>
-                                            <TableCell className="text-xs text-right">€{breakdownItem.cost.toFixed(2)}</TableCell>
+                                            <TableCell className="text-xs py-1">{breakdownItem.name}</TableCell>
+                                            <TableCell className="text-xs text-right py-1">€{breakdownItem.cost.toFixed(2)}</TableCell>
                                         </TableRow>
                                     ))}
                                     </TableBody>
                                 </Table>
-                            </CollapsibleContent>
-                          </Collapsible>
+                            </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-center">{item.quantity}</TableCell>
-                    <TableCell className="text-right">€{item.unitPrice.toFixed(2)}</TableCell>
-                    <TableCell className="text-right font-semibold">€{item.totalPrice.toFixed(2)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                        <div className="text-center">{item.quantity}</div>
+                        <div className="text-right">€{item.unitPrice.toFixed(2)}</div>
+                        <div className="text-right font-semibold">€{item.totalPrice.toFixed(2)}</div>
+                    </div>
+                )})}
+            </div>
           </div>
 
           {/* Totals */}
