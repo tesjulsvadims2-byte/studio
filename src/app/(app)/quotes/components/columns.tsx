@@ -1,7 +1,6 @@
 
 "use client"
 
-import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -15,14 +14,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
-import type { Quote, Project } from "@/lib/types"
+import type { Quote } from "@/lib/types"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { doc, updateDoc, addDoc, collection } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { useToast } from "@/hooks/use-toast";
+
 
 type QuoteColumnsProps = {
-  onQuoteStatusChange: (quoteId: string, newStatus: Quote['status']) => void;
+  onStatusUpdate: (quoteId: string, newStatus: Quote['status']) => void;
 };
 
 const statusTextMap: Record<Quote['status'], string> = {
@@ -33,7 +30,7 @@ const statusTextMap: Record<Quote['status'], string> = {
     'Pending': 'В ожидании'
 }
 
-export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDef<Quote>[] => [
+export const getColumns = ({ onStatusUpdate }: QuoteColumnsProps): ColumnDef<Quote>[] => [
     {
         id: "select",
         header: ({ table }) => (
@@ -79,51 +76,9 @@ export const getColumns = ({ onQuoteStatusChange }: QuoteColumnsProps): ColumnDe
         header: "Статус",
         cell: function Cell({ row }) {
           const quote = row.original;
-          const { toast } = useToast();
-
-          const handleStatusChange = async (newStatus: Quote['status']) => {
-            const quoteRef = doc(db, "quotes", quote.id);
-            try {
-              await updateDoc(quoteRef, { status: newStatus });
-              onQuoteStatusChange(quote.id, newStatus);
-              toast({
-                title: "Статус обновлен",
-                description: `Статус предложения ${quote.id} изменен на ${statusTextMap[newStatus]}.`,
-              });
-
-              if (newStatus === 'Accepted') {
-                // Automatically create a project
-                 const projectData: Omit<Project, 'id'> = {
-                    name: `${quote.customerName} - Проект установки`,
-                    customerId: quote.customerId,
-                    customerName: quote.customerName,
-                    assignedTeamId: 'TBD', // Placeholder
-                    assignedTeamName: 'Будет решено позже', // Placeholder
-                    status: 'Not Started',
-                    startDate: new Date().toISOString().split('T')[0],
-                    dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
-                    quoteAmount: quote.amount,
-                 };
-                 await addDoc(collection(db, "projects"), projectData);
-                 toast({
-                    title: "Проект создан!",
-                    description: `Новый проект был автоматически создан из предложения ${quote.id}.`,
-                    duration: 5000
-                 });
-              }
-
-            } catch (error) {
-              console.error("Не удалось обновить статус:", error);
-              toast({
-                variant: "destructive",
-                title: "Ошибка обновления",
-                description: "Не удалось обновить статус предложения.",
-              });
-            }
-          };
-
+          
           return (
-            <Select onValueChange={handleStatusChange} defaultValue={quote.status}>
+            <Select onValueChange={(newStatus: Quote['status']) => onStatusUpdate(quote.id, newStatus)} defaultValue={quote.status}>
               <SelectTrigger className="w-32 border-none focus:ring-0 !bg-transparent p-0">
                 <SelectValue>
                   <Badge variant={

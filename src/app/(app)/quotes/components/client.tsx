@@ -7,15 +7,23 @@ import { Button } from '@/components/ui/button';
 import { GenerateQuoteDialog } from './generate-quote-dialog';
 import { CreateQuoteDialog } from './create-quote-dialog';
 import { PlusCircle, Wand2 } from 'lucide-react';
-import type { Quote } from "@/lib/types";
+import type { Quote, Project } from "@/lib/types";
 import { getColumns } from "./columns";
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/shared/page-header';
 
 interface QuoteClientProps {
   data: Quote[];
+}
+
+const statusTextMap: Record<Quote['status'], string> = {
+    'Draft': 'Черновик',
+    'Sent': 'Отправлено',
+    'Accepted': 'Принято',
+    'Rejected': 'Отклонено',
+    'Pending': 'В ожидании'
 }
 
 export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
@@ -47,16 +55,52 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             });
         }
     };
+    
+    const handleStatusUpdate = useCallback(async (quoteId: string, newStatus: Quote['status']) => {
+        const quoteRef = doc(db, "quotes", quoteId);
+        try {
+          await updateDoc(quoteRef, { status: newStatus });
+          setQuotes(prev => prev.map(q => q.id === quoteId ? {...q, status: newStatus} : q));
 
-    const handleQuoteStatusChange = useCallback((quoteId: string, newStatus: Quote['status']) => {
-        setQuotes(prevQuotes =>
-            prevQuotes.map(quote =>
-                quote.id === quoteId ? { ...quote, status: newStatus } : quote
-            )
-        );
-    }, []);
+          toast({
+            title: "Статус обновлен",
+            description: `Статус предложения ${quoteId} изменен на ${statusTextMap[newStatus]}.`,
+          });
 
-    const columns = useMemo(() => getColumns({ onQuoteStatusChange: handleQuoteStatusChange }), [handleQuoteStatusChange]);
+          if (newStatus === 'Accepted') {
+             const quote = quotes.find(q => q.id === quoteId);
+             if (quote) {
+                 const projectData: Omit<Project, 'id'> = {
+                    name: `${quote.customerName} - Проект установки`,
+                    customerId: quote.customerId,
+                    customerName: quote.customerName,
+                    assignedTeamId: 'TBD', // Placeholder
+                    assignedTeamName: 'Будет решено позже', // Placeholder
+                    status: 'Not Started',
+                    startDate: new Date().toISOString().split('T')[0],
+                    dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
+                    quoteAmount: quote.amount,
+                 };
+                 await addDoc(collection(db, "projects"), projectData);
+                 toast({
+                    title: "Проект создан!",
+                    description: `Новый проект был автоматически создан из предложения ${quoteId}.`,
+                    duration: 5000
+                 });
+            }
+          }
+        } catch (error) {
+          console.error("Не удалось обновить статус:", error);
+          toast({
+            variant: "destructive",
+            title: "Ошибка обновления",
+            description: "Не удалось обновить статус предложения.",
+          });
+        }
+    }, [quotes, toast]);
+
+
+    const columns = useMemo(() => getColumns({ onStatusUpdate }), [onStatusUpdate]);
 
 
   return (
