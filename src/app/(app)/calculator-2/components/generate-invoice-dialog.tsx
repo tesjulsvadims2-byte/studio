@@ -171,12 +171,12 @@ export function GenerateInvoiceDialog({
 
           {/* Items Table */}
           <div>
-            <div className="grid grid-cols-[400px_1fr_100px_100px_100px] items-center gap-4 border-b pb-2 font-semibold text-sm">
-                <div className="col-span-1">PVC konstrukcija</div>
-                <div className="col-span-1">Apraksts</div>
-                <div className="text-center">Skaits</div>
-                <div className="text-right">Cena</div>
-                <div className="text-right">Summa</div>
+            <div className="grid grid-cols-12 items-center gap-4 border-b pb-2 font-semibold text-sm">
+                <div className="col-span-4">PVC konstrukcija</div>
+                <div className="col-span-3">Apraksts</div>
+                <div className="col-span-1 text-center">Skaits</div>
+                <div className="col-span-1 text-right">Cena</div>
+                <div className="col-span-2 text-right">Summa</div>
             </div>
             <div className="space-y-4">
             {quoteItems.map(item => {
@@ -184,46 +184,48 @@ export function GenerateInvoiceDialog({
                 const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
 
                 return (
-                    <div key={item.id} className="grid grid-cols-[400px_1fr_100px_100px_100px] items-start gap-4 border-b py-4">
-                        <div className="relative w-full max-w-[300px] h-[300px] mx-auto">
-                            <div className="absolute top-[-25px] left-1/2 -translate-x-1/2 w-full max-w-[200px] flex flex-col items-center">
-                                <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
-                                <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
-                            </div>
-                            <div className="absolute left-[-25px] top-1/2 -translate-y-1/2 h-full max-h-[250px] flex items-center">
-                                <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
-                                <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
-                            </div>
-                            <div className="relative w-full h-full p-8">
-                                <Image src={item.image} alt="Window" layout="fill" className="object-contain" />
-                            </div>
-                            <div className="absolute left-full top-0 h-full flex flex-col justify-around ml-4">
-                                {itemRightInputs.map((input: any, index: number) => (
-                                    <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
-                                        <Label className="text-xs">{input.label}</Label>
-                                        <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
-                                    {itemBottomInputs.map((input: any) => (
-                                    <div key={input.id} className="space-y-1 text-center">
-                                        <Label className="text-xs text-center block">{input.label}</Label>
-                                        <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 mx-auto bg-gray-100 border-gray-300"/>
-                                    </div>
-                                ))}
+                    <div key={item.id} className="grid grid-cols-12 items-start gap-4 border-b py-4">
+                        <div className="col-span-4 relative pb-8">
+                             <div className="relative aspect-[3/4] max-w-[250px] mx-auto">
+                                <div className="absolute top-[-25px] left-0 w-full flex flex-col items-center">
+                                    <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                    <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
+                                </div>
+                                <div className="absolute left-[-35px] top-0 h-full flex items-center">
+                                    <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                    <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
+                                </div>
+                                <div className="relative w-full h-full">
+                                    <Image src={item.image} alt="Window" fill style={{ objectFit: 'contain' }} />
+                                </div>
+                                <div className="absolute left-full top-0 h-full flex flex-col justify-around ml-4">
+                                    {itemRightInputs.map((input: any, index: number) => (
+                                        <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
+                                            <Label className="text-xs">{input.label}</Label>
+                                            <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
+                                        {itemBottomInputs.map((input: any) => (
+                                        <div key={input.id} className="space-y-1 text-center">
+                                            <Label className="text-xs text-center block">{input.label}</Label>
+                                            <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 mx-auto bg-gray-100 border-gray-300"/>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
-                        <div>
+                        <div className="col-span-3">
                             <p className="font-semibold">Logs ({item.width} x {item.height}mm)</p>
                             <ul className="text-xs text-muted-foreground list-disc pl-4 mt-1">
                                 {Object.entries(item.description).map(([key, value]) => (
                                     <li key={key}>{key}: {value as string}</li>
                                 ))}
                             </ul>
-                            <div className="py-2 px-4 bg-slate-50 rounded-md mt-2">
+                           <div className="py-2 px-4 bg-slate-50 rounded-md mt-2">
                                 <Table>
-                                    <TableHeader><TableRow><TableHead>Komponents</TableHead><TableHead className="text-right">Cena</TableHead></TableRow></TableHeader>
+                                    <TableHeader><TableRow><TableHead className="h-8">Komponents</TableHead><TableHead className="h-8 text-right">Cena</TableHead></TableRow></TableHeader>
                                     <TableBody>
                                     {(item.priceBreakdown || []).map((breakdownItem, index) => (
                                         <TableRow key={index}>
@@ -235,9 +237,9 @@ export function GenerateInvoiceDialog({
                                 </Table>
                             </div>
                         </div>
-                        <div className="text-center">{item.quantity}</div>
-                        <div className="text-right">€{item.unitPrice.toFixed(2)}</div>
-                        <div className="text-right font-semibold">€{item.totalPrice.toFixed(2)}</div>
+                        <div className="col-span-1 text-center">{item.quantity}</div>
+                        <div className="col-span-1 text-right">€{item.unitPrice.toFixed(2)}</div>
+                        <div className="col-span-2 text-right font-semibold">€{item.totalPrice.toFixed(2)}</div>
                     </div>
                 )})}
             </div>

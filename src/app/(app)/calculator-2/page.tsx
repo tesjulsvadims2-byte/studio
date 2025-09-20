@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
@@ -395,31 +396,49 @@ export default function Calculator2Page() {
               <Card className="mt-8">
                 <CardHeader><CardTitle>Piedāvājuma kopsavilkums</CardTitle></CardHeader>
                 <CardContent>
+                    <div className="grid grid-cols-12 items-center gap-4 border-b pb-2 font-semibold text-sm">
+                        <div className="col-span-4">PVC konstrukcija</div>
+                        <div className="col-span-3">Apraksts</div>
+                        <div className="col-span-1 text-center">Skaits</div>
+                        <div className="col-span-1 text-right">Cena</div>
+                        <div className="col-span-2 text-right">Summa</div>
+                        <div className="col-span-1"></div>
+                    </div>
                   <div className="space-y-4">
                     {quoteItems.map(item => {
                         const itemRightInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'right');
                         const itemBottomInputs = (item.divisionConfig?.inputs || []).filter((i: any) => i.position === 'bottom');
 
                         return (
-                        <Collapsible key={item.id} className="border-b last:border-b-0">
-                          <div className="grid grid-cols-12 items-start gap-4 py-4 pb-12">
-                            <div className="col-span-3">
-                                <div className="relative mx-auto">
-                                    <div className="relative aspect-[3/4]">
-                                        <div className="absolute top-[-25px] left-0 w-full flex flex-col items-center">
-                                            <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
-                                            <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
-                                        </div>
-                                        <div className="absolute left-[-35px] top-0 h-full flex items-center">
-                                            <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
-                                            <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
-                                        </div>
-                                        <div className="relative w-full h-full">
-                                            <Image src={item.image} alt="Window" fill style={{ objectFit: 'contain' }} />
-                                        </div>
+                        <div key={item.id} className="grid grid-cols-12 items-start gap-4 border-b py-4">
+                            <div className="col-span-4 relative pb-8">
+                                <div className="relative aspect-[3/4] max-w-[250px] mx-auto">
+                                    {/* Dimension lines */}
+                                    <div className="absolute top-[-25px] left-0 w-full flex flex-col items-center">
+                                        <div className="flex justify-between w-full items-center"><div className="border-l border-t h-2 border-gray-600"></div><div className="flex-grow border-t border-dashed border-gray-600"></div><div className="border-r border-t h-2 border-gray-600"></div></div>
+                                        <div className="bg-slate-700 text-white text-xs font-semibold px-2 py-0.5 rounded -mt-0.5">{item.width} mm</div>
+                                    </div>
+                                    <div className="absolute left-[-35px] top-0 h-full flex items-center">
+                                        <div className="flex flex-col justify-between h-full items-center"><div className="border-t border-l w-2 border-gray-600"></div><div className="flex-grow border-l border-dashed border-gray-600"></div><div className="border-b border-l w-2 border-gray-600"></div></div>
+                                        <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
+                                    </div>
+
+                                    {/* Image */}
+                                    <div className="relative w-full h-full">
+                                        <Image src={item.image} alt="Window" fill style={{ objectFit: 'contain' }} />
+                                    </div>
+
+                                    {/* Side and Bottom Inputs */}
+                                    <div className="absolute left-full top-0 h-full flex flex-col justify-around ml-4">
+                                        {itemRightInputs.map((input: any, index: number) => (
+                                            <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: `${(index / (itemRightInputs.length || 1)) * 100 + 10}%` }}>
+                                                <Label className="text-xs">{input.label}</Label>
+                                                <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
+                                            </div>
+                                        ))}
                                     </div>
                                     <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
-                                        {itemBottomInputs.map((input: any) => (
+                                            {itemBottomInputs.map((input: any) => (
                                             <div key={input.id} className="space-y-1 text-center">
                                                 <Label className="text-xs text-center block">{input.label}</Label>
                                                 <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 mx-auto bg-gray-100 border-gray-300"/>
@@ -428,58 +447,39 @@ export default function Calculator2Page() {
                                     </div>
                                 </div>
                             </div>
-
-                            <div className="col-span-2 relative h-full">
-                              {itemRightInputs.map((input: any, index: number) => (
-                                  <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === itemRightInputs.length - 1 ? '0' : 'auto' }}>
-                                      <Label className="text-xs">{input.label}</Label>
-                                      <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
-                                  </div>
-                              ))}
-                            </div>
-
-
                             <div className="col-span-3">
                                 <p className="font-semibold">Logs ({item.width} x {item.height}mm)</p>
-                                {Object.entries(item.description).map(([key, value]) => <p key={key} className="text-sm text-muted-foreground">{key}: {value as string}</p>)}
-                                <CollapsibleTrigger asChild>
-                                    <Button variant="link" className="p-0 h-auto text-xs mt-2">
-                                        Rādīt detalizāciju <ChevronDown className="ml-1 h-3 w-3" />
-                                    </Button>
-                                </CollapsibleTrigger>
+                                <ul className="text-xs text-muted-foreground list-disc pl-4 mt-1">
+                                    {Object.entries(item.description).map(([key, value]) => (
+                                        <li key={key}>{key}: {value as string}</li>
+                                    ))}
+                                </ul>
+                                <Table className="mt-2">
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="h-8">Komponents</TableHead>
+                                            <TableHead className="h-8 text-right">Cena</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {item.priceBreakdown.map((breakdownItem: { name: string; cost: number }, index: number) => (
+                                            <TableRow key={index}>
+                                                <TableCell className="py-1 text-xs">{breakdownItem.name}</TableCell>
+                                                <TableCell className="py-1 text-xs text-right">€{breakdownItem.cost.toFixed(2)}</TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
                             </div>
-
                             <div className="col-span-1 flex justify-center items-start h-full pt-2">
                                 <Input type="number" value={item.quantity} onChange={(e) => handleUpdateItemQuantity(item.id, parseInt(e.target.value))} min={1} className="w-20 h-8 text-center" />
                             </div>
-                            
                             <div className="col-span-1 text-sm text-right pt-2">€{item.unitPrice.toFixed(2)}</div>
-                            
-                            <div className="col-span-1 text-sm font-semibold text-right pt-2">€{item.totalPrice.toFixed(2)}</div>
-                            
+                            <div className="col-span-2 text-sm font-semibold text-right pt-2">€{item.totalPrice.toFixed(2)}</div>
                             <div className="col-span-1 flex justify-center items-start h-full pt-2">
                                 <Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                             </div>
-                          </div>
-                         <CollapsibleContent className="pb-4 px-4 bg-slate-50 rounded-md">
-                              <Table>
-                                  <TableHeader>
-                                      <TableRow>
-                                          <TableHead>Komponents</TableHead>
-                                          <TableHead className="text-right">Cena</TableHead>
-                                      </TableRow>
-                                  </TableHeader>
-                                  <TableBody>
-                                      {item.priceBreakdown.map((breakdownItem: { name: string; cost: number }, index: number) => (
-                                          <TableRow key={index}>
-                                              <TableCell>{breakdownItem.name}</TableCell>
-                                              <TableCell className="text-right">€{breakdownItem.cost.toFixed(2)}</TableCell>
-                                          </TableRow>
-                                      ))}
-                                  </TableBody>
-                              </Table>
-                          </CollapsibleContent>
-                        </Collapsible>
+                        </div>
                     )})}
                   </div>
 
@@ -509,3 +509,4 @@ export default function Calculator2Page() {
     </>
   );
 }
+
