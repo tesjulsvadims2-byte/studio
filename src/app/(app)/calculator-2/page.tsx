@@ -131,7 +131,7 @@ export default function Calculator2Page() {
 
       setSashDimensionValues(initialValues);
     }
-  }, [selectedDivision, selections.height, selections.width]);
+  }, [selectedDivision]);
 
   const handleSelect = useCallback((key: string, value: any) => {
     setSelections(prev => {
@@ -400,7 +400,7 @@ export default function Calculator2Page() {
                                           <div className="bg-slate-700 text-white text-xs font-semibold py-1 px-1 rounded -ml-0.5" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>{item.height} mm</div>
                                       </div>
                                       <div className="relative w-full h-full">
-                                          <Image src={item.image} alt="Window" layout="fill" className="object-contain" />
+                                          <Image src={item.image} alt="Window" fill style={{ objectFit: 'contain' }} />
                                       </div>
                                   </div>
                                   <div className="absolute top-full left-0 w-full pt-2 grid" style={{ gridTemplateColumns: `repeat(${itemBottomInputs.length || 1}, 1fr)`}}>
@@ -490,5 +490,3 @@ export default function Calculator2Page() {
     </div>
   );
 }
-
-    
