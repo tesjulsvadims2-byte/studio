@@ -1,5 +1,6 @@
+
 import { db } from "@/lib/firebase";
-import { collection, doc, getDoc, getDocs, query, where, Timestamp } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where, Timestamp, DocumentReference } from "firebase/firestore";
 import type { Customer, Quote, Project } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
@@ -72,21 +73,23 @@ async function getCustomerQuotes(customerId: string): Promise<Quote[]> {
     return querySnapshot.docs.map(doc => {
         const data = doc.data();
         const createdAt = data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : data.createdAt;
-        return { id: doc.id, ...data, createdAt } as Quote;
-    });
+        const customerIdVal = data.customerId instanceof DocumentReference ? data.customerId.id : data.customerId;
+        return JSON.parse(JSON.stringify({ id: doc.id, ...data, createdAt, customerId: customerIdVal }));
+    }) as Quote[];
 }
 
 async function getCustomerProjects(customerId: string): Promise<Project[]> {
     const customerRef = doc(db, "customers", customerId);
     const projectsRef = collection(db, "projects");
-    const q = query(projectsRef, where("customerId", "==", customerRef));
+    const q = query(projectsRef, where("customerId", "==", customerId));
     const querySnapshot = await getDocs(q);
     return querySnapshot.docs.map(doc => {
         const data = doc.data();
         const startDate = data.startDate instanceof Timestamp ? data.startDate.toDate().toISOString() : data.startDate;
         const dueDate = data.dueDate instanceof Timestamp ? data.dueDate.toDate().toISOString() : data.dueDate;
-        return { id: doc.id, ...data, startDate, dueDate } as Project;
-    });
+        const customerIdVal = data.customerId instanceof DocumentReference ? data.customerId.id : data.customerId;
+        return JSON.parse(JSON.stringify({ id: doc.id, ...data, startDate, dueDate, customerId: customerIdVal }));
+    }) as Project[];
 }
 
 

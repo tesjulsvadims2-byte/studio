@@ -131,7 +131,7 @@ export default function Calculator2Page() {
 
       setSashDimensionValues(initialValues);
     }
-  }, [selectedDivision]);
+  }, [selectedDivision, selections.height, selections.width]);
 
   const handleSelect = useCallback((key: string, value: any) => {
     setSelections(prev => {
@@ -252,7 +252,7 @@ export default function Calculator2Page() {
   const quoteTotalWithDiscount = quoteTotalWithVat - (quoteTotalWithVat * (discount / 100));
 
   const handleSaveQuote = useCallback(async () => {
-    if (quoteItems.length === 0) return;
+    if (quoteItems.length === 0 || !selections.customerId) return;
     setIsSaving(true);
 
     try {

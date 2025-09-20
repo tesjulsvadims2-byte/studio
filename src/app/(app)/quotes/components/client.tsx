@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
@@ -58,52 +59,45 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     const handleStatusUpdate = useCallback(async (quoteId: string, newStatus: Quote['status']) => {
         const quoteRef = doc(db, "quotes", quoteId);
         try {
-            await updateDoc(quoteRef, { status: newStatus });
-            setQuotes(prev => {
-                const updatedQuotes = prev.map(q => 
-                    q.id === quoteId ? { ...q, status: newStatus } : q
-                );
-                
-                // Create project if status is Accepted
-                if (newStatus === 'Accepted') {
-                    const quote = updatedQuotes.find(q => q.id === quoteId);
-                    if (quote) {
-                        const projectData: Omit<Project, 'id'> = {
-                            name: `${quote.customerName} - Проект установки`,
-                            customerId: quote.customerId,
-                            customerName: quote.customerName,
-                            assignedTeamId: 'TBD',
-                            assignedTeamName: 'Будет решено позже',
-                            status: 'Not Started',
-                            startDate: new Date().toISOString().split('T')[0],
-                            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                            quoteAmount: quote.amount,
-                        };
-                        addDoc(collection(db, "projects"), projectData).then(() => {
-                            toast({
-                                title: "Проект создан!",
-                                description: `Новый проект создан из предложения ${quoteId}.`,
-                                duration: 5000
-                            });
-                        });
-                    }
-                }
-                return updatedQuotes;
-            });
-    
-            toast({
-                title: "Статус обновлен",
-                description: `Статус предложения ${quoteId} изменен на ${statusTextMap[newStatus]}.`,
-            });
+          await updateDoc(quoteRef, { status: newStatus });
+          setQuotes(prev => prev.map(q => q.id === quoteId ? {...q, status: newStatus} : q));
+
+          toast({
+            title: "Статус обновлен",
+            description: `Статус предложения ${quoteId} изменен на ${statusTextMap[newStatus]}.`,
+          });
+
+          if (newStatus === 'Accepted') {
+             const quote = quotes.find(q => q.id === quoteId);
+             if (quote) {
+                 const projectData: Omit<Project, 'id'> = {
+                    name: `${quote.customerName} - Проект установки`,
+                    customerId: String(quote.customerId), // Ensure customerId is a string
+                    customerName: quote.customerName,
+                    assignedTeamId: 'TBD', // Placeholder
+                    assignedTeamName: 'Будет решено позже', // Placeholder
+                    status: 'Not Started',
+                    startDate: new Date().toISOString().split('T')[0],
+                    dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
+                    quoteAmount: quote.amount,
+                 };
+                 await addDoc(collection(db, "projects"), projectData);
+                 toast({
+                    title: "Проект создан!",
+                    description: `Новый проект был автоматически создан из предложения ${quoteId}.`,
+                    duration: 5000
+                 });
+            }
+          }
         } catch (error) {
-            console.error("Не удалось обновить статус:", error);
-            toast({
-                variant: "destructive",
-                title: "Ошибка обновления",
-                description: "Не удалось обновить статус предложения.",
-            });
+          console.error("Не удалось обновить статус:", error);
+          toast({
+            variant: "destructive",
+            title: "Ошибка обновления",
+            description: "Не удалось обновить статус предложения.",
+          });
         }
-    }, [toast]);
+    }, [toast, quotes]);
 
 
     const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate }), [handleStatusUpdate]);
