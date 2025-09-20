@@ -97,10 +97,10 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             description: "Не удалось обновить статус предложения.",
           });
         }
-    }, [quotes, toast]);
+    }, [toast]);
 
 
-    const columns = useMemo(() => getColumns({ onStatusUpdate }), [onStatusUpdate]);
+    const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate }), [handleStatusUpdate]);
 
 
   return (
