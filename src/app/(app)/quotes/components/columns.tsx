@@ -1,6 +1,6 @@
-
 "use client"
 
+import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -75,32 +75,41 @@ export const getColumns = ({ onStatusUpdate }: QuoteColumnsProps): ColumnDef<Quo
         accessorKey: "status",
         header: "Статус",
         cell: function Cell({ row }) {
-          const quote = row.original;
-          
-          return (
-            <Select onValueChange={(newStatus: Quote['status']) => onStatusUpdate(quote.id, newStatus)} defaultValue={quote.status}>
-              <SelectTrigger className="w-32 border-none focus:ring-0 !bg-transparent p-0">
-                <SelectValue>
-                  <Badge variant={
-                      quote.status === "Accepted" ? "default" :
-                      quote.status === "Sent" ? "secondary" :
-                      quote.status === "Rejected" ? "destructive" : "outline"
-                  } className={
-                      quote.status === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" :
-                      quote.status === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
-                  }>{statusTextMap[quote.status]}</Badge>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Draft">Черновик</SelectItem>
-                <SelectItem value="Sent">Отправлено</SelectItem>
-                <SelectItem value="Accepted">Принято</SelectItem>
-                <SelectItem value="Rejected">Отклонено</SelectItem>
-                <SelectItem value="Pending">В ожидании</SelectItem>
-              </SelectContent>
-            </Select>
-          );
-        },
+            const quote = row.original;
+            const [currentStatus, setCurrentStatus] = useState(quote.status);
+            
+            return (
+                <Select 
+                    value={currentStatus}
+                    onValueChange={(newStatus: Quote['status']) => {
+                        setCurrentStatus(newStatus);
+                        onStatusUpdate(quote.id, newStatus);
+                    }}
+                >
+                    <SelectTrigger className="w-32 border-none focus:ring-0 !bg-transparent p-0">
+                        <SelectValue>
+                            <Badge variant={
+                                currentStatus === "Accepted" ? "default" :
+                                currentStatus === "Sent" ? "secondary" :
+                                currentStatus === "Rejected" ? "destructive" : "outline"
+                            } className={
+                                currentStatus === "Accepted" ? "bg-green-500/20 text-green-700 border-green-500/20" :
+                                currentStatus === "Sent" ? "bg-blue-500/20 text-blue-700 border-blue-500/20" : ""
+                            }>
+                                {statusTextMap[currentStatus]}
+                            </Badge>
+                        </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Draft">Черновик</SelectItem>
+                        <SelectItem value="Sent">Отправлено</SelectItem>
+                        <SelectItem value="Accepted">Принято</SelectItem>
+                        <SelectItem value="Rejected">Отклонено</SelectItem>
+                        <SelectItem value="Pending">В ожидании</SelectItem>
+                    </SelectContent>
+                </Select>
+            );
+        }
       },
       {
         accessorKey: "amount",
