@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
@@ -413,14 +414,15 @@ export default function Calculator2Page() {
                               </div>
                           </div>
 
-                          <div className="col-span-2 flex flex-col justify-center space-y-2">
-                              {itemRightInputs.map((input: any) => (
-                                  <div key={input.id} className="space-y-1">
-                                      <Label className="text-xs">{input.label}</Label>
-                                      <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
-                                  </div>
-                              ))}
+                          <div className="col-span-2 relative h-full">
+                            {itemRightInputs.map((input: any, index: number) => (
+                                <div key={input.id} className="space-y-1" style={{ position: 'absolute', top: index === 0 ? '0' : 'auto', bottom: index === itemRightInputs.length - 1 ? '0' : 'auto' }}>
+                                    <Label className="text-xs">{input.label}</Label>
+                                    <Input type="number" value={item.sashDimensions[input.id] || 0} readOnly className="w-20 text-center h-8 bg-gray-100 border-gray-300"/>
+                                </div>
+                            ))}
                           </div>
+
 
                           <div className="col-span-3">
                               <p className="font-semibold">Logs ({item.width} x {item.height}mm)</p>
@@ -443,7 +445,7 @@ export default function Calculator2Page() {
                           <div className="col-span-1 flex justify-center items-start h-full pt-2">
                               <Button variant="ghost" size="icon" onClick={() => handleDeleteItem(item.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                           </div>
-                      </div>
+                        </div>
                        <CollapsibleContent className="pb-4 px-4 bg-slate-50 rounded-md">
                             <Table>
                                 <TableHeader>
@@ -488,3 +490,5 @@ export default function Calculator2Page() {
     </div>
   );
 }
+
+    
