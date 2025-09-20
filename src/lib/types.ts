@@ -1,6 +1,6 @@
 export type Customer = {
   id: string;
-  name: string;
+  name?: string; // Made optional
   email?: string; // Made optional
   phone?: string; // Added optional phone
   address: string; // Added mandatory address

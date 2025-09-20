@@ -16,9 +16,9 @@ interface CustomerClientProps {
   data: Customer[];
 }
 
-const generateClientId = (name: string): string => {
-  const letters = name.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase();
-  const numbers = Math.floor(1000 + Math.random() * 9000); // 3 to 5 digits, let's go with 4 for consistency
+const generateClientId = (name?: string): string => {
+  const letters = (name || 'CU').replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase();
+  const numbers = Math.floor(1000 + Math.random() * 9000);
   return `${letters}${numbers}`;
 }
 
@@ -58,7 +58,7 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
     );
   };
 
-  const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), [handleUpdateCustomer]);
+  const columns = useMemo(() => getColumns({ onCustomerUpdated: handleUpdateCustomer }), []);
 
   return (
     <>

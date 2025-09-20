@@ -27,7 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Customer } from "@/lib/types";
 
 const customerSchema = z.object({
-  name: z.string().min(2, { message: "Имя должно содержать не менее 2 символов." }),
+  name: z.string().optional(),
   address: z.string().min(5, { message: "Адрес должен содержать не менее 5 символов." }),
   email: z.string().email({ message: "Неверный адрес электронной почты." }).optional().or(z.literal('')),
   phone: z.string().optional(),
@@ -59,7 +59,7 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
     onCustomerAdded(data);
     toast({
       title: "Клиент создан",
-      description: `${data.name} был добавлен в ваш список клиентов.`,
+      description: `${data.name || 'Новый клиент'} был добавлен в ваш список клиентов.`,
     });
     onOpenChange(false);
     form.reset();
@@ -88,7 +88,7 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Полное имя</FormLabel>
+                  <FormLabel>Полное имя (необязательно)</FormLabel>
                   <FormControl>
                     <Input placeholder="например, Иван Иванов" {...field} />
                   </FormControl>
@@ -140,7 +140,7 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Тип клиента</FormLabel>
+                  <FormLabel>Тип клиента (необязательно)</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
