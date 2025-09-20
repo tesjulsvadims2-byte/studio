@@ -8,7 +8,7 @@
     body { font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif; margin: 40px; }
     .invoice-box { max-width: 800px; margin: auto; padding: 30px; border: 1px solid #eee; box-shadow: 0 0 10px rgba(0, 0, 0, .15); font-size: 16px; line-height: 24px; color: #555; }
     .invoice-box table { width: 100%; line-height: inherit; text-align: left; border-collapse: collapse; }
-    .invoice-box table td { padding: 5px; vertical-align: top; }
+    .invoice-box table td { padding: 8px; vertical-align: top; }
     .invoice-box table tr.top table td { padding-bottom: 20px; }
     .invoice-box table tr.top table td.title { font-size: 45px; line-height: 45px; color: #333; }
     .invoice-box table tr.information table td { padding-bottom: 40px; }
@@ -16,8 +16,10 @@
     .invoice-box table tr.details td { padding-bottom: 20px; }
     .invoice-box table tr.item td { border-bottom: 1px solid #eee; }
     .invoice-box table tr.item.last td { border-bottom: none; }
-    .invoice-box table tr.total td:nth-child(2) { border-top: 2px solid #eee; font-weight: bold; }
+    .invoice-box table tr.total td:nth-child(2) { font-weight: bold; }
     .text-right { text-align: right; }
+    .summary-section { margin-top: 30px; }
+    .summary-section table { width: 40%; margin-left: 60%; }
   </style>
 </head>
 <body>
@@ -28,11 +30,11 @@
           <table>
             <tr>
               <td class="title">
-                WindowDoor Pro
+                montaz.lv
               </td>
               <td class="text-right">
-                Invoice #: {{invoiceId}}<br>
-                Created: {{createdAt}}
+                Piedāvājums #: {{invoiceId}}<br>
+                Izveidots: {{createdAt}}
               </td>
             </tr>
           </table>
@@ -43,7 +45,7 @@
           <table>
             <tr>
               <td>
-                Montaz.lv<br>
+                SIA "Montaz LV"<br>
                 Rīga, Latvija<br>
                 info@montaz.lv
               </td>
@@ -56,52 +58,40 @@
         </td>
       </tr>
       <tr class="heading">
-        <td>Description</td>
-        <td class="text-right">Qty</td>
-        <td class="text-right">Unit Price</td>
-        <td class="text-right">Line Total</td>
+        <td>Apraksts</td>
+        <td class="text-right">Daudzums</td>
+        <td class="text-right">Cena par vnt.</td>
+        <td class="text-right">Kopā</td>
       </tr>
       
-       <tr class="item">
-          <td>{{profile.name}} ({{width}}mm x {{height}}mm)</td>
-          <td class="text-right">1</td>
-          <td class="text-right">{{basePrice}} {{currency}}</td>
-          <td class="text-right">{{basePrice}} {{currency}}</td>
-      </tr>
-
-      {{#if accessoriesBreakdown.length}}
-        {{#each accessoriesBreakdown}}
+       {{#each items}}
         <tr class="item">
-          <td>{{this.name}}</td>
-          <td class="text-right">{{this.quantity}} {{this.unit}}</td>
+          <td>{{this.description}}</td>
+          <td class="text-right">{{this.quantity}}</td>
           <td class="text-right">{{this.price}} {{../currency}}</td>
           <td class="text-right">{{this.line}} {{../currency}}</td>
         </tr>
-        {{/each}}
-      {{/if}}
+      {{/each}}
 
-      <tr class="total">
-        <td colspan="3" class="text-right">Subtotal</td>
-        <td class="text-right">{{subtotal}} {{currency}}</td>
-      </tr>
-      <tr class="total">
-        <td colspan="3" class="text-right">VAT ({{vatPercent}}%)</td>
-        <td class="text-right">{{vat}} {{currency}}</td>
-      </tr>
-      <tr class="total">
-        <td colspan="3" class="text-right"><strong>Total</strong></td>
-        <td class="text-right"><strong>{{totalWithVat}} {{currency}}</strong></td>
-      </tr>
     </table>
-    <br>
-    {{#if areaM2}}
-    <p>
-      <strong>Uw:</strong> {{profile.uw}} W/m²K<br>
-      <strong>Area:</strong> {{areaM2}} m²<br>
-    </p>
-    {{/if}}
+
+    <div class="summary-section">
+        <table>
+            <tr>
+                <td class="text-right">Summa bez PVN:</td>
+                <td class="text-right">{{subtotal}} {{currency}}</td>
+            </tr>
+            <tr>
+                <td class="text-right">PVN ({{vatPercent}}%):</td>
+                <td class="text-right">{{vat}} {{currency}}</td>
+            </tr>
+            <tr class="total">
+                <td class="text-right"><strong>Kopā:</strong></td>
+                <td class="text-right"><strong>{{totalWithVat}} {{currency}}</strong></td>
+            </tr>
+        </table>
+    </div>
+
   </div>
 </body>
 </html>
-
-    

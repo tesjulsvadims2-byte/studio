@@ -1,143 +1,141 @@
 
-const functions = require('firebase-functions');
-const admin = require('firebase-admin');
+import * as functions from "firebase-functions";
+import * as admin from "firebase-admin";
+import * as puppeteer from "puppeteer";
+import * as fs from "fs";
+import * as path from "path";
+import * as handlebars from "handlebars";
+
 try {
   admin.initializeApp();
 } catch (e) {
-  // do nothing
+  // do nothing if already initialized
 }
-const { PDFDocument, rgb } = require('pdf-lib');
-const fontkit = require('@pdf-lib/fontkit');
-const fs = require('fs');
-const path = require('path');
-const { VertexAI } = require('@google-cloud/vertexai');
+const db = admin.firestore();
 
-// Initialize Vertex AI
-const vertexAI = new VertexAI({
-  project: process.env.GCLOUD_PROJECT,
-  location: 'us-central1'
-});
 
-// Initialize models
-const generativeModel = vertexAI.getGenerativeModel({
-  model: 'gemini-pro-vision',
-});
+exports.calculatePrice = functions.https.onCall(async (data, context) => {
+    const { profileId, glassId, width, height, accessories, customerId /* [{id, quantity}] */ } = data;
 
-exports.analyzeWindowDesign = functions.https.onCall(async (data, context) => {
-  if (!context.auth) {
-    throw new functions.https.HttpsError('unauthenticated', 'Authentication required');
-  }
-
-  try {
-    const { design, imageBase64 } = data;
-    
-    let prompt = '';
-    if (imageBase64) {
-      prompt = `Analyze this window/door image and provide design specifications including:
-      1. Type (window, door, or sliding door)
-      2. Approximate dimensions (width and height in mm)
-      3. Number of sashes/panels
-      4. Opening mechanisms (fixed, tilt, turn, sliding)
-      5. Frame color
-      6. Any visible accessories
-      
-      Return the response as a JSON object with the following structure:
-      {
-        "type": "window" | "door" | "sliding-door",
-        "width": number,
-        "height": number,
-        "sashes": number,
-        "openingTypes": string[],
-        "frameColor": string,
-        "accessories": string[]
-      }`;
-      
-      const result = await generativeModel.generateContent({
-        contents: [{
-          role: 'user',
-          parts: [
-            { text: prompt },
-            {
-              inlineData: {
-                mimeType: 'image/jpeg',
-                data: imageBase64
-              }
-            }
-          ]
-        }]
-      });
-      
-      return JSON.parse(result.response.text());
-    } else {
-      prompt = `Analyze this PVC window design and provide optimization suggestions:
-      Design: ${JSON.stringify(design)}
-      
-      Consider:
-      1. Cost optimization opportunities
-      2. Energy efficiency improvements
-      3. Structural integrity
-      4. Aesthetic enhancements
-      5. Functional improvements
-      
-      Return the response as a JSON array of suggestions with this structure:
-      [{
-        "id": string,
-        "title": string,
-        "description": string,
-        "changes": object (partial design),
-        "estimatedSavings": number (optional),
-        "estimatedEfficiencyImprovement": number (optional),
-        "complexity": "low" | "medium" | "high"
-      }]`;
-      
-      const result = await generativeModel.generateContent({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }]
-      });
-      
-      return JSON.parse(result.response.text());
+    if (!profileId || !width || !height) {
+        throw new functions.https.HttpsError('invalid-argument', 'Missing required fields');
     }
-  } catch (error) {
-    console.error('Vertex AI error:', error);
-    throw new functions.https.HttpsError('internal', 'AI analysis failed');
-  }
+
+    const profileSnap = await db.collection('profiles').doc(profileId).get();
+    if (!profileSnap.exists) {
+        throw new functions.https.HttpsError('not-found', 'Profile not found');
+    }
+    const profile = profileSnap.data();
+    if (!profile) {
+        throw new functions.https.HttpsError('internal', 'Profile data is missing.');
+    }
+
+    const glass = (profile.glassOptions || []).find((g: any) => g.id === glassId) || { extraPricePerM2: 0, name: glassId };
+    const areaM2 = (width / 1000) * (height / 1000);
+    const basePerM2 = profile.basePricePerM2 || 0;
+    const basePrice = (basePerM2 + (glass.extraPricePerM2 || 0)) * areaM2;
+
+    let accessoriesTotal = 0;
+    const accessoriesBreakdown: any[] = [];
+    if (Array.isArray(accessories)) {
+        for (const a of accessories) {
+            const accSnap = await db.collection('accessories').doc(a.id).get();
+            if (!accSnap.exists) continue;
+            const acc = accSnap.data();
+            if (!acc) continue;
+            
+            const qty = a.quantity || 1;
+            const line = (acc.pricePerUnit || 0) * qty;
+            accessoriesTotal += line;
+            accessoriesBreakdown.push({ id: a.id, name: acc.name, unit: acc.unit, quantity: qty, price: acc.pricePerUnit, line });
+        }
+    }
+
+    const settingsSnap = await db.collection('settings').doc('global').get();
+    const settingsData = settingsSnap.data();
+    const vatPercent = settingsData ? settingsData.vatPercent : 21;
+    const subtotal = basePrice + accessoriesTotal;
+    const vat = +(subtotal * (vatPercent / 100));
+    const totalWithVat = subtotal + vat;
+
+    if (customerId) {
+        console.log(`Price calculated for customer: ${customerId}`);
+    }
+
+    return {
+        width,
+        height,
+        areaM2: +areaM2.toFixed(3),
+        profile: { id: profileId, name: profile.name, uw: profile.uw },
+        glass: { id: glass.id || glassId, name: glass.name || glassId },
+        basePrice: +basePrice.toFixed(2),
+        accessoriesTotal: +accessoriesTotal.toFixed(2),
+        accessoriesBreakdown,
+        subtotal: +subtotal.toFixed(2),
+        vatPercent,
+        vat: +vat.toFixed(2),
+        totalWithVat: +totalWithVat.toFixed(2),
+        currency: settingsData ? settingsData.currency || 'EUR' : 'EUR'
+    };
 });
 
-exports.calculateThermalProperties = functions.https.onCall(async (data, context) => {
-  if (!context.auth) {
-    throw new functions.https.HttpsError('unauthenticated', 'Authentication required');
-  }
+exports.generateInvoice = functions
+    .runWith({ memory: "1GB", timeoutSeconds: 120 })
+    .https.onCall(async (data, context) => {
+    const { calculation, customerName, customerEmail } = data;
 
-  try {
-    const { design } = data;
-    
-    const prompt = `Calculate thermal properties for this PVC window design:
-    Design: ${JSON.stringify(design)}
-    
-    Return the response as a JSON object with the following structure:
-    {
-      "uValue": number (in W/m²K),
-      "soundReduction": number (in dB),
-      "lightTransmittance": number (0-1),
-      "energyEfficiency": "A" | "B" | "C" | "D" | "E"
+    if (!calculation || !customerName) {
+        throw new functions.https.HttpsError('invalid-argument', 'Missing required fields: calculation and customerName');
     }
-    
-    Consider:
-    - Glass type (single, double, triple glazing)
-    - Gas fills (argon, krypton)
-    - Frame material and construction
-    - Spacer type
-    - Overall dimensions`;
-    
-    const result = await generativeModel.generateContent({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }]
+
+    const invoiceId = `Q-${Date.now()}`;
+    const createdAt = new Date().toLocaleDateString('lv-LV');
+
+    // Ensure items array is correctly formatted
+    const items = (calculation.items || []).map((item: any) => ({
+        description: item.description,
+        quantity: item.quantity,
+        price: item.price.toFixed(2),
+        line: (item.price * item.quantity).toFixed(2),
+    }));
+
+    const invoiceData = {
+        customerName,
+        customerEmail: customerEmail || '',
+        invoiceId,
+        createdAt,
+        items,
+        subtotal: calculation.subtotal.toFixed(2),
+        vatPercent: calculation.vatPercent,
+        vat: calculation.vat.toFixed(2),
+        totalWithVat: calculation.totalWithVat.toFixed(2),
+        currency: calculation.currency || 'EUR'
+    };
+
+    const templateHtml = fs.readFileSync(path.resolve(__dirname, '../invoice-template.html'), 'utf8');
+    const template = handlebars.compile(templateHtml);
+    const html = template(invoiceData);
+
+    const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+    const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true });
+    await browser.close();
+
+    const bucket = admin.storage().bucket();
+    const fileName = `invoices/invoice-${invoiceId}.pdf`;
+    const file = bucket.file(fileName);
+
+    await file.save(pdfBuffer, {
+        metadata: {
+            contentType: 'application/pdf',
+        },
     });
-    
-    return JSON.parse(result.response.text());
-  } catch (error) {
-    console.error('Vertex AI error:', error);
-    throw new functions.https.HttpsError('internal', 'Thermal calculation failed');
-  }
-});
 
-// The existing Cloud Functions are below. It's safe to have them in the same file.
-// ... (calculatePrice, generateInvoice, etc.)
+    await file.makePublic();
+
+    return {
+        invoiceUrl: file.publicUrl(),
+        invoiceId: invoiceId
+    };
+});

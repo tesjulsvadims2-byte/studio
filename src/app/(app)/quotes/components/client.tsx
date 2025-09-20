@@ -13,6 +13,8 @@ import { addDoc, collection, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/shared/page-header';
+import { getFunctions, httpsCallable } from "firebase/functions";
+import { QuoteDetailsDialog } from './quote-details-dialog';
 
 interface QuoteClientProps {
   data: Quote[];
@@ -30,7 +32,57 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     const [quotes, setQuotes] = useState<Quote[]>(data);
     const [isGenerateDialogOpen, setGenerateDialogOpen] = useState(false);
     const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
+    const [isDetailsDialogOpen, setDetailsDialogOpen] = useState(false);
+    const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
     const { toast } = useToast();
+
+    const handleViewDetails = (quote: Quote) => {
+        setSelectedQuote(quote);
+        setDetailsDialogOpen(true);
+    };
+
+    const handlePdfGeneration = async (quote: Quote) => {
+        toast({ title: "Генерация PDF...", description: "Пожалуйста, подождите, пока создается ваш счет." });
+        try {
+            const functions = getFunctions();
+            const generateInvoice = httpsCallable(functions, 'generateInvoice');
+            
+            // The cloud function expects a specific structure.
+            // We adapt our quote data to match it.
+            const calculationPayload = {
+                items: quote.items.map(item => ({...item, line: item.price * item.quantity, unit: 'gab' })),
+                totalWithVat: quote.amount,
+                subtotal: quote.amount / 1.21, // Assuming 21% VAT
+                vat: quote.amount - (quote.amount / 1.21),
+                vatPercent: 21,
+                currency: 'EUR',
+                profile: { name: "Ручное предложение" }, // Placeholder for manual quotes
+                width: 'N/A',
+                height: 'N/A',
+            };
+
+            const result: any = await generateInvoice({
+                calculation: calculationPayload,
+                customerName: quote.customerName,
+                customerEmail: 'N/A', // In a real app, you might fetch this from the customer record
+            });
+
+            if (result.data.invoiceUrl) {
+                window.open(result.data.invoiceUrl, '_blank');
+                toast({ title: "PDF сгенерирован!", description: `Счет ${result.data.invoiceId} готов.` });
+            } else {
+                throw new Error("URL для PDF не был возвращен.");
+            }
+
+        } catch (error) {
+            console.error("Ошибка генерации PDF:", error);
+            toast({
+                variant: "destructive",
+                title: "Ошибка генерации PDF",
+                description: "Не удалось создать PDF-файл. Пожалуйста, попробуйте еще раз.",
+            });
+        }
+    };
 
     const handleAddQuote = async (newQuoteData: Omit<Quote, 'id' | 'status' | 'createdAt'>) => {
         const newQuote: Omit<Quote, 'id'> = {
@@ -60,35 +112,42 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
         const quoteRef = doc(db, "quotes", quoteId);
         try {
           await updateDoc(quoteRef, { status: newStatus });
-          setQuotes(prev => prev.map(q => q.id === quoteId ? {...q, status: newStatus} : q));
+          setQuotes(prev => {
+              const updatedQuotes = prev.map(q => 
+                  q.id === quoteId ? { ...q, status: newStatus } : q
+              );
+              
+              if (newStatus === 'Accepted') {
+                  const quote = updatedQuotes.find(q => q.id === quoteId);
+                  if (quote) {
+                      const projectData: Omit<Project, 'id'> = {
+                          name: `${quote.customerName} - Проект установки`,
+                          customerId: String(quote.customerId), // Ensure customerId is a string
+                          customerName: quote.customerName,
+                          assignedTeamId: 'TBD',
+                          assignedTeamName: 'Будет решено позже',
+                          status: 'Not Started',
+                          startDate: new Date().toISOString().split('T')[0],
+                          dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                          quoteAmount: quote.amount,
+                      };
+                      addDoc(collection(db, "projects"), projectData).then(() => {
+                          toast({
+                              title: "Проект создан!",
+                              description: `Новый проект был автоматически создан из предложения ${quoteId}.`,
+                              duration: 5000
+                          });
+                      });
+                  }
+              }
+              return updatedQuotes;
+          });
 
           toast({
             title: "Статус обновлен",
             description: `Статус предложения ${quoteId} изменен на ${statusTextMap[newStatus]}.`,
           });
 
-          if (newStatus === 'Accepted') {
-             const quote = quotes.find(q => q.id === quoteId);
-             if (quote) {
-                 const projectData: Omit<Project, 'id'> = {
-                    name: `${quote.customerName} - Проект установки`,
-                    customerId: String(quote.customerId), // Ensure customerId is a string
-                    customerName: quote.customerName,
-                    assignedTeamId: 'TBD', // Placeholder
-                    assignedTeamName: 'Будет решено позже', // Placeholder
-                    status: 'Not Started',
-                    startDate: new Date().toISOString().split('T')[0],
-                    dueDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().split('T')[0], // Default due date 30 days from now
-                    quoteAmount: quote.amount,
-                 };
-                 await addDoc(collection(db, "projects"), projectData);
-                 toast({
-                    title: "Проект создан!",
-                    description: `Новый проект был автоматически создан из предложения ${quoteId}.`,
-                    duration: 5000
-                 });
-            }
-          }
         } catch (error) {
           console.error("Не удалось обновить статус:", error);
           toast({
@@ -97,10 +156,10 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             description: "Не удалось обновить статус предложения.",
           });
         }
-    }, [toast, quotes]);
+    }, [toast]);
 
 
-    const columns = useMemo(() => getColumns({ onStatusUpdate: handleStatusUpdate }), [handleStatusUpdate]);
+    const columns = useMemo(() => getColumns({ onStatusUpdate, onViewDetails: handleViewDetails, onPdfGenerate: handlePdfGeneration }), [onStatusUpdate]);
 
 
   return (
@@ -111,6 +170,8 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
         onOpenChange={setCreateDialogOpen} 
         onQuoteAdded={handleAddQuote}
     />
+    {selectedQuote && <QuoteDetailsDialog open={isDetailsDialogOpen} onOpenChange={setDetailsDialogOpen} quote={selectedQuote} />}
+
      <PageHeader title="Предложения" description="Создавайте и управляйте предложениями для ваших клиентов.">
         <div className="flex justify-end gap-2">
             <Button onClick={() => setCreateDialogOpen(true)}>

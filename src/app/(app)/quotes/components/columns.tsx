@@ -1,8 +1,9 @@
+
 "use client"
 
 import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, Eye, FileDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -20,6 +21,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 type QuoteColumnsProps = {
   onStatusUpdate: (quoteId: string, newStatus: Quote['status']) => void;
+  onViewDetails: (quote: Quote) => void;
+  onPdfGenerate: (quote: Quote) => void;
 };
 
 const statusTextMap: Record<Quote['status'], string> = {
@@ -30,7 +33,7 @@ const statusTextMap: Record<Quote['status'], string> = {
     'Pending': 'В ожидании'
 }
 
-export const getColumns = ({ onStatusUpdate }: QuoteColumnsProps): ColumnDef<Quote>[] => [
+export const getColumns = ({ onStatusUpdate, onViewDetails, onPdfGenerate }: QuoteColumnsProps): ColumnDef<Quote>[] => [
     {
         id: "select",
         header: ({ table }) => (
@@ -152,8 +155,14 @@ export const getColumns = ({ onStatusUpdate }: QuoteColumnsProps): ColumnDef<Quo
                   Копировать ID предложения
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Просмотр деталей</DropdownMenuItem>
-                <DropdownMenuItem>Экспорт в PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onViewDetails(quote)}>
+                    <Eye className="mr-2 h-4 w-4"/>
+                    Просмотр деталей
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onPdfGenerate(quote)}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Экспорт в PDF
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )
