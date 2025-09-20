@@ -1,5 +1,5 @@
 import { db } from "@/lib/firebase";
-import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where, Timestamp } from "firebase/firestore";
 import type { Customer, Quote, Project } from "@/lib/types";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
@@ -51,25 +51,42 @@ const getStatusText = (status: string) => {
 }
 
 async function getCustomer(id: string): Promise<Customer | null> {
-    const customerDoc = await getDoc(doc(db, "customers", id));
+    const customerDocRef = doc(db, "customers", id);
+    const customerDoc = await getDoc(customerDocRef);
     if (customerDoc.exists()) {
-        return { id: customerDoc.id, ...customerDoc.data() } as Customer;
+        const data = customerDoc.data();
+        const interactionHistory = (data.interactionHistory || []).map((item: any) => {
+            const date = item.date instanceof Timestamp ? item.date.toDate().toISOString() : item.date;
+            return { ...item, date };
+        });
+        return { id: customerDoc.id, ...data, interactionHistory } as Customer;
     }
     return null;
 }
 
 async function getCustomerQuotes(customerId: string): Promise<Quote[]> {
+    const customerRef = doc(db, "customers", customerId);
     const quotesRef = collection(db, "quotes");
-    const q = query(quotesRef, where("customerId", "==", customerId));
+    const q = query(quotesRef, where("customerId", "==", customerRef));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Quote));
+    return querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const createdAt = data.createdAt instanceof Timestamp ? data.createdAt.toDate().toISOString() : data.createdAt;
+        return { id: doc.id, ...data, createdAt } as Quote;
+    });
 }
 
 async function getCustomerProjects(customerId: string): Promise<Project[]> {
+    const customerRef = doc(db, "customers", customerId);
     const projectsRef = collection(db, "projects");
-    const q = query(projectsRef, where("customerId", "==", customerId));
+    const q = query(projectsRef, where("customerId", "==", customerRef));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Project));
+    return querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const startDate = data.startDate instanceof Timestamp ? data.startDate.toDate().toISOString() : data.startDate;
+        const dueDate = data.dueDate instanceof Timestamp ? data.dueDate.toDate().toISOString() : data.dueDate;
+        return { id: doc.id, ...data, startDate, dueDate } as Project;
+    });
 }
 
 
