@@ -1,186 +1,107 @@
-
-export interface WindowFrame {
-  width: number; // mm
-  height: number; // mm
-  profile: string;
-  color: string;
-  glassType: string;
-  hasMosquitoNet: boolean;
-  accessories: string[];
-}
-
-export interface Sash {
-  id: string;
-  x: number; // percentage of frame width
-  y: number; // percentage of frame height
-  width: number; // percentage of frame width
-  height: number; // percentage of frame height
-  openingType: 'fixed' | 'tilt' | 'tilt-turn' | 'sliding';
-  color: string;
-  glassType: string;
-  hasMosquitoNet: boolean;
-}
-
-export interface WindowDesign {
-  frame: WindowFrame;
-  sashes: Sash[];
-  // Installation-specific properties
-  installationConstraints: {
-    wallThickness: number;
-    roughOpeningSize: { width: number; height: number };
-    structuralLimitations: string[];
-    accessibilityRequirements: string[];
-    buildingCodeCompliance: string[];
-    unevenWalls: boolean;
-    outOfSquare: boolean;
-    moistureIssues: boolean;
-    insulationRequirements: boolean;
-  };
-  workflowIntegration: {
-    preInstallationChecklist: string[];
-    installationSteps: string[];
-    toolsRequired: string[];
-    crewSize: number;
-    timeEstimate: number;
-  };
-}
-
-export interface PriceBreakdown {
-  frame: {
-    profile: number;
-    glass: number;
-    color: number;
-    mosquitoNet: number;
-    accessories: { [key: string]: number };
-  };
-  sashes: {
-    [sashId: string]: {
-      profile: number;
-      glass: number;
-      color: number;
-      mosquitoNet: number;
-      openingMechanism: number;
-    };
-  };
-  subtotal: number;
-  vat: number;
-  total: number;
-}
-
-export interface Product {
+export type Customer = {
   id: string;
   name: string;
+  email: string;
+  avatar: string;
+  type: 'Residential' | 'Business';
+  status: 'Lead' | 'Active' | 'Closed';
+  interactionHistory: {
+    date: string;
+    type: 'Email' | 'Call' | 'Meeting' | 'Other';
+    notes: string;
+  }[];
+  revenue: number;
+};
+
+export type QuoteItem = {
   description: string;
+  quantity: number;
   price: number;
-  unit: string; // m2, m, piece, etc.
-  category: 'profile' | 'glass' | 'accessory' | 'mechanism';
-}
+  total?: number;
+  details?: any;
+  priceBreakdown?: { name: string; cost: number }[];
+};
 
-export interface Preset {
+export type Quote = {
+  id: string;
+  customerId: string;
+  customerName: string;
+  amount: number;
+  status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected' | 'Pending';
+  createdAt: string;
+  items: QuoteItem[];
+  paid?: boolean;
+  paidAt?: string;
+  invoiceUrl?: string;
+};
+
+export type Project = {
   id: string;
   name: string;
-  type: 'window' | 'door' | 'sliding-door';
-  category: 'standard' | 'premium' | 'luxury';
-  description: string;
-  imageUrl: string;
-  frame: {
-    width: number;
-    height: number;
-    profile: string;
-    defaultColor: string;
-  };
-  defaultSashes: Partial<Sash>[];
-  recommendedGlass: string;
-  recommendedAccessories: string[];
-  priceRange: {
-    min: number;
-    max: number;
-  };
-}
+  customerId: string;
+  customerName: string;
+  assignedTeamId: string;
+  assignedTeamName: string;
+  status: 'Not Started' | 'In Progress' | 'Completed' | 'On Hold';
+  startDate: string;
+  dueDate: string;
+  quoteAmount?: number;
+};
 
-export interface AISuggestion {
-  id: string;
-  title: string;
-  description: string;
-  changes: Partial<WindowDesign>;
-  estimatedSavings?: number;
-  estimatedEfficiencyImprovement?: number;
-  complexity: 'low' | 'medium' | 'high';
-}
-
-export interface ThermalProperties {
-  uValue: number;
-  soundReduction: number;
-  lightTransmittance: number;
-  energyEfficiency: 'A' | 'B' | 'C' | 'D' | 'E';
-}
-
-export interface InstallationFocusedDragDrop {
-  precisionTools: {
-    laserGuides: boolean;
-    levelIndicators: boolean;
-    plumbLines: boolean;
-    measurementTape: boolean;
-  };
-  installationSnapping: {
-    toWall: boolean;
-    toFloor: boolean;
-    toCeiling: boolean;
-    toExistingOpenings: boolean;
-    toBuildingGrid: boolean;
-  };
-  installationConstraints: {
-    wallThickness: number;
-    roughOpeningSize: { width: number; height: number };
-    structuralLimitations: string[];
-    accessibilityRequirements: string[];
-    buildingCodeCompliance: string[];
-  };
-  workflowIntegration: {
-    preInstallationChecklist: string[];
-    installationSteps: string[];
-    toolsRequired: string[];
-    crewSize: number;
-    timeEstimate: number; // minutes
-  };
-  siteAdaptations: {
-    unevenWalls: boolean;
-    outOfSquare: boolean;
-    moistureIssues: boolean;
-    insulationRequirements: boolean;
-  };
-}
-
-// Frame template system with pre-configured designs
-export interface FrameTemplate {
+export type TeamMember = {
   id: string;
   name: string;
-  type: 'window' | 'door' | 'sliding-door';
-  category: 'standard' | 'custom';
-  description: string;
-  imageUrl: string;
-  defaultSize: { width: number; height: number };
-  frameProfile: string;
-  divisionPattern: DivisionPattern[];
-  recommendedSashSizes: SashTemplate[];
-  installationNotes: string[];
-}
+  email: string;
+  avatar: string;
+  role: 'Admin' | 'Sales' | 'Installer';
+};
 
-export interface DivisionPattern {
-  type: 'horizontal' | 'vertical' | 'grid';
-  divisions: number;
-  sizes: number[]; // percentages or fixed measurements
-  fixedMullions: boolean;
-}
-
-export interface SashTemplate {
+export type Team = {
   id: string;
   name: string;
-  width: number; // mm or percentage
-  height: number; // mm or percentage
-  openingType: 'fixed' | 'tilt' | 'tilt-turn' | 'sliding';
-  defaultPosition: { x: number; y: number }; // percentages
-  maxSize: { width: number; height: number };
-  minSize: { width: number; height: number };
-  commonApplications: string[];
+  members: TeamMember[];
+}
+
+export interface Profile {
+    id: string;
+    name: string;
+    description: string;
+    basePricePerM2: number;
+    uw: number;
+    depth: number;
+    chambers: number;
+    seals: number;
+    fittings: string;
+    imageUrl?: string;
+    active?: boolean;
+    glassOptions: { id: string; name: string }[]; // Simplified reference
+    createdAt: string;
+}
+
+export interface GlassPackage {
+    id: string;
+    name: string;
+    description: string;
+    price: number; // Price per m²
+    imageUrl?: string;
+}
+
+
+export interface Accessory {
+    id:string;
+    name: string;
+    unit: 'm' | 'gab' | 'job';
+    pricePerUnit: number;
+    vatExempt: boolean;
+    notes: string;
+    active?: boolean;
+}
+
+export interface Color {
+    id: string;
+    name: string;
+    colorCode: string;
+    imageUrl?: string;
+    price: number;
+    applicability: 'Exterior' | 'Interior' | 'Both';
 }

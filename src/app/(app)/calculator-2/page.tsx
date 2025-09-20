@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
@@ -263,7 +262,7 @@ export default function Calculator2Page() {
         items: quoteItems.map(item => ({
           description: `Logs: ${item.description.Profils}`,
           quantity: item.quantity,
-          unitPrice: item.unitPrice,
+          price: item.unitPrice, // Changed from unitPrice to price
           total: item.totalPrice,
           details: item.fullSelections,
           priceBreakdown: item.priceBreakdown
