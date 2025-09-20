@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -27,7 +28,9 @@ import type { Customer } from "@/lib/types";
 
 const customerSchema = z.object({
   name: z.string().min(2, { message: "Имя должно содержать не менее 2 символов." }),
-  email: z.string().email({ message: "Неверный адрес электронной почты." }),
+  address: z.string().min(5, { message: "Адрес должен содержать не менее 5 символов." }),
+  email: z.string().email({ message: "Неверный адрес электронной почты." }).optional().or(z.literal('')),
+  phone: z.string().optional(),
   type: z.enum(["Residential", "Business"]),
 });
 
@@ -45,7 +48,9 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
     resolver: zodResolver(customerSchema),
     defaultValues: {
       name: "",
+      address: "",
       email: "",
+      phone: "",
       type: "Residential",
     },
   });
@@ -91,12 +96,38 @@ export function AddCustomerDialog({ open, onOpenChange, onCustomerAdded }: AddCu
                 </FormItem>
               )}
             />
+             <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Адрес</FormLabel>
+                  <FormControl>
+                    <Input placeholder="например, ул. Бривибас 1, Рига" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Номер телефона (необязательно)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="например, +371 20 000 000" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Адрес электронной почты</FormLabel>
+                  <FormLabel>Адрес электронной почты (необязательно)</FormLabel>
                   <FormControl>
                     <Input placeholder="например, ivan.ivanov@example.com" {...field} />
                   </FormControl>

@@ -16,13 +16,24 @@ interface CustomerClientProps {
   data: Customer[];
 }
 
+const generateClientId = (name: string): string => {
+  const letters = name.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase();
+  const numbers = Math.floor(1000 + Math.random() * 9000); // 3 to 5 digits, let's go with 4 for consistency
+  return `${letters}${numbers}`;
+}
+
+
 export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
   const [customers, setCustomers] = useState<Customer[]>(data);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
 
   const handleAddCustomer = async (newCustomer: Omit<Customer, 'id' | 'avatar' | 'interactionHistory' | 'revenue' | 'status'>) => {
+    
+    const clientId = generateClientId(newCustomer.name);
+
     const newCustomerData = {
       ...newCustomer,
+      id: clientId, // Set the custom ID
       interactionHistory: [{
           date: new Date().toISOString().split('T')[0],
           type: 'Call' as const,
@@ -33,8 +44,9 @@ export const CustomerClient: React.FC<CustomerClientProps> = ({ data }) => {
       avatar: String(customers.length + 1), // Assign a temporary avatar ID
     };
     
-    const docRef = await addDoc(collection(db, "customers"), newCustomerData);
-    setCustomers(prevCustomers => [...prevCustomers, { ...newCustomerData, id: docRef.id }]);
+    // Use setDoc with the custom ID instead of addDoc
+    await setDoc(doc(db, "customers", clientId), newCustomerData);
+    setCustomers(prevCustomers => [...prevCustomers, newCustomerData]);
   };
 
   const handleUpdateCustomer = async (updatedCustomer: Customer) => {
