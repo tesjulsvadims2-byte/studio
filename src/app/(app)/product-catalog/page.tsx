@@ -4,7 +4,7 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, query, doc, getDoc } from "firebase/firestore";
 import { PageHeader } from "@/components/shared/page-header";
 import { CatalogClient } from "./components/client";
-import type { Profile, GlassPackage, Accessory, Color } from "./types";
+import type { Profile, GlassPackage, Accessory, Color, BusinessSettings } from "./types";
 
 // In a real app, you would get this from your auth solution
 const getCurrentUserRole = async () => {
@@ -19,13 +19,15 @@ async function getCatalogData() {
     const colorsCollection = collection(db, "colors");
     const glassPackagesCollection = collection(db, "glass-packages");
     const settingsDocRef = doc(db, "settings", "global");
+    const businessSettingsDocRef = doc(db, "business-settings", "main");
 
-    const [profilesSnapshot, accessoriesSnapshot, colorsSnapshot, glassPackagesSnapshot, settingsSnapshot] = await Promise.all([
+    const [profilesSnapshot, accessoriesSnapshot, colorsSnapshot, glassPackagesSnapshot, settingsSnapshot, businessSettingsSnapshot] = await Promise.all([
         getDocs(query(profilesCollection)),
         getDocs(query(accessoriesCollection)),
         getDocs(query(colorsCollection)),
         getDocs(query(glassPackagesCollection)),
-        getDoc(settingsDocRef)
+        getDoc(settingsDocRef),
+        getDoc(businessSettingsDocRef),
     ]);
 
     const profiles = profilesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), active: doc.data().active ?? true } as Profile));
@@ -37,13 +39,17 @@ async function getCatalogData() {
         ? { id: settingsSnapshot.id, ...settingsSnapshot.data() } 
         : { id: 'global', vatPercent: 21, currency: 'EUR' };
 
+    const businessSettings = businessSettingsSnapshot.exists()
+        ? { ...businessSettingsSnapshot.data() } as BusinessSettings
+        : null;
 
-    return { profiles, glassPackages, accessories, colors, settings };
+
+    return { profiles, glassPackages, accessories, colors, settings, businessSettings };
 }
 
 
 export default async function ProductCatalogPage() {
-  const { profiles, glassPackages, accessories, colors, settings } = await getCatalogData();
+  const { profiles, glassPackages, accessories, colors, settings, businessSettings } = await getCatalogData();
   const userRole = await getCurrentUserRole();
   const isAdmin = userRole === 'Admin';
 
@@ -59,10 +65,9 @@ export default async function ProductCatalogPage() {
         accessories={accessories}
         colors={colors}
         settings={settings as { id: string, vatPercent: number, currency: string }}
+        businessSettings={businessSettings}
         isAdmin={isAdmin}
       />
     </div>
   );
 }
-
-    

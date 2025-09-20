@@ -42,4 +42,13 @@ export interface Color {
     price: number;
     applicability: 'Exterior' | 'Interior' | 'Both';
 }
-    
+
+export interface BusinessSettings {
+    companyName: string;
+    address: string;
+    vatNumber: string;
+    bankDetails: string;
+    phone: string;
+    email: string;
+    logoUrl?: string;
+}

@@ -27,13 +27,14 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PlusCircle, Trash2 } from "lucide-react";
 import { getProfileColumns, getGlassPackageColumns, getAccessoryColumns, getColorColumns } from "./columns";
-import type { Profile, GlassPackage, Accessory, Color } from "../types";
+import type { Profile, GlassPackage, Accessory, Color, BusinessSettings } from "../types";
 import { CrudDialog } from "./crud-dialog";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import Image from "next/image";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { DataTablePagination } from "@/components/shared/data-table-pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { BusinessSettingsForm } from "./business-settings-form";
 
 type InputConfig = { id: string; label: string; position: 'right' | 'bottom'; editable: boolean; };
 type OpeningType = { id: string; name: string; imageUrl: string; };
@@ -47,6 +48,7 @@ interface CatalogClientProps {
   colors: Color[];
   settings: { vatPercent: number, currency: string, id: string };
   isAdmin: boolean;
+  businessSettings: BusinessSettings | null;
 }
 
 const storage = getStorage(app);
@@ -199,6 +201,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   colors: initialColors,
   settings: initialSettings,
   isAdmin,
+  businessSettings: initialBusinessSettings,
 }) => {
   const { toast } = useToast();
   const [profiles, setProfiles] = useState<Profile[]>(initialProfiles);
@@ -206,6 +209,7 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
   const [accessories, setAccessories] = useState<Accessory[]>(initialAccessories);
   const [colors, setColors] = useState<Color[]>(initialColors);
   const [settings, setSettings] = useState(initialSettings);
+  const [businessSettings, setBusinessSettings] = useState<BusinessSettings | null>(initialBusinessSettings);
   
   const [dialogState, setDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
   const [deleteDialogState, setDeleteDialogState] = useState<{isOpen: boolean, type: string | null, data: any | null}>({ isOpen: false, type: null, data: null });
@@ -549,6 +553,41 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       toast({ variant: 'destructive', title: 'Kļūda', description: 'Neizdevās saglabāt iestatījumus.' });
     }
   };
+  
+  const handleBusinessSettingsSave = async (data: BusinessSettings) => {
+     if (!isAdmin) return;
+    const { logoFile, ...settingsToSave } = data;
+    const docRef = doc(db, 'business-settings', 'main');
+    toast({ title: 'Notiek saglabāšana...', description: 'Lūdzu uzgaidiet.' });
+
+    const processSave = async (logoUrl?: string) => {
+        const finalSettings = { ...settingsToSave, logoUrl: logoUrl || settingsToSave.logoUrl || '' };
+        try {
+            await setDoc(docRef, finalSettings);
+            setBusinessSettings(finalSettings);
+            toast({ title: 'Veiksmīgi saglabāts!', description: 'Uzņēmuma iestatījumi ir saglabāti.' });
+        } catch(e: any) {
+             toast({ variant: 'destructive', title: 'Kļūda', description: `Neizdevās saglabāt iestatījumus: ${e.message}` });
+        }
+    };
+    
+    if (logoFile && logoFile[0]) {
+        const file = logoFile[0];
+        const storagePath = `business/logo.png`;
+        const storageRef = ref(storage, storagePath);
+        const uploadTask = uploadBytesResumable(storageRef, file);
+        uploadTask.on('state_changed',
+            () => {},
+            (error) => toast({ variant: 'destructive', title: 'Logo augšupielāde neizdevās', description: error.message }),
+            async () => {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                await processSave(downloadURL);
+            }
+        );
+    } else {
+        await processSave();
+    }
+  };
 
   const columnProps = (type: 'profile' | 'glassPackage' | 'accessory' | 'color') => ({ 
     onEdit: (item: any) => setDialogState({ isOpen: true, type, data: item }),
@@ -569,12 +608,13 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
       <ConfirmDeleteDialog dialogState={deleteDialogState} onClose={() => setDeleteDialogState({ isOpen: false, type: null, data: null })} onConfirm={handleDelete}/>
       
       <Tabs defaultValue="profiles" className="mt-4">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="profiles">Profili</TabsTrigger>
           <TabsTrigger value="glassPackages">Stikla Paketes</TabsTrigger>
           <TabsTrigger value="accessories">Aprīkojums</TabsTrigger>
           <TabsTrigger value="colors">Krāsas</TabsTrigger>
           <TabsTrigger value="calculator-images">Kalkulatora Iestatījumi</TabsTrigger>
+          <TabsTrigger value="business-settings">Uzņēmuma Iestatījumi</TabsTrigger>
         </TabsList>
       
         <TabsContent value="profiles">
@@ -616,6 +656,9 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
             isAdmin={isAdmin} 
             onBulkDelete={(ids) => handleBulkDelete('color', ids)}
           />
+        </TabsContent>
+        <TabsContent value="business-settings">
+          <BusinessSettingsForm settings={businessSettings} onSave={handleBusinessSettingsSave} isAdmin={isAdmin} />
         </TabsContent>
 
         <TabsContent value="calculator-images">
@@ -686,5 +729,3 @@ export const CatalogClient: React.FC<CatalogClientProps> = ({
     </>
   );
 };
-
-    
