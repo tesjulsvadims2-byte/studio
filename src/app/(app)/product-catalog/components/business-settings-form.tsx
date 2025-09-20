@@ -85,6 +85,7 @@ export function BusinessSettingsForm({ settings, onSave, isAdmin }: BusinessSett
               <FormControl>
                  <Input type="file" accept="image/png, image/jpeg" {...form.register('logoFile')} disabled={!isAdmin} />
               </FormControl>
+              <p className="text-xs text-muted-foreground mt-1">Lūdzu, augšupielādējiet PNG vai JPEG failu, lai nodrošinātu saderību ar PDF.</p>
               <FormMessage>{form.formState.errors.logoFile?.message as React.ReactNode}</FormMessage>
             </FormItem>
 

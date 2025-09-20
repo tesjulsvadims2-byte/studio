@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -21,6 +22,8 @@ import { Loader2, Download } from 'lucide-react';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { addDoc, collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronDown } from 'lucide-react';
 
 interface GenerateInvoiceDialogProps {
   open: boolean;
@@ -144,11 +147,17 @@ export function GenerateInvoiceDialog({
               <h3 className="font-bold">{businessSettings?.companyName || 'Ielādē...'}</h3>
               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{businessSettings?.address}</p>
               <p className="text-sm text-muted-foreground">PVN: {businessSettings?.vatNumber}</p>
+              <p className="text-sm text-muted-foreground">Tālr: {businessSettings?.phone}</p>
+              <p className="text-sm text-muted-foreground">E-pasts: {businessSettings?.email}</p>
             </div>
             <div className="text-right">
               <h2 className="text-2xl font-bold mb-2">RĒĶINS</h2>
               <p className="text-sm"><span className="font-semibold text-muted-foreground">Nr:</span> <span className="font-mono">INV-{Date.now()}</span></p>
               <p className="text-sm"><span className="font-semibold text-muted-foreground">Datums:</span> {new Date().toLocaleDateString('lv-LV')}</p>
+              <div className="mt-4 text-left">
+                <p className="text-sm font-semibold text-muted-foreground">Bankas Rekvizīti:</p>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{businessSettings?.bankDetails}</p>
+              </div>
             </div>
           </div>
 
@@ -177,12 +186,37 @@ export function GenerateInvoiceDialog({
                 {quoteItems.map(item => (
                   <TableRow key={item.id}>
                     <TableCell>
-                      <p className="font-medium">Logs ({item.width} x {item.height}mm)</p>
-                      <ul className="text-xs text-muted-foreground list-disc pl-4">
-                        {Object.entries(item.description).map(([key, value]) => (
-                            <li key={key}>{key}: {value as string}</li>
-                        ))}
-                      </ul>
+                      <div className="flex gap-4 items-start">
+                        <Image src={item.image} alt="Produkta attēls" width={50} height={50} className="rounded-md object-cover" />
+                        <div>
+                          <p className="font-medium">Logs ({item.width} x {item.height}mm)</p>
+                          <ul className="text-xs text-muted-foreground list-disc pl-4">
+                            {Object.entries(item.description).map(([key, value]) => (
+                                <li key={key}>{key}: {value as string}</li>
+                            ))}
+                          </ul>
+                          <Collapsible>
+                            <CollapsibleTrigger asChild>
+                               <Button variant="link" className="p-0 h-auto text-xs mt-2">
+                                    Skatīt komponentes <ChevronDown className="ml-1 h-3 w-3" />
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="py-2 px-4 bg-slate-50 rounded-md mt-1">
+                                <Table>
+                                    <TableHeader><TableRow><TableHead>Komponents</TableHead><TableHead className="text-right">Cena</TableHead></TableRow></TableHeader>
+                                    <TableBody>
+                                    {(item.priceBreakdown || []).map((breakdownItem, index) => (
+                                        <TableRow key={index}>
+                                            <TableCell className="text-xs">{breakdownItem.name}</TableCell>
+                                            <TableCell className="text-xs text-right">€{breakdownItem.cost.toFixed(2)}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                    </TableBody>
+                                </Table>
+                            </CollapsibleContent>
+                          </Collapsible>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell className="text-center">{item.quantity}</TableCell>
                     <TableCell className="text-right">€{item.unitPrice.toFixed(2)}</TableCell>

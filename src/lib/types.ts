@@ -1,3 +1,4 @@
+
 export type Customer = {
   id: string;
   name?: string; // Made optional
@@ -32,7 +33,7 @@ export type QuoteItem = {
 
 export type Quote = {
   id:string;
-  customerId: string;
+  customerId: string | { id: string }; // Can be string or DocumentReference-like object
   customerName: string;
   amount: number;
   status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected' | 'Pending';
