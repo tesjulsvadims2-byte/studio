@@ -20,7 +20,7 @@ interface QuoteDetailsDialogProps {
 }
 
 export function QuoteDetailsDialog({ open, onOpenChange, quote }: QuoteDetailsDialogProps) {
-  const subtotal = quote.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const subtotal = quote.items.reduce((acc, item) => acc + (item.price || 0) * item.quantity, 0);
   const vat = subtotal * 0.21;
   const total = subtotal + vat;
 
@@ -67,8 +67,8 @@ export function QuoteDetailsDialog({ open, onOpenChange, quote }: QuoteDetailsDi
                   <TableRow key={index}>
                     <TableCell className="font-medium">{item.description}</TableCell>
                     <TableCell className="text-center">{item.quantity}</TableCell>
-                    <TableCell className="text-right">€{item.price.toFixed(2)}</TableCell>
-                    <TableCell className="text-right font-semibold">€{(item.price * item.quantity).toFixed(2)}</TableCell>
+                    <TableCell className="text-right">€{(item.price || 0).toFixed(2)}</TableCell>
+                    <TableCell className="text-right font-semibold">€{((item.price || 0) * item.quantity).toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

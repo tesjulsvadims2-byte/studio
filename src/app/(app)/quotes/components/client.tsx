@@ -47,18 +47,17 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
             const functions = getFunctions();
             const generateInvoice = httpsCallable(functions, 'generateInvoice');
             
-            // The cloud function expects a specific structure.
-            // We adapt our quote data to match it.
             const calculationPayload = {
-                items: quote.items.map(item => ({...item, line: item.price * item.quantity, unit: 'gab' })),
+                items: quote.items.map(item => ({
+                    description: item.description,
+                    quantity: item.quantity,
+                    price: item.price || 0,
+                })),
                 totalWithVat: quote.amount,
                 subtotal: quote.amount / 1.21, // Assuming 21% VAT
                 vat: quote.amount - (quote.amount / 1.21),
                 vatPercent: 21,
                 currency: 'EUR',
-                profile: { name: "Ручное предложение" }, // Placeholder for manual quotes
-                width: 'N/A',
-                height: 'N/A',
             };
 
             const result: any = await generateInvoice({
@@ -111,50 +110,50 @@ export const QuoteClient: React.FC<QuoteClientProps> = ({ data }) => {
     const handleStatusUpdate = useCallback(async (quoteId: string, newStatus: Quote['status']) => {
         const quoteRef = doc(db, "quotes", quoteId);
         try {
-          await updateDoc(quoteRef, { status: newStatus });
-          setQuotes(prev => {
-              const updatedQuotes = prev.map(q => 
-                  q.id === quoteId ? { ...q, status: newStatus } : q
-              );
-              
-              if (newStatus === 'Accepted') {
-                  const quote = updatedQuotes.find(q => q.id === quoteId);
-                  if (quote) {
-                      const projectData: Omit<Project, 'id'> = {
-                          name: `${quote.customerName} - Проект установки`,
-                          customerId: String(quote.customerId), // Ensure customerId is a string
-                          customerName: quote.customerName,
-                          assignedTeamId: 'TBD',
-                          assignedTeamName: 'Будет решено позже',
-                          status: 'Not Started',
-                          startDate: new Date().toISOString().split('T')[0],
-                          dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                          quoteAmount: quote.amount,
-                      };
-                      addDoc(collection(db, "projects"), projectData).then(() => {
-                          toast({
-                              title: "Проект создан!",
-                              description: `Новый проект был автоматически создан из предложения ${quoteId}.`,
-                              duration: 5000
-                          });
-                      });
-                  }
-              }
-              return updatedQuotes;
-          });
+            await updateDoc(quoteRef, { status: newStatus });
+            setQuotes(prev => {
+                const updatedQuotes = prev.map(q => 
+                    q.id === quoteId ? { ...q, status: newStatus } : q
+                );
+                
+                if (newStatus === 'Accepted') {
+                    const quote = updatedQuotes.find(q => q.id === quoteId);
+                    if (quote) {
+                        const projectData: Omit<Project, 'id'> = {
+                            name: `${quote.customerName} - Проект установки`,
+                            customerId: String(quote.customerId), // Ensure customerId is a string
+                            customerName: quote.customerName,
+                            assignedTeamId: 'TBD',
+                            assignedTeamName: 'Будет решено позже',
+                            status: 'Not Started',
+                            startDate: new Date().toISOString().split('T')[0],
+                            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                            quoteAmount: quote.amount,
+                        };
+                        addDoc(collection(db, "projects"), projectData).then(() => {
+                            toast({
+                                title: "Проект создан!",
+                                description: `Новый проект был автоматически создан из предложения ${quoteId}.`,
+                                duration: 5000
+                            });
+                        });
+                    }
+                }
+                return updatedQuotes;
+            });
 
-          toast({
-            title: "Статус обновлен",
-            description: `Статус предложения ${quoteId} изменен на ${statusTextMap[newStatus]}.`,
-          });
+            toast({
+                title: "Статус обновлен",
+                description: `Статус предложения ${quoteId} изменен на ${statusTextMap[newStatus]}.`,
+            });
 
         } catch (error) {
-          console.error("Не удалось обновить статус:", error);
-          toast({
-            variant: "destructive",
-            title: "Ошибка обновления",
-            description: "Не удалось обновить статус предложения.",
-          });
+            console.error("Не удалось обновить статус:", error);
+            toast({
+                variant: "destructive",
+                title: "Ошибка обновления",
+                description: "Не удалось обновить статус предложения.",
+            });
         }
     }, [toast]);
 
