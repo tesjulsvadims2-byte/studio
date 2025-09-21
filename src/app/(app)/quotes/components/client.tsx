@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { DataTable } from "@/components/shared/data-table";
 import { Button } from '@/components/ui/button';
 import { GenerateQuoteDialog } from './generate-quote-dialog';
@@ -9,7 +9,7 @@ import { CreateQuoteDialog } from './create-quote-dialog';
 import { PlusCircle, Wand2 } from 'lucide-react';
 import type { Customer, Quote, Project, QuoteItem } from "@/lib/types";
 import { getColumns } from "./columns";
-import { addDoc, collection, doc, updateDoc, setDoc } from 'firebase/firestore';
+import { addDoc, collection, doc, updateDoc, setDoc, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { PageHeader } from '@/components/shared/page-header';
